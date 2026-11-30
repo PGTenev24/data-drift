@@ -2,3 +2,44 @@
 CLAUDE.md
 docs/BRIEF.md
 docs/PLAN.md
+
+# Зависимости
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+certificates/
+
+# Prisma (генерирани)
+src/generated/
+prisma/generated/
+
+# Локална база (SQLite)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Настройки и тайни
+.env
+.env.*
+!.env.example
+
+# Тестове
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Логове и системни файлове
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Деплой
+.vercel/

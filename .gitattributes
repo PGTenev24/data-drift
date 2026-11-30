@@ -1,0 +1,16 @@
+# Еднакви редове (LF) в репото и на Windows, и на Linux — иначе git diff показва целия файл
+# като променен и някои инструменти се чупят на CRLF.
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.db binary

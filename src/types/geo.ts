@@ -20,7 +20,7 @@ export interface GeoJsonMultiPolygon {
   coordinates: LinearRing[][];
 }
 
-/** Геометрията на зона. В базата се пази като JSON низ (виж docs/PLAN.md §2). */
+/** Геометрията на зона. В базата се пази като JSON низ (виж scripts/prisma-schema.mjs). */
 export type ZoneGeometry = GeoJsonPolygon | GeoJsonMultiPolygon;
 
 /** Точка във формата, който ползват Leaflet и Geolocation API. */

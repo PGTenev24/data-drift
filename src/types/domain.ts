@@ -1,5 +1,5 @@
 /**
- * Домейн типове и DTO-та, споделени между backend и frontend.
+ * Домейн типове и DTO-та, споделени между сървъра и браузъра.
  * Само типове — без runtime код. Дати в DTO-тата са ISO 8601 низове (UTC, напр. "2026-12-02T08:30:00.000Z").
  * Суми — цели евроценти (EUR от 2026-01-01).
  */
@@ -38,10 +38,10 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export type TextSize = 'normal' | 'large';
 
-/** Предефинирани цветове на зони (админът избира от тях → гарантиран AA контраст). Hex стойностите са в docs/PLAN.md §11. */
+/** Предефинирани цветове на зони (админът избира от тях → гарантиран AA контраст). Hex стойностите са в src/lib/constants.ts. */
 export type ZoneColorKey = 'blue' | 'green' | 'yellow' | 'red' | 'orange' | 'purple';
 
-/** Латински кодове на областите след нормализация (виж docs/PLAN.md §5.1). */
+/** Латински кодове на областите след нормализация (виж src/lib/plate.ts). */
 export type PlateRegionCode =
   | 'E' | 'A' | 'B' | 'BT' | 'BH' | 'BP' | 'EB' | 'TX' | 'K' | 'KH'
   | 'OB' | 'M' | 'PA' | 'PK' | 'EH' | 'PB' | 'PP' | 'P' | 'CC' | 'CH'

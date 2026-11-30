@@ -1,0 +1,33 @@
+# Проверка, че проектът се инсталира и билдва и на Linux, и на Windows x64 (лаптопа за демото).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DATABASE_URL: file:./prisma/ci.db
+      AUTH_SECRET: ci-only-not-a-real-secret-0123456789abcdef
+      AUTH_TRUST_HOST: 'true'
+      DEMO_MODE: 'true'
+      DEMO_IGNORE_SCHEDULE: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run setup -- --skip-install
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

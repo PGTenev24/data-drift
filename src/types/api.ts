@@ -1,6 +1,6 @@
 /**
  * API договори: заявки, отговори и грешки за всеки route handler в src/app/api/**.
- * Таблицата с методи/пътища/роли е в docs/PLAN.md §7. Само типове.
+ * Само типове.
  */
 import type { LatLng, LocationSource, ZoneGeometry } from './geo';
 import type { ZoneSchedule, ZoneStatus } from './schedule';
@@ -187,7 +187,7 @@ export interface DetectZoneResponse {
 
 /**
  * POST /api/quote — публично.
- * Без minutes → връща само options. С sessionId → опции за удължаване на тази сесия (изисква вход, собственик).
+ * Без minutes → връща само options. С sessionId → опции за удължаване на тази сесия (изисква вход; само своя сесия).
  */
 export interface QuoteRequest {
   zoneId: string;
@@ -255,12 +255,12 @@ export interface HistoryResponse {
   };
 }
 
-/** GET /api/sessions/:id — влязъл, собственик. */
+/** GET /api/sessions/:id — влязъл, само своя. */
 export interface SessionResponse {
   session: SessionDTO;
 }
 
-/** POST /api/sessions/:id/extend — влязъл, собственик. method по подразбиране = session.method. */
+/** POST /api/sessions/:id/extend — влязъл, само своя. method по подразбиране = session.method. */
 export interface ExtendSessionRequest {
   minutes: number;
   method?: PaymentMethod;
@@ -268,12 +268,12 @@ export interface ExtendSessionRequest {
 }
 export type ExtendSessionResponse = CreateSessionResponse;
 
-/** POST /api/sessions/:id/cancel — влязъл, собственик. Без възстановяване на сума (MVP). */
+/** POST /api/sessions/:id/cancel — влязъл, само своя. Без възстановяване на сума (MVP). */
 export type CancelSessionResponse = SessionResponse;
 
 /* ═══════════════════════ Плащания ═══════════════════════ */
 
-/** POST /api/payments/:id/mock-confirm — влязъл, собственик; само в демо режим. Винаги успява. */
+/** POST /api/payments/:id/mock-confirm — влязъл, само своя; само в демо режим. Винаги успява. */
 export interface MockConfirmResponse {
   session: SessionDTO;
   payment: PaymentDTO;
@@ -293,7 +293,7 @@ export interface StripeWebhookResponse {
   received: true;
 }
 
-/** GET /api/payments/:id/receipt — влязъл, собственик (или admin на общината). */
+/** GET /api/payments/:id/receipt — влязъл, само своя (или admin на общината). */
 export interface ReceiptResponse {
   receipt: ReceiptDTO;
 }
@@ -355,7 +355,7 @@ export type InspectorCheckResponse = InspectorCheckResult;
 
 type NoBody = undefined;
 
-/** Типизирана карта "МЕТОД /път" → { body, query, response }. За типизиран fetch клиент на frontend. */
+/** Типизирана карта "МЕТОД /път" → { body, query, response }. За типизиран fetch клиент в браузъра. */
 export interface ApiContract {
   'GET /api/config': { body: NoBody; query: NoBody; response: ConfigResponse };
   'POST /api/auth/register': { body: RegisterRequest; query: NoBody; response: RegisterResponse };
