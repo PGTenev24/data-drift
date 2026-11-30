@@ -1,0 +1,158 @@
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useMemo, useState, type ReactNode } from 'react';
+import { LazyMap } from '@/components/map/LazyMap';
+import type { MapFocus } from '@/components/map/MapView';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Alert, EmptyState } from '@/components/ui/Card';
+import { Loading } from '@/components/ui/Spinner';
+import { ZoneCard } from '@/components/zone/ZoneCard';
+import { useConfig } from '@/hooks/useConfig';
+import { useGeolocation } from '@/hooks/useGeolocation';
+import { useLiveZones } from '@/hooks/useLiveZones';
+import { useZones } from '@/hooks/useZones';
+import { useI18n } from '@/i18n/client';
+import { BULGARIA_CENTER, DEMO_LOCATION } from '@/lib/constants';
+import { findZoneAt, labelPoint } from '@/lib/geo';
+import type { LocationSource } from '@/types/geo';
+
+export function HomeClient({ top }: { top?: ReactNode }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const params = useSearchParams();
+  const { config } = useConfig();
+  const { zones: rawZones, error: zonesError, offline, reload } = useZones();
+  const { zones, now } = useLiveZones(rawZones);
+  const geo = useGeolocation(true);
+
+  const [demo, setDemo] = useState(false);
+  const [manualId, setManualId] = useState<string | null>(params.get('zone'));
+  const [tilesFailed, setTilesFailed] = useState(false);
+  const [override, setOverride] = useState<MapFocus | null>(null);
+  const [gpsRequest, setGpsRequest] = useState(0);
+
+  const demoPoint = config?.demoLocation ?? DEMO_LOCATION;
+  const position = demo ? demoPoint : geo.point;
+  const source: LocationSource = demo ? 'DEMO' : 'GPS';
+
+  const detected = useMemo(() => (zones && position ? findZoneAt(zones, position) : null), [zones, position]);
+  const manual = useMemo(() => zones?.find((z) => z.id === manualId) ?? null, [zones, manualId]);
+  const selected = manual ?? detected;
+
+  // Къде гледа картата: натиснат бутон → избрана зона → първата GPS позиция → цяла България.
+  const focus = useMemo<MapFocus>(() => {
+    if (override) return override;
+    if (manual) return { center: labelPoint(manual.polygon), zoom: 15, key: `zone-${manual.id}` };
+    if (geo.point && !demo) return { center: geo.point, zoom: 16, key: `gps-${gpsRequest}` };
+    return { center: BULGARIA_CENTER, zoom: 7, key: 'start' };
+  }, [override, manual, geo.point, demo, gpsRequest]);
+
+  function chooseDemo() {
+    setDemo(true);
+    setManualId(null);
+    geo.stop();
+    setOverride({ center: demoPoint, zoom: 16, key: `demo-${Date.now()}` });
+  }
+
+  function chooseGps() {
+    setDemo(false);
+    setManualId(null);
+    setOverride(null);
+    setGpsRequest((n) => n + 1);
+    geo.locate();
+  }
+
+  const parkHref = useMemo(() => {
+    if (!selected) return null;
+    const src: LocationSource = manual ? 'MANUAL' : source;
+    const q = new URLSearchParams({ src });
+    if (src !== 'MANUAL' && position) {
+      q.set('lat', position.lat.toFixed(6));
+      q.set('lng', position.lng.toFixed(6));
+    }
+    return `/park/${selected.id}?${q.toString()}`;
+  }, [selected, manual, source, position]);
+
+  const geoError =
+    !demo && geo.error
+      ? geo.error === 'denied'
+        ? t('map.gpsDenied')
+        : geo.error === 'timeout'
+          ? t('map.gpsTimeout')
+          : t('map.gpsUnavailable')
+      : null;
+
+  return (
+    <div className="flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
+      <div className="relative min-h-[14rem] flex-1">
+        {zones ? (
+          <LazyMap
+            zones={zones}
+            selectedId={selected?.id ?? null}
+            userPoint={position}
+            userAccuracy={demo ? null : geo.accuracy}
+            focus={focus}
+            ariaLabel={t('map.label')}
+            youAreHere={t('map.youAreHere')}
+            onSelectZone={(z) => {
+              setOverride(null);
+              setManualId(z.id);
+              router.replace(`/?zone=${z.id}`, { scroll: false });
+            }}
+            onTilesFailed={() => setTilesFailed(true)}
+          />
+        ) : (
+          <div className="grid h-full place-items-center bg-surface-2">
+            <Loading label={t('common.loading')} />
+          </div>
+        )}
+        {tilesFailed ? (
+          <div className="absolute inset-x-3 top-3 z-[500]">
+            <Alert tone="warning">{t('map.tilesFailed')}</Alert>
+          </div>
+        ) : null}
+      </div>
+
+      <aside
+        aria-label={t('zone.details')}
+        className="no-print z-[600] -mt-6 flex max-h-[62%] flex-col gap-4 overflow-y-auto rounded-t-3xl border-t border-border bg-surface p-5 shadow-[0_-8px_24px_rgb(0_0_0/0.12)] lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-[32rem]"
+      >
+        <div aria-hidden className="mx-auto -mt-2 h-1.5 w-12 shrink-0 rounded-full bg-border lg:hidden" />
+        {top}
+        {offline ? <Alert tone="warning">{t('offline.banner')}</Alert> : null}
+        {zonesError ? (
+          <Alert tone="danger" action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t('common.retry')}</Button>}>
+            {t('errors.NETWORK')}
+          </Alert>
+        ) : null}
+
+        {selected ? (
+          <ZoneCard zone={selected} now={now} parkHref={parkHref} />
+        ) : !zones ? null : geo.loading && !demo ? (
+          <Loading label={t('map.locating')} />
+        ) : geoError ? (
+          <Alert tone="warning" title={geoError}>
+            {t('zone.notInZoneHint')}
+          </Alert>
+        ) : position ? (
+          <EmptyState icon="location" title={t('zone.notInZone')}>
+            <p className="text-muted">{t('zone.notInZoneHint')}</p>
+          </EmptyState>
+        ) : null}
+
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant={demo ? 'secondary' : 'primary'} size="md" icon="crosshair" onClick={chooseGps} loading={geo.loading && !demo}>
+            {t('map.myLocation')}
+          </Button>
+          <Button variant={demo ? 'primary' : 'secondary'} size="md" icon="location" onClick={chooseDemo}>
+            {t('map.demoLocation')}
+          </Button>
+          <ButtonLink href="/zones" variant="ghost" icon="list" className="col-span-2">
+            {t('map.zonesList')}
+          </ButtonLink>
+        </div>
+      </aside>
+    </div>
+  );
+}

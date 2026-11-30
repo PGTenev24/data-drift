@@ -115,6 +115,7 @@ export const en: Messages = {
     freeHoliday: 'Public holiday today — parking is free',
     inactive: 'The zone is temporarily not active',
     demoAlwaysPaid: 'DEMO: opening hours are switched off',
+    price: 'Price',
     pricePerHour: '{price} per hour',
     maxStay: 'Up to {duration}',
     hours: 'Paid hours',

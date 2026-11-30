@@ -1,0 +1,170 @@
+'use client';
+
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import { useEffect, useMemo, useRef } from 'react';
+import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { useResolvedTheme } from '@/hooks/useTheme';
+import { ZONE_COLORS } from '@/lib/constants';
+import { labelPoint } from '@/lib/geo';
+import type { ZoneDTO } from '@/types/domain';
+import type { LatLng, ZoneGeometry } from '@/types/geo';
+
+export interface MapFocus {
+  center: LatLng;
+  zoom: number;
+  /** Картата се мести само когато ключът се смени (не при всяко GPS обновление). */
+  key: string;
+}
+
+export interface MapViewProps {
+  zones: ZoneDTO[];
+  selectedId: string | null;
+  userPoint: LatLng | null;
+  userAccuracy?: number | null;
+  focus: MapFocus;
+  ariaLabel: string;
+  youAreHere: string;
+  onSelectZone?: (zone: ZoneDTO) => void;
+  onTilesFailed?: () => void;
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/** GeoJSON [lng, lat] → Leaflet [lat, lng]. */
+export function toLeaflet(g: ZoneGeometry): L.LatLngExpression[][] | L.LatLngExpression[][][] {
+  if (g.type === 'Polygon') return g.coordinates.map((ring) => ring.map(([lng, lat]) => [lat, lng] as [number, number]));
+  return g.coordinates.map((poly) => poly.map((ring) => ring.map(([lng, lat]) => [lat, lng] as [number, number])));
+}
+
+function FocusController({ focus }: { focus: MapFocus }) {
+  const map = useMap();
+  const first = useRef(true);
+  const latest = useRef(focus);
+  useEffect(() => {
+    latest.current = focus;
+  });
+  useEffect(() => {
+    const { center, zoom } = latest.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (first.current || reduce) map.setView([center.lat, center.lng], zoom);
+    else map.flyTo([center.lat, center.lng], zoom, { duration: 0.6 });
+    first.current = false;
+  }, [focus.key, map]);
+  return null;
+}
+
+/** Картата се преоразмерява, когато контейнерът ѝ смени размера (панел, завъртане на телефона). */
+function ResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const obs = new ResizeObserver(() => map.invalidateSize());
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [map]);
+  return null;
+}
+
+export default function MapView({
+  zones,
+  selectedId,
+  userPoint,
+  userAccuracy,
+  focus,
+  ariaLabel,
+  youAreHere,
+  onSelectZone,
+  onTilesFailed,
+}: MapViewProps) {
+  const theme = useResolvedTheme();
+  const failures = useRef(0);
+
+  const labels = useMemo(
+    () =>
+      zones.map((z) => {
+        const c = ZONE_COLORS[z.color];
+        return {
+          zone: z,
+          at: labelPoint(z.polygon),
+          icon: L.divIcon({
+            className: 'zone-label',
+            html: `<span style="background:${c.bg};color:${c.text}">${escapeHtml(z.name)}</span>`,
+            iconSize: [0, 0],
+          }),
+        };
+      }),
+    [zones],
+  );
+
+  return (
+    <MapContainer
+      center={[focus.center.lat, focus.center.lng]}
+      zoom={focus.zoom}
+      className="h-full w-full"
+      zoomControl
+      attributionControl
+      aria-label={ariaLabel}
+    >
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        maxZoom={19}
+        eventHandlers={{
+          tileerror: () => {
+            failures.current += 1;
+            if (failures.current === 3) onTilesFailed?.();
+          },
+        }}
+      />
+      <FocusController focus={focus} />
+      <ResizeWatcher />
+      {zones.map((z) => {
+        const c = ZONE_COLORS[z.color];
+        const selected = z.id === selectedId;
+        return (
+          <Polygon
+            key={z.id}
+            positions={toLeaflet(z.polygon)}
+            pathOptions={{
+              color: theme === 'dark' ? c.darkBorder : c.bg,
+              weight: selected ? 5 : 3,
+              fillColor: c.bg,
+              fillOpacity: selected ? 0.4 : 0.28,
+            }}
+            eventHandlers={{ click: () => onSelectZone?.(z) }}
+          />
+        );
+      })}
+      {labels.map(({ zone, at, icon }) => (
+        <Marker
+          key={`label-${zone.id}`}
+          position={[at.lat, at.lng]}
+          icon={icon}
+          interactive
+          keyboard={false}
+          eventHandlers={{ click: () => onSelectZone?.(zone) }}
+        />
+      ))}
+      {userPoint ? (
+        <>
+          {userAccuracy && userAccuracy < 500 ? (
+            <CircleMarker
+              center={[userPoint.lat, userPoint.lng]}
+              radius={Math.max(12, Math.min(60, userAccuracy / 2))}
+              pathOptions={{ color: '#1749c9', weight: 1, fillOpacity: 0.12 }}
+            />
+          ) : null}
+          <CircleMarker
+            center={[userPoint.lat, userPoint.lng]}
+            radius={10}
+            pathOptions={{ color: '#ffffff', weight: 3, fillColor: '#1749c9', fillOpacity: 1 }}
+          >
+            <Tooltip>{youAreHere}</Tooltip>
+          </CircleMarker>
+        </>
+      ) : null}
+    </MapContainer>
+  );
+}

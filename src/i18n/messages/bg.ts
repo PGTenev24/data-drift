@@ -113,6 +113,7 @@ export const bg = {
     freeHoliday: 'Днес е празник — паркирането е безплатно',
     inactive: 'Зоната временно не работи',
     demoAlwaysPaid: 'ДЕМО: работното време е изключено',
+    price: 'Цена',
     pricePerHour: '{price} на час',
     maxStay: 'Най-много {duration}',
     hours: 'Работно време',

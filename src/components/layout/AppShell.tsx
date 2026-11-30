@@ -114,7 +114,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
         </div>
       </header>
 
-      <main id="main" className="flex flex-1 flex-col pb-24 lg:pb-0">
+      <main id="main" className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
         {children}
       </main>
 
