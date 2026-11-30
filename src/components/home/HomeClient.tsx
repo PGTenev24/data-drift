@@ -122,7 +122,7 @@ export function HomeClient({ top }: { top?: ReactNode }) {
         {top}
         {offline ? <Alert tone="warning">{t('offline.banner')}</Alert> : null}
         {zonesError ? (
-          <Alert tone="danger" action={<Button size="sm" variant="secondary" onClick={() => void reload()}>{t('common.retry')}</Button>}>
+          <Alert tone="danger" action={<Button variant="secondary" onClick={() => void reload()}>{t('common.retry')}</Button>}>
             {t('errors.NETWORK')}
           </Alert>
         ) : null}

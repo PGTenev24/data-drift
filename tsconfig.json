@@ -20,6 +20,7 @@
   "include": [
     "next-env.d.ts",
     "*.ts",
+    "*.mts",
     "src/**/*.ts",
     "src/**/*.tsx",
     "prisma/**/*.ts",

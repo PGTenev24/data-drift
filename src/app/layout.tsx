@@ -3,6 +3,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
+import { ActiveSessionsProvider } from '@/components/session/ActiveSessions';
 import { I18nProvider } from '@/i18n/client';
 import { getT } from '@/i18n/server';
 import { STORAGE } from '@/lib/constants';
@@ -45,7 +46,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <I18nProvider locale={locale}>
-          <AppShell user={user}>{children}</AppShell>
+          <ActiveSessionsProvider enabled={!!user}>
+            <AppShell user={user}>{children}</AppShell>
+          </ActiveSessionsProvider>
         </I18nProvider>
       </body>
     </html>
