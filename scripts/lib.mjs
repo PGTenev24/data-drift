@@ -63,6 +63,30 @@ export function runBin(pkg, bin, args, { env } = {}) {
   return result.status ?? 1;
 }
 
+/**
+ * Спира дъщерен процес при Ctrl+C / затваряне на прозореца.
+ * На Windows Ctrl+C отива до всички процеси в конзолата, така че дъщерният процес го получава сам
+ * и се затваря чисто; принудително го спираме само ако не излезе до 5 секунди.
+ * На Linux сигналът се препраща към дъщерния процес.
+ */
+export function stopWithParent(child) {
+  const stop = (signal) => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    if (IS_WINDOWS) {
+      setTimeout(() => child.kill(), 5000).unref();
+    } else {
+      child.kill(signal);
+    }
+  };
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) {
+    try {
+      process.on(sig, () => stop(sig));
+    } catch {
+      // сигналът не се поддържа на тази система
+    }
+  }
+}
+
 /** Пуска дълго работещ процес (dev сървър) и препраща Ctrl+C към него. */
 export function runForever(command, args, { env } = {}) {
   const child = spawn(command, args, {
@@ -70,11 +94,7 @@ export function runForever(command, args, { env } = {}) {
     stdio: 'inherit',
     env: { ...process.env, ...env },
   });
-  const forward = (signal) => {
-    if (!child.killed) child.kill(signal);
-  };
-  process.on('SIGINT', forward);
-  process.on('SIGTERM', forward);
+  stopWithParent(child);
   child.on('error', (err) => fail(`Не успях да стартирам „${command}“: ${err.message}`));
   child.on('exit', (code, signal) => process.exit(code ?? (signal ? 0 : 1)));
   return child;
@@ -92,21 +112,43 @@ export function runNpm(args) {
   return result.status ?? 1;
 }
 
-const VIRTUAL_ADAPTER = /vethernet|wsl|hyper-v|virtualbox|vmware|vbox|docker|br-|veth|virbr|tailscale|zerotier|loopback|tun|tap/i;
+// Виртуални адаптери, които телефонът не вижда: [шаблон за името, описание].
+const VIRTUAL_KINDS = [
+  [/wsl/i, 'WSL'],
+  [/hyper-v|vethernet|default switch/i, 'Hyper-V'],
+  [/virtualbox|vbox|host-only/i, 'VirtualBox'],
+  [/vmware|vmnet/i, 'VMware'],
+  [/docker|br-|veth|virbr|podman|lxc|lxd/i, 'Docker/контейнери'],
+  [/tailscale/i, 'Tailscale'],
+  [/zerotier/i, 'ZeroTier'],
+  [/vpn|wireguard|\bwg\d|\btun\d|\btap\d|utun|openvpn|nord|proton/i, 'VPN'],
+];
+
+/** Виртуален ли е адаптерът: по име, а за Tailscale/CGNAT (100.64.0.0/10) и по адрес. */
+function virtualKind(name, address) {
+  for (const [re, kind] of VIRTUAL_KINDS) if (re.test(name)) return kind;
+  const [a, b] = address.split('.').map(Number);
+  if (a === 100 && b >= 64 && b <= 127) return 'Tailscale/CGNAT';
+  return null;
+}
 
 /**
  * IPv4 адресите на компютъра в локалната мрежа (Wi-Fi/Ethernet/хотспот).
- * Виртуалните адаптери (WSL, Docker, VirtualBox, VPN) са накрая — телефонът не ги вижда.
+ * Виртуалните адаптери (WSL, Hyper-V, VirtualBox, Docker, Tailscale, VPN) са накрая — телефонът не ги вижда.
  */
 export function lanAddresses() {
   const found = [];
   for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
     for (const a of addrs ?? []) {
       if (a.family !== 'IPv4' || a.internal || a.address.startsWith('169.254.')) continue;
-      found.push({ name, address: a.address, virtual: VIRTUAL_ADAPTER.test(name) });
+      const kind = virtualKind(name, a.address);
+      // Хотспотът на Windows е 192.168.137.1, на Linux (NetworkManager) 10.42.0.1.
+      const hotspot = !kind && /^(192\.168\.137\.|10\.42\.)/.test(a.address);
+      found.push({ name, address: a.address, virtual: Boolean(kind), kind, hotspot });
     }
   }
-  return found.sort((a, b) => Number(a.virtual) - Number(b.virtual));
+  const rank = (x) => (x.virtual ? 2 : x.hotspot ? 0 : 1);
+  return found.sort((x, y) => rank(x) - rank(y));
 }
 
 /** Пристанището (port) за dev сървъра: --port N, после PORT, после 3000. */

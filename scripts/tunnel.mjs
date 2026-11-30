@@ -6,7 +6,7 @@
 // Опции: --port 3001 (или PORT в .env).
 
 import { spawn } from 'node:child_process';
-import { IS_WINDOWS, bold, cyan, devPort, fail, green, loadEnv, log } from './lib.mjs';
+import { IS_WINDOWS, bold, cyan, devPort, fail, green, loadEnv, log, stopWithParent } from './lib.mjs';
 
 loadEnv();
 const port = devPort();
@@ -45,5 +45,5 @@ child.stderr.on('data', watch);
 log.info(`Пускам HTTPS тунел към ${target} … (Ctrl+C спира)`);
 log.info(`Увери се, че „npm run dev“ върви в друг прозорец на порт ${port}.`);
 
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
+stopWithParent(child);
 child.on('exit', (code) => process.exit(code ?? 0));

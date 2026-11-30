@@ -14,7 +14,7 @@ export const BG_BOUNDS = { minLng: 22.3, maxLng: 28.7, minLat: 41.2, maxLat: 44.
 
 export const MAX_VEHICLES = 10;
 /** PENDING плащане, по-старо от това, се смята за отказано. */
-export const PENDING_TTL_MINUTES = 30;
+export const PENDING_TTL_MINUTES = 35;
 /** Контрольорът вижда „изтекло“, ако е изтекло преди най-много толкова минути. */
 export const INSPECTOR_EXPIRED_WINDOW_MINUTES = 60;
 /** Толеранс при проверка дали GPS точката е в зоната. */

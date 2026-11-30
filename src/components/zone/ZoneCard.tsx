@@ -40,7 +40,7 @@ export function ZoneCard({ zone, now, parkHref }: { zone: ZoneDTO; now: Date; pa
 
       <dl className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-surface-2 p-3">
-          <dt className="text-base text-muted">{t('zone.methods')}</dt>
+          <dt className="text-lg text-muted">{t('zone.methods')}</dt>
           <dd className="flex flex-wrap gap-x-3 font-semibold">
             {zone.supportsDirect ? (
               <span className="inline-flex items-center gap-1">
@@ -55,10 +55,10 @@ export function ZoneCard({ zone, now, parkHref }: { zone: ZoneDTO; now: Date; pa
           </dd>
         </div>
         <div className="rounded-xl bg-surface-2 p-3">
-          <dt className="text-base text-muted">{t('zone.price')}</dt>
+          <dt className="text-lg text-muted">{t('zone.price')}</dt>
           <dd className="font-semibold tabular">
             <span className="block">{t('zone.pricePerHour', { price: formatMoney(zone.priceCentsPerHour, locale) })}</span>
-            <span className="block text-base font-normal">
+            <span className="block text-lg font-normal">
               {t('zone.maxStay', { duration: durationLabel(zone.maxMinutes, locale) })}
             </span>
           </dd>
@@ -79,7 +79,7 @@ export function ZoneCard({ zone, now, parkHref }: { zone: ZoneDTO; now: Date; pa
       ) : null}
 
       <details className="rounded-xl border border-border p-3">
-        <summary className="min-h-8 cursor-pointer font-semibold">{t('zone.details')}</summary>
+        <summary className="flex min-h-14 cursor-pointer items-center font-semibold">{t('zone.details')}</summary>
         <div className="mt-3 flex flex-col gap-3">
           <div>
             <h3 className="font-semibold">{t('zone.hours')}</h3>
@@ -91,10 +91,10 @@ export function ZoneCard({ zone, now, parkHref }: { zone: ZoneDTO; now: Date; pa
                 </li>
               ))}
             </ul>
-            {zone.schedule.freeOnPublicHolidays ? <p className="mt-1 text-base text-muted">{t('zone.holidaysFree')}</p> : null}
+            {zone.schedule.freeOnPublicHolidays ? <p className="mt-1 text-lg text-muted">{t('zone.holidaysFree')}</p> : null}
           </div>
           {zone.sms ? (
-            <p className="text-base">
+            <p className="text-lg">
               {t('zone.smsTo', { number: zone.sms.number })}
               {zone.isDemo ? <span className="ml-2 text-muted">({t('sms.demoNumber')})</span> : null}
             </p>

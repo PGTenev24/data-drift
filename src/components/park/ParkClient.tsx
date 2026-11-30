@@ -148,7 +148,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
 
   if (loadError) {
     return (
-      <Alert tone="danger" action={<ButtonLink href="/" variant="secondary" size="sm">{t('common.home')}</ButtonLink>}>
+      <Alert tone="danger" action={<ButtonLink href="/" variant="secondary">{t('common.home')}</ButtonLink>}>
         {loadError}
       </Alert>
     );
@@ -198,7 +198,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
             <span className="font-semibold">{t('park.vehicle')}</span>
             <span className="text-xl font-bold tabular">
               {vehicles[0].plateDisplay}
-              {vehicles[0].nickname ? <span className="ml-2 text-base font-normal text-muted">{vehicles[0].nickname}</span> : null}
+              {vehicles[0].nickname ? <span className="ml-2 text-lg font-normal text-muted">{vehicles[0].nickname}</span> : null}
             </span>
           </p>
         ) : (
@@ -215,7 +215,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
         <Alert
           tone="warning"
           title={t('errors.ACTIVE_SESSION_EXISTS')}
-          action={<ButtonLink href={`/session/${existing.id}`} size="sm">{t('park.goToSession')}</ButtonLink>}
+          action={<ButtonLink href={`/session/${existing.id}`}>{t('park.goToSession')}</ButtonLink>}
         />
       ) : null}
 
@@ -260,7 +260,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
               />
             )}
             {hiddenByPaidHours && zone.status.paidUntil ? (
-              <p className="text-base text-muted">
+              <p className="text-lg text-muted">
                 {t('park.paidUntilHint', { time: formatTime(zone.status.paidUntil, locale) })}
               </p>
             ) : null}

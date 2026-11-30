@@ -74,7 +74,7 @@ export function AddVehicleForm({ onAdded, compact = false }: { onAdded: (v: Vehi
           onChange={(e) => setNickname(e.target.value)}
         />
       ) : null}
-      <label className="flex min-h-11 items-center gap-3">
+      <label className="flex min-h-14 items-center gap-3">
         <input
           type="checkbox"
           className="h-6 w-6 accent-[var(--primary)]"

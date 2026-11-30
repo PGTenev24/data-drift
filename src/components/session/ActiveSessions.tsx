@@ -128,7 +128,7 @@ function Reminders({ sessions }: { sessions: SessionDTO[] }) {
         <button
           type="button"
           onClick={() => setBanner(null)}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-black/10"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-xl hover:bg-black/10"
           aria-label={t('common.close')}
         >
           <Icon name="x" />

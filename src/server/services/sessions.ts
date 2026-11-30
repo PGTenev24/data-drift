@@ -20,7 +20,7 @@ import { sessionInclude, toPaymentDTO, toSessionDTO, type SessionFull } from '..
 import { env } from '../env';
 import { apiError } from '../http';
 import { quoteFor, zoneStatus } from './quote';
-import { createCheckout } from './stripe';
+import { createCheckout, expireCheckout } from './stripe';
 import { getZoneRow } from './zones';
 
 const MINUTE = 60_000;
@@ -135,7 +135,8 @@ export async function createSession(
 
   const endAt = new Date(now.getTime() + minutes * MINUTE);
   const isSms = method === 'SMS';
-  const created = await prisma.parkingSession.create({
+  const created = await prisma.parkingSession
+    .create({
     data: {
       userId,
       vehicleId: vehicle.id,
@@ -161,7 +162,13 @@ export async function createSession(
       },
     },
     include: sessionInclude,
-  });
+    })
+    .catch((err: unknown) => {
+      // Втора паралелна заявка със същия ключ: първата вече е записала — връщаме нейния резултат.
+      if (isUniqueViolation(err)) return null;
+      throw err;
+    });
+  if (!created) return createSession(userId, input, origin);
   const payment = created.payments[0];
 
   if (isSms) return respond(created.id, payment.id, smsStep(zone, vehicle.plate));
@@ -186,6 +193,7 @@ export async function extendSession(
   const now = new Date();
   const repeat = await prisma.payment.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
   if (repeat) {
+    if (repeat.sessionId !== id) throw apiError('NOT_FOUND');
     const s = await ownSession(userId, repeat.sessionId);
     const next: PaymentNextStep =
       repeat.status === 'PENDING' && repeat.provider === 'MOCK'
@@ -269,7 +277,13 @@ export async function activatePayment(paymentId: string): Promise<SessionFull> {
     if (!p) throw apiError('NOT_FOUND');
     if (p.status !== 'PENDING') return;
     const now = new Date();
-    await tx.payment.update({ where: { id: p.id }, data: { status: 'SUCCEEDED', paidAt: now } });
+    // Записът минава само ако плащането още чака — при едновременни webhook и връщане от Stripe
+    // само едното активира, а другото не прави нищо (минутите не се добавят два пъти).
+    const claimed = await tx.payment.updateMany({
+      where: { id: p.id, status: 'PENDING' },
+      data: { status: 'SUCCEEDED', paidAt: now },
+    });
+    if (claimed.count === 0) return;
     if (p.kind === 'START') {
       await tx.parkingSession.update({
         where: { id: p.sessionId },
@@ -298,6 +312,9 @@ export async function cancelSession(userId: string, id: string) {
   const s = await ownSession(userId, id);
   const status = effectiveStatus(s.status, s.endAt, s.createdAt, now);
   if (status !== 'ACTIVE' && status !== 'PENDING') throw apiError('SESSION_NOT_ACTIVE');
+  // Отворените страници за плащане в Stripe се затварят, за да не се плати отказано паркиране.
+  const openCheckouts = s.payments.filter((p) => p.status === 'PENDING' && p.provider === 'STRIPE' && p.providerRef);
+  await Promise.all(openCheckouts.map((p) => expireCheckout(p.providerRef!)));
   await prisma.$transaction([
     prisma.payment.updateMany({ where: { sessionId: s.id, status: 'PENDING' }, data: { status: 'CANCELLED' } }),
     prisma.parkingSession.update({
@@ -356,4 +373,9 @@ export async function history(userId: string, limit: number, cursor?: string): P
       count: total._count,
     },
   };
+}
+
+/** Грешка от базата за нарушена уникалност (напр. същият ключ за повторна заявка). */
+function isUniqueViolation(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { code?: unknown }).code === 'P2002';
 }

@@ -21,10 +21,10 @@ function TimerCard({ session }: { session: SessionDTO }) {
       aria-label={`${t('session.activeTitle')}: ${session.vehicle.plateDisplay}, ${name}. ${t('session.timerLabel', { time: text })}`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <ZoneBadge color={session.zone.color} name={name} size="sm" />
+        <ZoneBadge color={session.zone.color} name={name} />
         <span className="font-semibold tabular">{session.vehicle.plateDisplay}</span>
       </div>
-      <p className="text-base text-muted">{t('session.remaining')}</p>
+      <p className="text-lg text-muted">{t('session.remaining')}</p>
       <p className={`timer ${done ? 'text-danger' : ''}`} aria-hidden>
         {text}
       </p>

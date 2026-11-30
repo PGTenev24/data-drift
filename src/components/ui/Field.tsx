@@ -3,7 +3,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 const inputCls =
-  'w-full min-h-14 rounded-xl border-2 border-border bg-surface px-4 text-lg text-text placeholder:text-muted/70 focus:border-primary aria-[invalid=true]:border-danger';
+  'w-full min-h-14 rounded-xl border-2 border-border bg-surface px-4 text-lg text-text placeholder:text-muted focus:border-primary aria-[invalid=true]:border-danger';
 
 /** Поле с етикет, подсказка и грешка, свързани за екранни четци. */
 export function Field({
@@ -41,12 +41,12 @@ export function Field({
         {suffix}
       </div>
       {hint ? (
-        <p id={hintId} className="text-base text-muted">
+        <p id={hintId} className="text-lg text-muted">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-base font-medium text-danger">
+        <p id={errorId} className="text-lg font-medium text-danger">
           {error}
         </p>
       ) : null}

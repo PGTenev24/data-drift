@@ -46,7 +46,14 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
   const { t } = useI18n();
   const pathname = usePathname();
   const extra = roleItems(user);
-  const bottom = [...MAIN, ...extra].slice(0, 5);
+  // На телефона долу се събират 4 бутона с четим текст; за служебните роли — най-нужните.
+  const [map, history, , settings] = MAIN;
+  const bottom =
+    user?.role === 'admin'
+      ? [map, ...extra, settings]
+      : user?.role === 'inspector'
+        ? [map, history, ...extra, settings]
+        : MAIN;
   // Разписката е за печат — без навигация около нея.
   const bare = pathname.startsWith('/receipt/');
 
@@ -75,7 +82,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
                     <Link
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium ${
+                      className={`flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium ${
                         active ? 'bg-surface-2 text-primary' : 'text-text hover:bg-surface-2'
                       }`}
                     >
@@ -90,11 +97,11 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
           <div className="ml-auto flex items-center gap-2">
             {user ? (
               <>
-                <span className="hidden max-w-48 truncate text-base text-muted md:inline">{user.name}</span>
+                <span className="hidden max-w-48 truncate text-lg text-muted md:inline">{user.name}</span>
                 <button
                   type="button"
                   onClick={() => signOut({ redirectTo: '/' })}
-                  className="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
+                  className="flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
                 >
                   <Icon name="logout" size={20} />
                   <span className="hidden sm:inline">{t('nav.logout')}</span>
@@ -104,7 +111,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
+                className="flex min-h-14 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
               >
                 <Icon name="login" size={20} />
                 {t('nav.login')}
@@ -114,7 +121,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
         </div>
       </header>
 
-      <main id="main" className="flex flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <main id="main" className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
         {children}
       </main>
 
@@ -122,15 +129,15 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
         aria-label={t('nav.main')}
         className="no-print safe-bottom fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface lg:hidden"
       >
-        <ul className={`grid ${bottom.length === 5 ? 'grid-cols-5' : 'grid-cols-4'}`}>
+        <ul className="flex">
           {bottom.map((item) => {
             const active = isActive(pathname, item.href);
             return (
-              <li key={item.href}>
+              <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-sm font-semibold ${
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-lg font-semibold ${
                     active ? 'text-primary' : 'text-muted'
                   }`}
                 >

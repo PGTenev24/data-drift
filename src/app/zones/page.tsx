@@ -55,10 +55,10 @@ export default async function ZonesPage() {
                             <span className="self-start">
                               <ZoneBadge color={z.color} name={locale === 'en' && z.nameEn ? z.nameEn : z.name} size="sm" />
                             </span>
-                            <span className="text-base tabular">
+                            <span className="text-lg tabular">
                               {t('zone.pricePerHour', { price: formatMoney(z.priceCentsPerHour, locale) })}
                             </span>
-                            <span className={`text-base ${z.status.paidNow ? 'text-muted' : 'text-success'}`}>
+                            <span className={`text-lg ${z.status.paidNow ? 'text-muted' : 'text-success'}`}>
                               {zoneStatusText(z.status, t, locale, now)}
                             </span>
                           </div>

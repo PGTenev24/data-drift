@@ -18,7 +18,7 @@ import type { MessageKey } from '@/i18n';
 import { SMS_UNDO_MS } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { formatMinutes } from '@/lib/session';
-import { buildSmsBody, buildSmsHref, isIOS } from '@/lib/sms';
+import { buildSmsBody, buildSmsHref } from '@/lib/sms';
 import { formatDateTime, formatTime } from '@/lib/time';
 import type { DurationOption, PaymentDTO, SessionDTO } from '@/types/domain';
 import { useActiveSessions } from './ActiveSessions';
@@ -45,7 +45,6 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   return (
     <Button
       variant="secondary"
-      size="sm"
       icon={done ? 'check' : 'copy'}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
@@ -135,8 +134,8 @@ export function SessionClient({ id }: { id: string }) {
   }, [session, sms]);
 
   const smsHref = useMemo(() => {
-    if (!smsInfo || typeof navigator === 'undefined') return null;
-    return buildSmsHref(smsInfo.number, smsInfo.body, isIOS(navigator.userAgent, navigator.maxTouchPoints));
+    if (!smsInfo) return null;
+    return buildSmsHref(smsInfo.number, smsInfo.body);
   }, [smsInfo]);
 
   // След „Изпрати SMS“ на телефон отваряме SMS приложението веднъж автоматично.
@@ -179,7 +178,7 @@ export function SessionClient({ id }: { id: string }) {
       updated = c.data.session;
     }
     if (next.type === 'OPEN_SMS') {
-      const href = buildSmsHref(next.number, next.body, isIOS(navigator.userAgent, navigator.maxTouchPoints));
+      const href = buildSmsHref(next.number, next.body);
       setSms({ number: next.number, body: next.body, demo: next.isDemoNumber });
       if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !next.isDemoNumber) window.location.href = href;
     }
@@ -207,7 +206,7 @@ export function SessionClient({ id }: { id: string }) {
 
   if (loadError) {
     return (
-      <Alert tone="danger" action={<ButtonLink href="/" variant="secondary" size="sm">{t('common.home')}</ButtonLink>}>
+      <Alert tone="danger" action={<ButtonLink href="/" variant="secondary">{t('common.home')}</ButtonLink>}>
         {loadError}
       </Alert>
     );
@@ -251,7 +250,7 @@ export function SessionClient({ id }: { id: string }) {
               {countdown.text}
             </p>
             <p className="text-xl font-semibold">{t('session.paidUntil', { time: formatTime(session.endAt, locale) })}</p>
-            {!session.verified ? <p className="text-base text-muted">{t('sms.unverified')}</p> : null}
+            {!session.verified ? <p className="text-lg text-muted">{t('sms.unverified')}</p> : null}
           </>
         ) : session.status === 'EXPIRED' ? (
           <p className="text-xl">{t('session.expiredAt', { time: formatTime(session.endAt, locale) })}</p>
@@ -267,14 +266,14 @@ export function SessionClient({ id }: { id: string }) {
           <dl className="grid gap-3">
             <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 p-3">
               <div>
-                <dt className="text-base text-muted">{t('sms.number')}</dt>
+                <dt className="text-lg text-muted">{t('sms.number')}</dt>
                 <dd className="text-2xl font-bold tabular">{smsInfo.number}</dd>
               </div>
               <CopyButton text={smsInfo.number} label={t('sms.number')} />
             </div>
             <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 p-3">
               <div>
-                <dt className="text-base text-muted">{t('sms.text')}</dt>
+                <dt className="text-lg text-muted">{t('sms.text')}</dt>
                 <dd className="text-2xl font-bold tabular">{smsInfo.body}</dd>
               </div>
               <CopyButton text={smsInfo.body} label={t('sms.text')} />
@@ -291,7 +290,7 @@ export function SessionClient({ id }: { id: string }) {
               tone="warning"
               title={t('sms.undo')}
               action={
-                <Button variant="secondary" size="sm" loading={busy === 'cancel'} onClick={() => void cancel()}>
+                <Button variant="secondary" loading={busy === 'cancel'} onClick={() => void cancel()}>
                   {t('sms.undoButton')}
                 </Button>
               }
@@ -349,7 +348,7 @@ export function SessionClient({ id }: { id: string }) {
 
       <Card>
         <h2 className="mb-3 text-xl font-bold">{t('session.payments')}</h2>
-        <dl className="mb-4 grid grid-cols-2 gap-2 text-base">
+        <dl className="mb-4 grid grid-cols-2 gap-2 text-lg">
           <dt className="text-muted">{t('session.started')}</dt>
           <dd className="text-right tabular">{formatDateTime(session.startAt, locale)}</dd>
           <dt className="text-muted">{t('session.ended')}</dt>
@@ -365,12 +364,12 @@ export function SessionClient({ id }: { id: string }) {
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
                   {t(p.kind === 'START' ? 'session.kindStart' : 'session.kindExtend')} · {formatMinutes(p.minutes, locale)}
-                  {label ? <span className="ml-2 text-base text-muted">({t(label)})</span> : null}
+                  {label ? <span className="ml-2 text-lg text-muted">({t(label)})</span> : null}
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="font-semibold tabular">{formatMoney(p.amountCents, locale)}</span>
                   {ok ? (
-                    <Link href={`/receipt/${p.id}`} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary">
+                    <Link href={`/receipt/${p.id}`} className="inline-flex min-h-14 items-center gap-1 font-semibold text-primary">
                       <Icon name="receipt" size={20} /> {t('session.receipt')}
                     </Link>
                   ) : null}

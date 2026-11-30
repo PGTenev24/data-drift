@@ -110,5 +110,11 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   if (b.count > limit) throw new ApiError('RATE_LIMITED');
 }
 
+/**
+ * IP на клиента за ограничаване на заявките. Първо x-real-ip (слага го платформата, напр. Vercel),
+ * после последният адрес в x-forwarded-for (добавен от последния прокси, не от клиента).
+ */
 export const clientIp = (req: Request) =>
-  req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
+  req.headers.get('x-real-ip')?.trim() ||
+  req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+  'local';

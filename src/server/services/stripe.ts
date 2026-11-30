@@ -5,6 +5,9 @@ import { apiError } from '../http';
 
 let client: Stripe | null = null;
 
+/** Колко минути е отворена страницата за плащане на Stripe. */
+const CHECKOUT_TTL_MINUTES = 31;
+
 export function stripe(): Stripe {
   const key = env.stripeKey;
   if (!key) throw apiError('PAYMENT_PROVIDER_UNAVAILABLE');
@@ -43,6 +46,9 @@ export async function createCheckout(opts: {
         },
       ],
       metadata: { paymentId: opts.paymentId, sessionId: opts.sessionId },
+      // Страницата за плащане изтича след 31 мин (минимумът на Stripe е 30), за да не дойде
+      // плащане за паркиране, което вече е отказано като неплатено.
+      expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_TTL_MINUTES * 60,
       success_url: `${opts.origin}/api/payments/stripe/return?cs={CHECKOUT_SESSION_ID}`,
       cancel_url: `${opts.origin}/park/${opts.zoneId}?payment=failed`,
     });
@@ -51,5 +57,14 @@ export async function createCheckout(opts: {
   } catch (err) {
     console.error('[stripe] checkout failed', err);
     throw apiError('PAYMENT_PROVIDER_UNAVAILABLE');
+  }
+}
+
+/** Затваря страницата за плащане, за да не може да се плати след отказ. Грешките не спират отказа. */
+export async function expireCheckout(checkoutId: string): Promise<void> {
+  try {
+    await stripe().checkout.sessions.expire(checkoutId);
+  } catch (err) {
+    console.error('[stripe] expire failed', err);
   }
 }

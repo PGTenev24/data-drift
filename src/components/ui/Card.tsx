@@ -62,7 +62,7 @@ export function EmptyState({ icon = 'info', title, children }: { icon?: IconName
 export function DemoChip({ label, className = '' }: { label: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full bg-warning-bg px-2.5 py-0.5 text-sm font-bold tracking-wide text-warning-text ${className}`}
+      className={`inline-flex items-center rounded-full bg-warning-bg px-2.5 py-0.5 text-lg font-bold tracking-wide text-warning-text ${className}`}
     >
       {label}
     </span>

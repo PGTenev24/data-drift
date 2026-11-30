@@ -12,7 +12,7 @@ export function ZoneBadge({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const c = ZONE_COLORS[color];
-  const sz = size === 'lg' ? 'px-4 py-1.5 text-xl' : size === 'sm' ? 'px-2.5 py-0.5 text-sm' : 'px-3 py-1 text-base';
+  const sz = size === 'lg' ? 'px-4 py-1.5 text-xl' : size === 'sm' ? 'px-2.5 py-0.5 text-lg' : 'px-3 py-1 text-lg';
   return (
     <span
       className={`inline-flex items-center gap-2 rounded-full font-semibold ${sz}`}

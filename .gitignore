@@ -2,6 +2,9 @@
 CLAUDE.md
 docs/BRIEF.md
 docs/PLAN.md
+docs/PROGRESS.md
+docs/DECISIONS.md
+docs/COMMITS.md
 
 # Зависимости
 node_modules/
@@ -30,6 +33,7 @@ prisma/generated/
 
 # Тестове
 coverage/
+.vitest/
 playwright-report/
 test-results/
 blob-report/

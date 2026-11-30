@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export interface ChoiceOption<T extends string | number> {
   value: T;
@@ -54,7 +55,7 @@ export function ChoiceGroup<T extends string | number>({
                 onChange={() => onChange(o.value)}
               />
               <span className="text-lg font-semibold leading-tight">{o.label}</span>
-              {o.sub ? <span className={`text-base ${checked ? '' : 'text-muted'}`}>{o.sub}</span> : null}
+              {o.sub ? <span className={`text-lg ${checked ? '' : 'text-muted'}`}>{o.sub}</span> : null}
             </label>
           );
         })}
@@ -84,7 +85,7 @@ export function Toggle({
         <label htmlFor={id} className="font-semibold">
           {label}
         </label>
-        {hint ? <p className="text-base text-muted">{hint}</p> : null}
+        {hint ? <p className="text-lg text-muted">{hint}</p> : null}
       </div>
       <button
         id={id}
@@ -93,15 +94,17 @@ export function Toggle({
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-9 w-16 shrink-0 items-center rounded-full border-2 transition-colors ${
+        className={`relative inline-flex h-14 w-24 shrink-0 items-center rounded-full border-2 transition-colors ${
           checked ? 'border-primary bg-primary' : 'border-border bg-surface-2'
         }`}
       >
         <span
-          className={`inline-block h-6 w-6 rounded-full shadow transition-transform ${
-            checked ? 'translate-x-8 bg-on-primary' : 'translate-x-1 bg-muted'
+          className={`grid h-10 w-10 place-items-center rounded-full shadow transition-transform ${
+            checked ? 'translate-x-12 bg-on-primary text-primary' : 'translate-x-1 bg-muted text-surface'
           }`}
-        />
+        >
+          <Icon name={checked ? 'check' : 'x'} size={22} />
+        </span>
       </button>
     </div>
   );

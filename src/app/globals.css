@@ -111,7 +111,7 @@ dialog::backdrop {
   white-space: nowrap;
   border-radius: 999px;
   padding: 0.15rem 0.6rem;
-  font-size: 0.8rem;
+  font-size: 1.125rem;
   font-weight: 600;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
   transform: translate(-50%, -50%);
@@ -125,9 +125,9 @@ dialog::backdrop {
 }
 .leaflet-container a.leaflet-control-zoom-in,
 .leaflet-container a.leaflet-control-zoom-out {
-  width: 2.75rem;
-  height: 2.75rem;
-  line-height: 2.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  line-height: 3.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -115,7 +115,7 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
                 className="!justify-between"
               >
                 <span>{t(d.label)}</span>
-                <span className="text-base font-normal text-muted">{d.email}</span>
+                <span className="text-lg font-normal text-muted">{d.email}</span>
               </Button>
             ))}
           </div>
