@@ -1,0 +1,147 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { signOut } from 'next-auth/react';
+import type { ReactNode } from 'react';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { useI18n } from '@/i18n/client';
+import type { MessageKey } from '@/i18n';
+import type { SessionUser } from '@/types/domain';
+
+interface NavItem {
+  href: string;
+  label: MessageKey;
+  icon: IconName;
+}
+
+const MAIN: NavItem[] = [
+  { href: '/', label: 'nav.map', icon: 'map' },
+  { href: '/history', label: 'nav.history', icon: 'history' },
+  { href: '/vehicles', label: 'nav.vehicles', icon: 'car' },
+  { href: '/settings', label: 'nav.settings', icon: 'settings' },
+];
+
+function roleItems(user: SessionUser | null): NavItem[] {
+  const items: NavItem[] = [];
+  if (user?.role === 'admin') items.push({ href: '/admin', label: 'nav.admin', icon: 'chart' });
+  if (user?.role === 'admin' || user?.role === 'inspector') {
+    items.push({ href: '/inspector', label: 'nav.inspector', icon: 'shield' });
+  }
+  return items;
+}
+
+const isActive = (pathname: string, href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+
+function Logo() {
+  return (
+    <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-xl font-black text-on-primary">
+      P
+    </span>
+  );
+}
+
+export function AppShell({ user, children }: { user: SessionUser | null; children: ReactNode }) {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const extra = roleItems(user);
+  const bottom = [...MAIN, ...extra].slice(0, 5);
+  // Разписката е за печат — без навигация около нея.
+  const bare = pathname.startsWith('/receipt/');
+
+  if (bare) return <main id="main">{children}</main>;
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only z-[2000] rounded-xl bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        {t('nav.skip')}
+      </a>
+      <header className="no-print sticky top-0 z-[1000] border-b border-border bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-4 px-4">
+          <Link href="/" className="flex items-center gap-2 rounded-xl text-xl font-bold">
+            <Logo />
+            <span>{t('app.name')}</span>
+          </Link>
+          <nav aria-label={t('nav.main')} className="ml-6 hidden flex-1 lg:block">
+            <ul className="flex items-center gap-1">
+              {[...MAIN, ...extra].map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium ${
+                        active ? 'bg-surface-2 text-primary' : 'text-text hover:bg-surface-2'
+                      }`}
+                    >
+                      <Icon name={item.icon} size={20} />
+                      {t(item.label)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            {user ? (
+              <>
+                <span className="hidden max-w-48 truncate text-base text-muted md:inline">{user.name}</span>
+                <button
+                  type="button"
+                  onClick={() => signOut({ redirectTo: '/' })}
+                  className="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
+                >
+                  <Icon name="logout" size={20} />
+                  <span className="hidden sm:inline">{t('nav.logout')}</span>
+                  <span className="sr-only sm:hidden">{t('nav.logout')}</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                href={`/login?next=${encodeURIComponent(pathname)}`}
+                className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
+              >
+                <Icon name="login" size={20} />
+                {t('nav.login')}
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main id="main" className="flex flex-1 flex-col pb-24 lg:pb-0">
+        {children}
+      </main>
+
+      <nav
+        aria-label={t('nav.main')}
+        className="no-print safe-bottom fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface lg:hidden"
+      >
+        <ul className={`grid ${bottom.length === 5 ? 'grid-cols-5' : 'grid-cols-4'}`}>
+          {bottom.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-sm font-semibold ${
+                    active ? 'text-primary' : 'text-muted'
+                  }`}
+                >
+                  <Icon name={item.icon} size={26} />
+                  {t(item.label)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  );
+}

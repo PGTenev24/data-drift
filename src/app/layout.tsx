@@ -1,16 +1,53 @@
-import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import '@fontsource-variable/inter';
 import './globals.css';
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import { AppShell } from '@/components/layout/AppShell';
+import { I18nProvider } from '@/i18n/client';
+import { getT } from '@/i18n/server';
+import { STORAGE } from '@/lib/constants';
+import { getSessionUser } from '@/server/auth-guards';
 
-export const metadata: Metadata = {
-  title: 'ПаркирайБГ',
-  description: 'Плащане на паркиране във всеки град в България',
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return {
+    title: { default: t('app.name'), template: `%s · ${t('app.name')}` },
+    description: t('app.tagline'),
+    applicationName: t('app.name'),
+    appleWebApp: { capable: true, title: t('app.name'), statusBarStyle: 'default' },
+    icons: {
+      icon: [{ url: '/icons/icon.svg', type: 'image/svg+xml' }, { url: '/icons/icon-192.png', sizes: '192x192' }],
+      apple: '/icons/apple-touch-icon.png',
+    },
+    formatDetection: { telephone: false },
+  };
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#1749c9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1220' },
+  ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// Тема и размер на текста преди първото рисуване — без премигване.
+const prefsScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('${STORAGE.theme}')||'system';var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.dataset.theme=dark?'dark':'light';if(localStorage.getItem('${STORAGE.textSize}')==='large')d.dataset.text='large';}catch(e){document.documentElement.dataset.theme='light';}})();`;
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [{ locale }, user] = await Promise.all([getT(), getSessionUser()]);
   return (
-    <html lang="bg">
-      <body>{children}</body>
+    <html lang={locale} data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
+      </head>
+      <body>
+        <I18nProvider locale={locale}>
+          <AppShell user={user}>{children}</AppShell>
+        </I18nProvider>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,211 @@
+// Зарежда демо данните: `npm run db:seed` (или `npm run db:reset` за чиста база).
+import 'dotenv/config';
+import path from 'node:path';
+import { PrismaLibSql } from '@prisma/adapter-libsql';
+import { PrismaPg } from '@prisma/adapter-pg';
+import bcrypt from 'bcryptjs';
+import { PrismaClient } from '../src/generated/prisma/client';
+import { bboxOf } from '../src/lib/geo';
+import { priceFor } from '../src/lib/pricing';
+import { sofiaParts, sofiaToUtc, addDays } from '../src/lib/time';
+import { DEMO_PASSWORD, HOLIDAYS, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
+
+function createClient() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is not set');
+  if (/^postgres(ql)?:\/\//i.test(url)) return new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  const m = /^file:(.+)$/i.exec(url);
+  const file = m && !path.isAbsolute(m[1]) ? path.join(process.cwd(), m[1]).split(path.sep).join('/') : null;
+  const resolved = file ? `file:${/^[A-Za-z]:/.test(file) ? '///' : ''}${file}` : url;
+  return new PrismaClient({ adapter: new PrismaLibSql({ url: resolved }) });
+}
+
+const prisma = createClient();
+
+/** Детерминиран генератор (mulberry32) — едни и същи данни при всяко пускане. */
+function rng(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const MINUTE = 60_000;
+
+async function main() {
+  console.log('Изчистване на старите данни…');
+  await prisma.payment.deleteMany();
+  await prisma.parkingSession.deleteMany();
+  await prisma.vehicle.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.holiday.deleteMany();
+  await prisma.zone.deleteMany();
+  await prisma.municipality.deleteMany();
+
+  const municipalities = new Map<string, string>();
+  for (const m of MUNICIPALITIES) {
+    const row = await prisma.municipality.create({ data: { ...m, isDemo: true } });
+    municipalities.set(m.slug, row.id);
+  }
+
+  const zoneIds: string[] = [];
+  const sofiaZones: { id: string; price: number; step: number; sms: boolean }[] = [];
+  for (const z of ZONES) {
+    const polygon = { type: 'Polygon' as const, coordinates: [z.ring] };
+    const bbox = bboxOf(polygon);
+    const row = await prisma.zone.create({
+      data: {
+        municipalityId: municipalities.get(z.municipality)!,
+        name: z.name,
+        nameEn: z.nameEn,
+        color: z.color,
+        polygon: JSON.stringify(polygon),
+        ...bbox,
+        priceCentsPerHour: z.priceCentsPerHour,
+        maxMinutes: z.maxMinutes,
+        stepMinutes: z.stepMinutes,
+        schedule: JSON.stringify(z.schedule),
+        supportsSms: z.sms !== null,
+        supportsDirect: z.direct,
+        smsNumber: z.sms,
+        smsFormat: z.sms ? '{plate}' : null,
+        smsMinutesPerMessage: z.sms ? 60 : null,
+        isActive: true,
+        isDemo: true,
+      },
+    });
+    zoneIds.push(row.id);
+    if (z.municipality === 'sofia') {
+      sofiaZones.push({ id: row.id, price: z.priceCentsPerHour, step: z.stepMinutes, sms: z.sms !== null });
+    }
+  }
+
+  await prisma.holiday.createMany({ data: HOLIDAYS.map((h) => ({ ...h, municipalityId: null })) });
+
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const user = await prisma.user.create({
+    data: { email: 'user@demo.bg', name: 'Демо Потребител', passwordHash, role: 'user' },
+  });
+  await prisma.user.create({
+    data: { email: 'admin@demo.bg', name: 'Демо Админ (София)', passwordHash, role: 'admin', municipalityId: municipalities.get('sofia') },
+  });
+  await prisma.user.create({
+    data: { email: 'inspector@demo.bg', name: 'Демо Контрольор', passwordHash, role: 'inspector' },
+  });
+
+  const family = await prisma.vehicle.create({ data: { userId: user.id, plate: 'CB1234AB', nickname: 'Семейна' } });
+  const work = await prisma.vehicle.create({ data: { userId: user.id, plate: 'A1234KH', nickname: 'Служебна' } });
+
+  // Други шофьори (без вход) — само за да има данни в таблото и при контрольора.
+  const others = await prisma.user.create({
+    data: { email: 'drivers@demo.bg', name: 'Демо шофьори', passwordHash, role: 'user' },
+  });
+  const otherVehicles = [];
+  for (const plate of OTHER_PLATES) {
+    otherVehicles.push(await prisma.vehicle.create({ data: { userId: others.id, plate } }));
+  }
+
+  const random = rng(20261130);
+  const now = new Date();
+  const today = sofiaParts(now).date;
+  let n = 0;
+
+  async function addSession(opts: {
+    userId: string;
+    vehicle: { id: string; plate: string };
+    zone: { id: string; price: number };
+    method: 'CARD' | 'SMS';
+    startAt: Date;
+    minutes: number;
+  }) {
+    n += 1;
+    const endAt = new Date(opts.startAt.getTime() + opts.minutes * MINUTE);
+    const amount = priceFor(opts.zone.price, opts.minutes);
+    await prisma.parkingSession.create({
+      data: {
+        userId: opts.userId,
+        vehicleId: opts.vehicle.id,
+        zoneId: opts.zone.id,
+        plate: opts.vehicle.plate,
+        method: opts.method,
+        status: 'ACTIVE',
+        startAt: opts.startAt,
+        endAt,
+        amountCents: amount,
+        idempotencyKey: `seed-session-${n}`,
+        createdAt: opts.startAt,
+        payments: {
+          create: {
+            kind: 'START',
+            provider: opts.method === 'CARD' ? 'MOCK' : 'SMS',
+            status: opts.method === 'CARD' ? 'SUCCEEDED' : 'DECLARED',
+            amountCents: amount,
+            minutes: opts.minutes,
+            idempotencyKey: `seed-payment-${n}`,
+            paidAt: opts.startAt,
+            createdAt: opts.startAt,
+          },
+        },
+      },
+    });
+  }
+
+  // Около 60 минали паркирания в зоните на София за последните 14 дни (в работни дни, 09:00–17:00).
+  for (let d = 14; d >= 1; d--) {
+    const date = addDays(today, -d);
+    const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+    if (dow === 0) continue;
+    const count = dow === 6 ? 2 : 4 + Math.floor(random() * 3);
+    for (let i = 0; i < count; i++) {
+      const zone = sofiaZones[Math.floor(random() * sofiaZones.length)];
+      const vehicle = otherVehicles[Math.floor(random() * otherVehicles.length)];
+      const startMin = (dow === 6 ? 10 * 60 : 9 * 60) + Math.floor(random() * 14) * 30;
+      await addSession({
+        userId: others.id,
+        vehicle,
+        zone,
+        method: zone.sms && random() < 0.35 ? 'SMS' : 'CARD',
+        startAt: sofiaToUtc(date, startMin),
+        minutes: (1 + Math.floor(random() * 4)) * 30,
+      });
+    }
+  }
+
+  // История на демо потребителя (8 паркирания).
+  for (let i = 0; i < 8; i++) {
+    const date = addDays(today, -(2 + i * 2));
+    const zone = sofiaZones[i % sofiaZones.length];
+    await addSession({
+      userId: user.id,
+      vehicle: i % 3 === 2 ? work : family,
+      zone,
+      method: i % 4 === 3 && zone.sms ? 'SMS' : 'CARD',
+      startAt: sofiaToUtc(date, 10 * 60 + (i % 4) * 60),
+      minutes: i % 2 === 0 ? 60 : 30,
+    });
+  }
+
+  // Две паркирания, активни в момента — за контрольора и „Активни сега“ в таблото.
+  await addSession({
+    userId: others.id, vehicle: otherVehicles[0], zone: sofiaZones[0], method: 'CARD',
+    startAt: new Date(now.getTime() - 20 * MINUTE), minutes: 90,
+  });
+  await addSession({
+    userId: others.id, vehicle: otherVehicles[1], zone: sofiaZones[1], method: 'SMS',
+    startAt: new Date(now.getTime() - 35 * MINUTE), minutes: 60,
+  });
+
+  console.log(`Готово: ${MUNICIPALITIES.length} общини, ${zoneIds.length} зони, ${n} паркирания.`);
+  console.log(`Демо акаунти (парола ${DEMO_PASSWORD}): user@demo.bg, admin@demo.bg, inspector@demo.bg`);
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

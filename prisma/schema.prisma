@@ -1,0 +1,148 @@
+// Изходна схема (SQLite). За PostgreSQL scripts/prisma-schema.mjs прави копие с provider = "postgresql".
+// Няма enum и Json полета, за да е еднакво поведението и в двете бази:
+// статусите са String (стойностите са в src/types/domain.ts), полигонът и работното време са JSON низове.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  passwordHash   String
+  name           String
+  role           String           @default("user")
+  municipalityId String?
+  municipality   Municipality?    @relation(fields: [municipalityId], references: [id])
+  vehicles       Vehicle[]
+  sessions       ParkingSession[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([municipalityId])
+}
+
+model Vehicle {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plate     String
+  nickname  String?
+  isForeign Boolean          @default(false)
+  deletedAt DateTime?
+  sessions  ParkingSession[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([userId, plate])
+  @@index([plate])
+}
+
+model Municipality {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  nameEn    String
+  centerLat Float
+  centerLng Float
+  zoom      Int       @default(15)
+  isDemo    Boolean   @default(true)
+  zones     Zone[]
+  users     User[]
+  holidays  Holiday[]
+  createdAt DateTime  @default(now())
+}
+
+model Zone {
+  id                   String           @id @default(cuid())
+  municipalityId       String
+  municipality         Municipality     @relation(fields: [municipalityId], references: [id])
+  name                 String
+  nameEn               String?
+  color                String
+  polygon              String
+  minLat               Float
+  minLng               Float
+  maxLat               Float
+  maxLng               Float
+  priceCentsPerHour    Int
+  currency             String           @default("EUR")
+  maxMinutes           Int
+  stepMinutes          Int
+  schedule             String
+  supportsSms          Boolean
+  supportsDirect       Boolean
+  smsNumber            String?
+  smsFormat            String?
+  smsMinutesPerMessage Int?
+  isActive             Boolean          @default(true)
+  isDemo               Boolean          @default(true)
+  sessions             ParkingSession[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([municipalityId, isActive])
+}
+
+model ParkingSession {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleId      String
+  vehicle        Vehicle   @relation(fields: [vehicleId], references: [id])
+  zoneId         String
+  zone           Zone      @relation(fields: [zoneId], references: [id])
+  plate          String
+  method         String
+  status         String
+  startAt        DateTime
+  endAt          DateTime
+  amountCents    Int
+  currency       String    @default("EUR")
+  cancelledAt    DateTime?
+  idempotencyKey String    @unique
+  payments       Payment[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([plate, endAt])
+  @@index([userId, startAt])
+  @@index([zoneId, startAt])
+  @@index([status, endAt])
+}
+
+model Payment {
+  id             String         @id @default(cuid())
+  sessionId      String
+  session        ParkingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  kind           String
+  provider       String
+  providerRef    String?        @unique
+  amountCents    Int
+  currency       String         @default("EUR")
+  minutes        Int
+  status         String
+  idempotencyKey String         @unique
+  paidAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([sessionId])
+  @@index([status, paidAt])
+}
+
+model Holiday {
+  id             String        @id @default(cuid())
+  date           String
+  name           String
+  nameEn         String
+  municipalityId String?
+  municipality   Municipality? @relation(fields: [municipalityId], references: [id])
+
+  @@index([date])
+}
