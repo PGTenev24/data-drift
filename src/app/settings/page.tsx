@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Page } from '@/components/layout/Page';
 import { InstallApp } from '@/components/platform/install';
+import { DeleteAccount } from '@/components/settings/DeleteAccount';
 import { LanguageSetting, LargeTextSetting, ThemeSetting } from '@/components/settings/SettingsClient';
 import { NotificationsPrompt } from '@/components/session/NotificationsPrompt';
 import { ButtonLink } from '@/components/ui/Button';
@@ -14,9 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('settings.title') };
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <section className="mb-6">
+    <section id={id} className="mb-6 scroll-mt-20">
       <h2 className="mb-3 text-2xl font-bold">{title}</h2>
       <Card className="flex flex-col gap-4">{children}</Card>
     </section>
@@ -63,6 +64,20 @@ export default async function SettingsPage() {
       <Section title={t('settings.app')}>
         <InstallApp />
       </Section>
+      <Section title={t('settings.legalSection')}>
+        <p className="text-muted">{t('legal.settingsHint')}</p>
+        <ButtonLink href="/legal" icon="info" variant="secondary" block>
+          {t('footer.legal')}
+        </ButtonLink>
+        <ButtonLink href="/sources" icon="map" variant="secondary" block>
+          {t('footer.sources')}
+        </ButtonLink>
+      </Section>
+      {user ? (
+        <Section id="account" title={t('account.title')}>
+          <DeleteAccount email={user.email} />
+        </Section>
+      ) : null}
     </Page>
   );
 }

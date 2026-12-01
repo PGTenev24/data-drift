@@ -1,10 +1,9 @@
-/* Service worker: офлайн страница, кеш на статични файлове и публични данни. */
-const VERSION = 'v3';
+/* Service worker: офлайн страница, кеш на статични файлове и публични данни (без плочки на картата). */
+const VERSION = 'v4';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
 const PAGES_CACHE = `pbg-pages-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
-const TILES_CACHE = `pbg-tiles-${VERSION}`;
-const ALL_CACHES = [STATIC_CACHE, PAGES_CACHE, API_CACHE, TILES_CACHE];
+const ALL_CACHES = [STATIC_CACHE, PAGES_CACHE, API_CACHE];
 
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
@@ -21,9 +20,11 @@ const PUBLIC_API = ['/api/zones', '/api/municipalities'];
 // Настройките носят часа на сървъра — винаги от мрежата, кешът е само за офлайн.
 const FRESH_API = ['/api/config'];
 // Само публичните страници се пазят за офлайн; личните (история, коли, админ…) — никога.
-const PUBLIC_PAGES = ['/', '/zones', '/login', '/register'];
+const PUBLIC_PAGES = ['/', '/zones', '/login', '/register', '/legal', '/sources'];
+// Плочките на Esri НЕ се пазят в Cache Storage (условията на Esri: без масово теглене и офлайн пакети);
+// браузърът ги кешира сам по Cache-Control на Esri. Тук само ги пропускаме.
 const TILE_HOST = 'arcgisonline.com';
-const TILE_LIMIT = 300;
+const TILE_HOST_KEYED = 'arcgis.com';
 
 // Инсталиране: записва офлайн страницата и иконите.
 self.addEventListener('install', (event) => {
@@ -102,31 +103,14 @@ async function staleWhileRevalidate(request, cacheName) {
   return fresh || new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } });
 }
 
-// Плочки: кеш първо, като пази най-много TILE_LIMIT записа (трие най-старите).
-async function tile(request) {
-  const cached = await caches.match(request, { cacheName: TILES_CACHE });
-  if (cached) return cached;
-  const response = await fetch(request);
-  await put(TILES_CACHE, request, response);
-  const cache = await caches.open(TILES_CACHE);
-  const keys = await cache.keys();
-  if (keys.length > TILE_LIMIT) {
-    await Promise.all(keys.slice(0, keys.length - TILE_LIMIT).map((k) => cache.delete(k)));
-  }
-  return response;
-}
-
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Плочки на картата.
-  if (url.hostname.endsWith(TILE_HOST)) {
-    event.respondWith(tile(request).catch(() => Response.error()));
-    return;
-  }
+  // Плочки на картата (и с ?token=): не се прихващат и не се кешират — браузърът ги зарежда директно.
+  if (url.hostname.endsWith(TILE_HOST) || url.hostname.endsWith(TILE_HOST_KEYED)) return;
 
   // Всичко останало — само от същия адрес.
   if (url.origin !== self.location.origin) return;

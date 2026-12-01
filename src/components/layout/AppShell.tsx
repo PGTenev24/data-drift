@@ -121,9 +121,31 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
         </div>
       </header>
 
-      <main id="main" className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
+
+      {/* Обикновен долен колонтитул след <main> (не е фиксиран, затова не покрива авторството на картата).
+          Отстъпът за долната навигация на телефона е тук, а не в <main>. */}
+      <footer className="no-print border-t border-border bg-surface pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 py-2 text-lg text-muted">
+          <span>{t('footer.copyright')}</span>
+          <nav aria-label={t('footer.label')}>
+            <ul className="flex flex-wrap gap-x-5">
+              <li>
+                <Link href="/legal" className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4">
+                  {t('footer.legal')}
+                </Link>
+              </li>
+              <li>
+                <Link href="/sources" className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4">
+                  {t('footer.sources')}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </footer>
 
       <nav
         aria-label={t('nav.main')}

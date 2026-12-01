@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap, ZoomControl } from 'react-leaflet';
 import { useResolvedTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n/client';
-import { BASEMAP, ZONE_COLORS } from '@/lib/constants';
+import { useBasemap } from '@/components/map/BasemapProvider';
+import { ZONE_COLORS } from '@/lib/constants';
 import { labelPoint } from '@/lib/geo';
 import type { ZoneDTO } from '@/types/domain';
 import type { LatLng, ZoneGeometry } from '@/types/geo';
@@ -80,6 +81,7 @@ export default function MapView({
   onTilesFailed,
 }: MapViewProps) {
   const { t } = useI18n();
+  const basemap = useBasemap();
   const theme = useResolvedTheme();
   const failures = useRef(0);
 
@@ -111,9 +113,10 @@ export default function MapView({
     >
       <ZoomControl zoomInTitle={t('map.zoomIn')} zoomOutTitle={t('map.zoomOut')} />
       <TileLayer
-        url={BASEMAP.url}
-        attribution={BASEMAP.attribution}
-        maxZoom={BASEMAP.maxZoom}
+        url={basemap.url}
+        attribution={basemap.attribution}
+        maxZoom={basemap.maxZoom}
+        maxNativeZoom={basemap.maxNativeZoom}
         eventHandlers={{
           tileerror: () => {
             failures.current += 1;

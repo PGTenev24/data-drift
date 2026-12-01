@@ -1,0 +1,180 @@
+import type { LegalContent } from './types';
+
+export const legalEn: LegalContent = {
+  title: 'Legal information',
+  intro:
+    'ParkiraiBG is a demonstration app. This page explains briefly and plainly who owns what, what data we keep, what we store in your browser and the terms of use.',
+  updated: 'Last updated: 1 December 2026.',
+  tocLabel: 'Contents',
+  sections: [
+    {
+      id: 'copyright',
+      title: 'Copyright',
+      blocks: [
+        { type: 'p', text: '© 2026 ПаркирайБГ. All rights reserved.' },
+        {
+          type: 'p',
+          text: 'This covers our code, design, texts and logo. Map data belongs to its owners (Esri and OpenStreetMap contributors) and is used under their licenses and terms. Zone boundaries taken from public sources belong to their publishers; see [Data sources](/sources).',
+        },
+        {
+          type: 'p',
+          text: 'Names of municipalities and operators appear only as plain text to say where data comes from. The app uses none of their logos or trademarks.',
+        },
+      ],
+    },
+    {
+      id: 'licenses',
+      title: 'Sources and licenses',
+      blocks: [
+        { type: 'h3', text: 'Map' },
+        {
+          type: 'ul',
+          items: [
+            'The basemap is Esri "World Street Map". It is used under the [Esri terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) with attribution as required by the [Esri attribution rules](https://developers.arcgis.com/documentation/esri-and-data-attribution/). The attribution is shown in the bottom-right corner of the map.',
+            'Part of the basemap data is © OpenStreetMap contributors, used under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). See [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).',
+          ],
+        },
+        { type: 'h3', text: 'Parking zones' },
+        {
+          type: 'p',
+          text: 'The boundaries of "Blue zone – Subzone 1…5" in Sofia were taken on 1 December 2026 from a public ArcGIS map. All other zones are invented example shapes. Details for each zone are on [Data sources](/sources).',
+        },
+        { type: 'h3', text: 'Open-source software' },
+        {
+          type: 'p',
+          text: 'The app is built on free software, including: Leaflet (BSD-2-Clause), react-leaflet, @geoman-io/leaflet-geoman-free (zone drawing for admins), @turf/boolean-point-in-polygon and @turf/helpers (point-in-zone checks), Next.js, React, Prisma, next-auth, zod, bcryptjs, the Stripe SDK and the Inter typeface (SIL Open Font License 1.1). The full list of production dependencies with versions and licenses is below and is generated automatically.',
+        },
+        { type: 'licenses' },
+      ],
+    },
+    {
+      id: 'privacy',
+      title: 'Privacy policy',
+      blocks: [
+        {
+          type: 'p',
+          text: 'This policy explains how your personal data is processed under Regulation (EU) 2016/679 (GDPR).',
+        },
+        { type: 'h3', text: 'Controller' },
+        {
+          type: 'p',
+          text: 'The data controller is ПаркирайБГ (ParkiraiBG), a demonstration project and not a registered commercial service.',
+        },
+        { type: 'contact' },
+        { type: 'h3', text: 'What we store and why' },
+        {
+          type: 'ul',
+          items: [
+            '**Account:** email, name and a password stored only as a hash (bcrypt), never as text. Needed to sign you in and keep your history yours alone.',
+            '**Vehicles:** licence plate and an optional nickname. Needed so you can pay for parking for them.',
+            '**Parking sessions:** vehicle, zone, payment method, start, end, amount and status. Needed for the active parking, history and receipts.',
+            '**Payments:** amount, status, time and, for card payments, a reference from the payment provider. Card details never pass through our server.',
+          ],
+        },
+        { type: 'h3', text: 'Legal basis' },
+        {
+          type: 'ul',
+          items: [
+            'Performance of a contract (Art. 6(1)(b) GDPR) for the account, vehicles, parking sessions and payments.',
+            'Legitimate interest (Art. 6(1)(f) GDPR) for the security of the service, for example limiting excessive requests per IP address. These counters live only in server memory and are not recorded.',
+          ],
+        },
+        { type: 'h3', text: 'Location (GPS)' },
+        {
+          type: 'p',
+          text: 'Working out which zone you are in happens on your device. When you start parking with a GPS position, the coordinates are sent to the server once, only to check that the car is in or near the chosen zone. They are not stored on the server and do not appear in your history. If you do not share your position you can pick a zone by hand.',
+        },
+        { type: 'h3', text: 'Recipients and third parties' },
+        {
+          type: 'ul',
+          items: [
+            '**Esri** receives only the map tile requests: your IP address, the area of the map you are viewing, the page address (referrer) and, if configured, the app\'s API key. It receives no GPS position and no account data.',
+            '**Stripe** receives payment data only if card payment is configured. In demonstration mode payments are simulated and nothing is sent anywhere.',
+            'Inspectors and municipal admins can see whether a given plate is paid, and summary statistics for their municipality.',
+            'There are no ads, no analytics or tracking tools, and we do not sell data.',
+          ],
+        },
+        { type: 'h3', text: 'Retention' },
+        {
+          type: 'p',
+          text: 'Data is kept while you have an account. When you delete your account it is deleted immediately and irreversibly. This is a demonstration installation with no real payments, so no data is kept for accounting purposes.',
+        },
+        { type: 'h3', text: 'Your rights' },
+        {
+          type: 'ul',
+          items: [
+            'access to your data: you can see it in the app (Profile, Vehicles, History);',
+            'rectification: you can edit your vehicles; to change your name or email write to the contact above;',
+            'erasure: yourself and immediately from [Settings → Delete my account and data](/settings#account);',
+            'portability and restriction of processing: on request to the contact above;',
+            'objection to processing based on legitimate interest;',
+            'a complaint to the Bulgarian Commission for Personal Data Protection (КЗЛД / CPDP): [cpdp.bg](https://www.cpdp.bg).',
+          ],
+        },
+        { type: 'h3', text: 'How to delete your account' },
+        {
+          type: 'p',
+          text: 'Open [Settings](/settings#account) and press "Delete my account and data". Your account, vehicles and all parking sessions and payments are deleted. If you have an active parking, it is deleted too and an inspector will no longer see it as paid. The app does not affect your real parking arrangement with the municipality.',
+        },
+      ],
+    },
+    {
+      id: 'storage',
+      title: 'Cookies and local storage',
+      blocks: [
+        {
+          type: 'p',
+          text: 'We use only what is strictly necessary for the app to work and for settings you chose yourself. We have no advertising, analytics or tracking cookies, so no consent banner is shown. If that ever changes, we will ask for consent first.',
+        },
+        { type: 'storage' },
+      ],
+    },
+    {
+      id: 'terms',
+      title: 'Terms of use',
+      blocks: [
+        {
+          type: 'ul',
+          items: [
+            'ParkiraiBG is a **demonstration app**. Payments in it are simulated and no real money is taken.',
+            'It is **not an official payment intermediary** and **not an official app of any municipality or parking operator**; it is not affiliated with them.',
+            'Prices, working hours and zone boundaries are indicative. The municipality and the signs on the street are the final authority. Check the signs before you really park.',
+            'We do not guarantee that the app works without interruption or errors. You use it at your own risk.',
+            'To the extent the law allows, we are not liable for fines, damage or lost profit related to using the demo.',
+            'Do not use the app for unlawful purposes or try to disrupt its operation.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'These terms may change; the date of the last update is at the top of the page.',
+        },
+      ],
+    },
+  ],
+  storageHead: { name: 'Name', kind: 'Type', purpose: 'Purpose', duration: 'Duration' },
+  storage: [
+    { name: 'pbg_lang', kind: 'Cookie', purpose: 'Remembers the language you chose. Set only after you pick one.', duration: '1 year' },
+    { name: 'authjs.session-token', kind: 'Cookie', purpose: 'Keeps you signed in (prefixed __Secure- on https).', duration: 'up to 30 days' },
+    { name: 'authjs.csrf-token', kind: 'Cookie', purpose: 'Protects sign-in against forged requests.', duration: 'browser session' },
+    { name: 'authjs.callback-url', kind: 'Cookie', purpose: 'Returns you to the right page after sign-in.', duration: 'browser session' },
+    { name: 'pbg:theme', kind: 'Local storage', purpose: 'Light, dark or device theme.', duration: 'until you clear it' },
+    { name: 'pbg:text', kind: 'Local storage', purpose: '"Large text" mode.', duration: 'until you clear it' },
+    { name: 'pbg:zones', kind: 'Local storage', purpose: 'A copy of the zones for faster loading and offline use.', duration: 'until you clear it' },
+    { name: 'pbg:lastVehicleId, pbg:lastMinutes, pbg:lastMethod', kind: 'Local storage', purpose: 'Suggest your last vehicle, time and payment method.', duration: 'until you clear it' },
+    { name: 'pbg:notified:…', kind: 'Local storage', purpose: 'Marks which expiry reminders were already shown.', duration: 'until you clear it' },
+    { name: 'pbg:installDismissed', kind: 'Local storage', purpose: 'Remembers that you dismissed the install prompt.', duration: 'until you clear it' },
+    { name: 'pbg-static, pbg-pages, pbg-api, pbg-tiles', kind: 'Service Worker cache', purpose: 'App files, public pages and public data (zones, municipalities) and map tiles, so the app also works offline.', duration: 'until you clear it; tiles are capped' },
+  ],
+  licenseLabels: {
+    direct: 'Direct dependencies',
+    package: 'Package',
+    version: 'Version',
+    license: 'License',
+    allTransitive: 'All other (transitive) dependencies',
+    summary: 'Packages by license',
+    total: '{n} packages in total',
+  },
+  contactSet: 'Contact for privacy and legal questions: [{email}](mailto:{email}).',
+  contactUnset:
+    'No contact email is set in this demonstration installation. If you need one, contact the person who gave you access to the app.',
+};

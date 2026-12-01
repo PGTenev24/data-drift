@@ -123,6 +123,36 @@ dialog::backdrop {
   background: var(--surface-2);
   font-family: var(--font-sans);
 }
+.leaflet-container .leaflet-control-attribution {
+  /* Задължителна атрибуция: винаги видима, с пренасяне на редове, без орязване. */
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  max-width: min(32rem, calc(100% - 1rem));
+  margin: 0 0.5rem 0.5rem 0 !important;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: right;
+  color: #1e293b;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+[data-theme='dark'] .leaflet-container .leaflet-control-attribution {
+  color: #e2e8f0;
+  background: rgb(15 23 42 / 0.92);
+}
+[data-theme='dark'] .leaflet-container .leaflet-control-attribution a {
+  color: #93c5fd;
+}
 .leaflet-container a.leaflet-control-zoom-in,
 .leaflet-container a.leaflet-control-zoom-out {
   width: 3.5rem;

@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 /** Вход с демо акаунт (бутонът с едно докосване на страницата за вход). */
-export async function loginAs(page: Page, who: 'Шофьор' | 'Община София (админ)' | 'Контрольор') {
+export async function loginAs(page: Page, who: 'Шофьор' | 'Администратор (демо)' | 'Контрольор') {
   await page.goto('/login');
   await page.getByRole('button', { name: new RegExp(who.replace(/[()]/g, '\\$&')) }).click();
   await expect(page).not.toHaveURL(/\/login/);

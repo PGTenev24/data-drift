@@ -124,6 +124,11 @@ export interface MeResponse {
   user: UserDTO;
 }
 
+/** DELETE /api/me — изтрива профила и всички негови данни (GDPR). Тялото потвърждава имейла. → OkResponse */
+export interface DeleteAccountRequest {
+  email: string;
+}
+
 /* ═══════════════════════ Коли ═══════════════════════ */
 
 /** GET /api/vehicles */
@@ -360,6 +365,7 @@ export interface ApiContract {
   'GET /api/config': { body: NoBody; query: NoBody; response: ConfigResponse };
   'POST /api/auth/register': { body: RegisterRequest; query: NoBody; response: RegisterResponse };
   'GET /api/me': { body: NoBody; query: NoBody; response: MeResponse };
+  'DELETE /api/me': { body: DeleteAccountRequest; query: NoBody; response: OkResponse };
 
   'GET /api/vehicles': { body: NoBody; query: NoBody; response: VehiclesResponse };
   'POST /api/vehicles': { body: CreateVehicleRequest; query: NoBody; response: VehicleResponse };

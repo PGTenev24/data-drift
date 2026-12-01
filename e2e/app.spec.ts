@@ -36,7 +36,7 @@ test('История → разписка за печат', async ({ page }, inf
 
 test('Админ: табло и зони', async ({ page }, info) => {
   const errors = collectConsoleErrors(page);
-  await loginAs(page, 'Община София (админ)');
+  await loginAs(page, 'Администратор (демо)');
 
   await page.goto('/admin');
   await expect(page.getByText('Паркирани сега').first()).toBeVisible();

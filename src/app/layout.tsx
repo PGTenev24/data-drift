@@ -3,12 +3,15 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
+import { BasemapProvider } from '@/components/map/BasemapProvider';
 import { PlatformClient } from '@/components/platform/PlatformClient';
 import { ActiveSessionsProvider } from '@/components/session/ActiveSessions';
 import { I18nProvider } from '@/i18n/client';
 import { getT } from '@/i18n/server';
 import { STORAGE } from '@/lib/constants';
+import { resolveBasemap } from '@/lib/basemap';
 import { getSessionUser } from '@/server/auth-guards';
+import { env } from '@/server/env';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -40,6 +43,8 @@ const prefsScript = `(function(){try{var d=document.documentElement;var t=localS
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [{ locale }, user] = await Promise.all([getT(), getSessionUser()]);
+  // Подложката се решава на сървъра: ключът идва само от .env (ARCGIS_API_KEY).
+  const basemap = resolveBasemap(env.arcgisApiKey);
   return (
     <html lang={locale} data-theme="light" suppressHydrationWarning>
       <head>
@@ -47,9 +52,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <I18nProvider locale={locale}>
-          <ActiveSessionsProvider enabled={!!user}>
-            <AppShell user={user}>{children}</AppShell>
-          </ActiveSessionsProvider>
+          <BasemapProvider basemap={basemap}>
+            <ActiveSessionsProvider enabled={!!user}>
+              <AppShell user={user}>{children}</AppShell>
+            </ActiveSessionsProvider>
+          </BasemapProvider>
           <PlatformClient />
         </I18nProvider>
       </body>

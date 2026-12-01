@@ -9,7 +9,8 @@ import { MapContainer, Polygon, TileLayer, useMap, ZoomControl } from 'react-lea
 import { toLeaflet } from '@/components/map/MapView';
 import { useI18n } from '@/i18n/client';
 import { useResolvedTheme } from '@/hooks/useTheme';
-import { BASEMAP, ZONE_COLORS } from '@/lib/constants';
+import { useBasemap } from '@/components/map/BasemapProvider';
+import { ZONE_COLORS } from '@/lib/constants';
 import { bboxOf } from '@/lib/geo';
 import type { ZoneColorKey, ZoneDTO } from '@/types/domain';
 import type { GeoJsonPolygon, LatLng, ZoneGeometry } from '@/types/geo';
@@ -184,6 +185,7 @@ export default function ZoneDrawMap({
   ariaLabel,
 }: ZoneDrawMapProps) {
   const { t } = useI18n();
+  const basemap = useBasemap();
   const theme = useResolvedTheme();
   // Първоначален изглед: около съществуващата зона или центърът на общината.
   const [initial] = useState(() => (polygon ? bboxOf(polygon) : null));
@@ -207,9 +209,10 @@ export default function ZoneDrawMap({
     >
       <ZoomControl zoomInTitle={t('map.zoomIn')} zoomOutTitle={t('map.zoomOut')} />
       <TileLayer
-        url={BASEMAP.url}
-        attribution={BASEMAP.attribution}
-        maxZoom={BASEMAP.maxZoom}
+        url={basemap.url}
+        attribution={basemap.attribution}
+        maxZoom={basemap.maxZoom}
+        maxNativeZoom={basemap.maxNativeZoom}
       />
       <ResizeWatcher />
       {others.map((z) => {

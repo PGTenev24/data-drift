@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { GpsIntro, type GpsIntroMode } from '@/components/home/GpsIntro';
 import { LazyMap } from '@/components/map/LazyMap';
 import type { MapFocus } from '@/components/map/MapView';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -24,13 +25,51 @@ export function HomeClient({ top }: { top?: ReactNode }) {
   const { config } = useConfig();
   const { zones: rawZones, error: zonesError, offline, reload } = useZones();
   const { zones, now } = useLiveZones(rawZones);
-  const geo = useGeolocation(true);
+  const geo = useGeolocation(false);
 
   const [demo, setDemo] = useState(false);
   const [manualId, setManualId] = useState<string | null>(params.get('zone'));
   const [tilesFailed, setTilesFailed] = useState(false);
   const [override, setOverride] = useState<MapFocus | null>(null);
   const [gpsRequest, setGpsRequest] = useState(0);
+  // Състояние на разрешението: преди първата заявка към браузъра обясняваме защо ни трябва местоположението.
+  const [perm, setPerm] = useState<'checking' | 'prompt' | 'granted' | 'denied' | 'insecure'>('checking');
+  const [asked, setAsked] = useState(false); // потребителят е натиснал „Разреши“
+  const [forceIntro, setForceIntro] = useState(false); // „Моето място“ при вече избрана зона
+
+  const { locate: geoLocate } = geo;
+  useEffect(() => {
+    let cancelled = false;
+    let status: PermissionStatus | null = null;
+    const onChange = () => {
+      if (!cancelled && status) setPerm(status.state === 'granted' ? 'granted' : status.state === 'denied' ? 'denied' : 'prompt');
+    };
+    async function init() {
+      if (!navigator.geolocation || !window.isSecureContext) {
+        if (!cancelled) setPerm('insecure');
+        return;
+      }
+      let state: PermissionState | 'prompt' = 'prompt'; // Safari/стари браузъри без Permissions API → като 'prompt'
+      try {
+        status = (await navigator.permissions?.query({ name: 'geolocation' })) ?? null;
+        if (status) {
+          state = status.state;
+          status.addEventListener('change', onChange);
+        }
+      } catch {
+        /* не се поддържа 'geolocation' в Permissions API */
+      }
+      if (cancelled) return;
+      setPerm(state === 'granted' ? 'granted' : state === 'denied' ? 'denied' : 'prompt');
+      // Вече разрешено → браузърът няма да покаже прозорец, затова не е нужно обяснение.
+      if (state === 'granted') geoLocate();
+    }
+    void init();
+    return () => {
+      cancelled = true;
+      status?.removeEventListener('change', onChange);
+    };
+  }, [geoLocate]);
 
   const demoPoint = config?.demoLocation ?? DEMO_LOCATION;
   const position = demo ? demoPoint : geo.point;
@@ -55,12 +94,27 @@ export function HomeClient({ top }: { top?: ReactNode }) {
     setOverride({ center: demoPoint, zoom: 16, key: `demo-${Date.now()}` });
   }
 
-  function chooseGps() {
+  function startGps() {
     setDemo(false);
     setManualId(null);
     setOverride(null);
     setGpsRequest((n) => n + 1);
     geo.locate();
+  }
+
+  function chooseGps() {
+    if (perm === 'prompt' && !asked) {
+      // Първо обяснение, после браузърният прозорец.
+      setForceIntro(true);
+      return;
+    }
+    startGps();
+  }
+
+  function allowGps() {
+    setAsked(true);
+    setForceIntro(false);
+    startGps();
   }
 
   const parkHref = useMemo(() => {
@@ -82,6 +136,14 @@ export function HomeClient({ top }: { top?: ReactNode }) {
           ? t('map.gpsTimeout')
           : t('map.gpsUnavailable')
       : null;
+
+  // Кой вариант на обяснението/алтернативата да се покаже (null = нищо).
+  const noResult = !selected && !demo && !geo.point && !geo.loading && perm !== 'checking';
+  let introMode: GpsIntroMode | null = null;
+  if (perm === 'insecure') introMode = noResult ? 'unavailable' : null;
+  else if (perm === 'denied' || geo.error === 'denied') introMode = noResult || forceIntro ? 'denied' : null;
+  else if (geo.error) introMode = noResult ? 'error' : null;
+  else if (perm === 'prompt' && !asked) introMode = forceIntro || noResult ? 'prompt' : null;
 
   return (
     <div className="flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
@@ -116,7 +178,7 @@ export function HomeClient({ top }: { top?: ReactNode }) {
 
       <aside
         aria-label={t('zone.details')}
-        className="no-print z-[600] -mt-6 flex max-h-[62%] flex-col gap-4 overflow-y-auto rounded-t-3xl border-t border-border bg-surface p-5 shadow-[0_-8px_24px_rgb(0_0_0/0.12)] lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-[32rem]"
+        className="no-print z-[600] flex max-h-[62%] flex-col gap-4 overflow-y-auto rounded-t-3xl border-t border-border bg-surface p-5 shadow-[0_-8px_24px_rgb(0_0_0/0.12)] lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-[32rem]"
       >
         <div aria-hidden className="mx-auto -mt-2 h-1.5 w-12 shrink-0 rounded-full bg-border lg:hidden" />
         {top}
@@ -127,30 +189,40 @@ export function HomeClient({ top }: { top?: ReactNode }) {
           </Alert>
         ) : null}
 
+        {introMode ? (
+          <GpsIntro mode={introMode} errorText={geoError} onAllow={allowGps} onRetry={startGps} />
+        ) : null}
+
         {selected ? (
           <ZoneCard zone={selected} now={now} parkHref={parkHref} />
         ) : !zones ? null : geo.loading && !demo ? (
           <Loading label={t('map.locating')} />
-        ) : geoError ? (
-          <Alert tone="warning" title={geoError}>
-            {t('zone.notInZoneHint')}
-          </Alert>
-        ) : position ? (
+        ) : introMode ? null : position ? (
           <EmptyState icon="location" title={t('zone.notInZone')}>
             <p className="text-muted">{t('zone.notInZoneHint')}</p>
           </EmptyState>
         ) : null}
 
         <div className="grid grid-cols-2 gap-3">
-          <Button variant={demo ? 'secondary' : 'primary'} size="md" icon="crosshair" onClick={chooseGps} loading={geo.loading && !demo}>
-            {t('map.myLocation')}
-          </Button>
-          <Button variant={demo ? 'primary' : 'secondary'} size="md" icon="location" onClick={chooseDemo}>
+          {perm !== 'insecure' && perm !== 'denied' ? (
+            <Button variant={demo ? 'secondary' : 'primary'} size="md" icon="crosshair" onClick={chooseGps} loading={geo.loading && !demo}>
+              {t('map.myLocation')}
+            </Button>
+          ) : null}
+          <Button
+            variant={demo ? 'primary' : 'secondary'}
+            size="md"
+            icon="location"
+            onClick={chooseDemo}
+            className={perm === 'insecure' || perm === 'denied' ? 'col-span-2' : ''}
+          >
             {t('map.demoLocation')}
           </Button>
-          <ButtonLink href="/zones" variant="ghost" icon="list" className="col-span-2">
-            {t('map.zonesList')}
-          </ButtonLink>
+          {introMode ? null : (
+            <ButtonLink href="/zones" variant="ghost" icon="list" className="col-span-2">
+              {t('map.zonesList')}
+            </ButtonLink>
+          )}
         </div>
       </aside>
     </div>

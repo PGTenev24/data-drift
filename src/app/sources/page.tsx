@@ -1,0 +1,95 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Page } from '@/components/layout/Page';
+import { Alert, Card, DemoChip, EmptyState } from '@/components/ui/Card';
+import { getT } from '@/i18n/server';
+import { BASEMAP_SOURCES, zoneSource } from '@/lib/data-sources';
+import { listZones } from '@/server/services/zones';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t('sources.title') };
+}
+
+const LINK = 'text-primary underline underline-offset-4 break-all';
+
+export default async function SourcesPage() {
+  const { t, locale } = await getT();
+  const zones = await listZones();
+  const en = locale === 'en';
+
+  return (
+    <Page title={t('sources.title')} subtitle={t('sources.subtitle')} wide>
+      <div className="mb-6">
+        <Alert tone="warning">{t('sources.priceNote')}</Alert>
+      </div>
+
+      <section className="mb-8">
+        <h2 className="mb-3 text-2xl font-bold">{t('sources.zonesTitle')}</h2>
+        {zones.length === 0 ? (
+          <EmptyState title={t('sources.empty')} />
+        ) : (
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {zones.map((z) => {
+              const src = zoneSource(z.municipalitySlug, z.name);
+              const kind =
+                src.kind === 'public' ? t('sources.kindPublic') : src.kind === 'invented' ? t('sources.kindInvented') : t('sources.kindAdmin');
+              return (
+                <li key={z.id}>
+                  <Card className="flex h-full flex-col gap-2">
+                    <p className="text-muted">{en ? z.municipalityNameEn : z.municipalityName}</p>
+                    <h3 className="text-xl font-bold">{en ? (z.nameEn ?? z.name) : z.name}</h3>
+                    <p>
+                      {src.kind === 'public' ? (
+                        <strong>{kind}</strong>
+                      ) : (
+                        <DemoChip label={kind} className="!whitespace-normal" />
+                      )}
+                    </p>
+                    {src.kind === 'public' && src.takenAt && src.url ? (
+                      <>
+                        <p>{en ? src.nameEn : src.name}</p>
+                        <p className="text-muted">
+                          {t('sources.takenOn', { date: src.takenAt, year: src.dataDate ?? '' })}
+                        </p>
+                        <a href={src.url} target="_blank" rel="noopener noreferrer" className={LINK}>
+                          {t('sources.openSource')}
+                        </a>
+                      </>
+                    ) : null}
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="mb-8">
+        <h2 className="mb-3 text-2xl font-bold">{t('sources.basemapTitle')}</h2>
+        <Card className="flex flex-col gap-3">
+          <p>{t('sources.basemapText')}</p>
+          <ul className="flex flex-col gap-3">
+            {BASEMAP_SOURCES.map((b) => (
+              <li key={b.name}>
+                <p className="font-semibold">{b.name}</p>
+                <a href={b.terms} target="_blank" rel="noopener noreferrer" className={`${LINK} mr-4 inline-flex min-h-12 items-center`}>
+                  {t('sources.terms')}
+                </a>
+                <a href={b.attribution} target="_blank" rel="noopener noreferrer" className={`${LINK} inline-flex min-h-12 items-center`}>
+                  {t('sources.attribution')}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </section>
+
+      <Link href="/legal" className={`${LINK} inline-flex min-h-12 items-center`}>
+        {t('sources.legalLink')}
+      </Link>
+    </Page>
+  );
+}
