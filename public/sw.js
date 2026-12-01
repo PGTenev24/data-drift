@@ -1,5 +1,5 @@
 /* Service worker: офлайн страница, кеш на статични файлове и публични данни. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
 const PAGES_CACHE = `pbg-pages-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
@@ -22,7 +22,7 @@ const PUBLIC_API = ['/api/zones', '/api/municipalities'];
 const FRESH_API = ['/api/config'];
 // Само публичните страници се пазят за офлайн; личните (история, коли, админ…) — никога.
 const PUBLIC_PAGES = ['/', '/zones', '/login', '/register'];
-const TILE_HOST = 'tile.openstreetmap.org';
+const TILE_HOST = 'arcgisonline.com';
 const TILE_LIMIT = 300;
 
 // Инсталиране: записва офлайн страницата и иконите.

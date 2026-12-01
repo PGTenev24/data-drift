@@ -58,3 +58,11 @@ export const STORAGE = {
 } as const;
 
 export const LANG_COOKIE = 'pbg_lang';
+
+/** Основата на картата: публичната ArcGIS карта на Esri „World Street Map“ (без API ключ). */
+export const BASEMAP = {
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  attribution:
+    'Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, GIS User Community',
+  maxZoom: 19,
+} as const;
