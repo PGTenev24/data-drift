@@ -147,6 +147,8 @@ export const en: Messages = {
     tilesFailed: 'The map is not loading — zones are still shown.',
     youAreHere: 'You are here',
     zonesList: 'List of zones',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
   },
   zones: {
     title: 'Zones and prices',

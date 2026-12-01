@@ -145,6 +145,8 @@ export const bg = {
     tilesFailed: 'Картата не се зарежда — зоните са показани.',
     youAreHere: 'Ти си тук',
     zonesList: 'Списък със зони',
+    zoomIn: 'Приближи',
+    zoomOut: 'Отдалечи',
   },
   zones: {
     title: 'Зони и цени',

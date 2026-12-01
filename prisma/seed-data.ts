@@ -52,10 +52,34 @@ export interface SeedZone {
 const close = (pts: Position[]): Position[] => [...pts, pts[0]];
 
 export const ZONES: SeedZone[] = [
+  // Истинските подзони 1–5 на Синята зона в София. Контурите са от публичната ArcGIS карта
+  // на Sofia Traffic (акаунт SofiaTraffik) „Зони за платено паркиране в София“ (слой BlueZone, данни от 2014 г.):
+  // https://www.arcgis.com/home/item.html?id=b9250350ba9044b3b0b376d01d620db2
+  // Цената, часовете и SMS номерът са примерни, както при останалите демо зони.
   {
-    municipality: 'sofia', name: 'Синя зона', nameEn: 'Blue zone', color: 'blue', priceCentsPerHour: 200,
-    stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
-    ring: close([[23.3105, 42.7005], [23.333, 42.701], [23.339, 42.695], [23.335, 42.688], [23.32, 42.6855], [23.3085, 42.689], [23.305, 42.6955]]),
+    municipality: 'sofia', name: 'Синя зона – Подзона 1', nameEn: 'Blue zone – Subzone 1', color: 'blue',
+    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
+    ring: [[23.315692, 42.698866], [23.321774, 42.697804], [23.323903, 42.697553], [23.324244, 42.697203], [23.325852, 42.696496], [23.323669, 42.694436], [23.323445, 42.694568], [23.319205, 42.695097], [23.315261, 42.694753], [23.315225, 42.697289], [23.315692, 42.698866]],
+  },
+  {
+    municipality: 'sofia', name: 'Синя зона – Подзона 2', nameEn: 'Blue zone – Subzone 2', color: 'blue',
+    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
+    ring: [[23.319205, 42.695097], [23.320813, 42.694918], [23.318028, 42.686255], [23.313986, 42.689491], [23.315261, 42.694753], [23.319205, 42.695097]],
+  },
+  {
+    municipality: 'sofia', name: 'Синя зона – Подзона 3', nameEn: 'Blue zone – Subzone 3', color: 'blue',
+    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
+    ring: [[23.322106, 42.694753], [23.322852, 42.693677], [23.324693, 42.691643], [23.328925, 42.688137], [23.328278, 42.687609], [23.321163, 42.685839], [23.318028, 42.686255], [23.320813, 42.694918], [23.322106, 42.694753]],
+  },
+  {
+    municipality: 'sofia', name: 'Синя зона – Подзона 4', nameEn: 'Blue zone – Subzone 4', color: 'blue',
+    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
+    ring: [[23.325879, 42.69649], [23.334332, 42.693175], [23.334009, 42.692304], [23.328925, 42.688137], [23.324693, 42.691643], [23.322852, 42.693677], [23.322106, 42.694753], [23.323445, 42.694568], [23.323669, 42.694436], [23.325879, 42.69649]],
+  },
+  {
+    municipality: 'sofia', name: 'Синя зона – Подзона 5', nameEn: 'Blue zone – Subzone 5', color: 'blue',
+    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
+    ring: [[23.334701, 42.698675], [23.335231, 42.696925], [23.335509, 42.696866], [23.335635, 42.696668], [23.335518, 42.69649], [23.335231, 42.696424], [23.334332, 42.693175], [23.325852, 42.696496], [23.324244, 42.697203], [23.323903, 42.697553], [23.334701, 42.698675]],
   },
   {
     municipality: 'sofia', name: 'Зелена зона – Оборище', nameEn: 'Green zone – Oborishte', color: 'green',

@@ -5,11 +5,11 @@ import L from 'leaflet';
 import '@geoman-io/leaflet-geoman-free';
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
 import { useEffect, useRef, useState } from 'react';
-import { MapContainer, Polygon, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Polygon, TileLayer, useMap, ZoomControl } from 'react-leaflet';
 import { toLeaflet } from '@/components/map/MapView';
 import { useI18n } from '@/i18n/client';
 import { useResolvedTheme } from '@/hooks/useTheme';
-import { ZONE_COLORS } from '@/lib/constants';
+import { BASEMAP, ZONE_COLORS } from '@/lib/constants';
 import { bboxOf } from '@/lib/geo';
 import type { ZoneColorKey, ZoneDTO } from '@/types/domain';
 import type { GeoJsonPolygon, LatLng, ZoneGeometry } from '@/types/geo';
@@ -183,6 +183,7 @@ export default function ZoneDrawMap({
   onChange,
   ariaLabel,
 }: ZoneDrawMapProps) {
+  const { t } = useI18n();
   const theme = useResolvedTheme();
   // Първоначален изглед: около съществуващата зона или центърът на общината.
   const [initial] = useState(() => (polygon ? bboxOf(polygon) : null));
@@ -201,12 +202,14 @@ export default function ZoneDrawMap({
       }
       boundsOptions={{ padding: [30, 30] }}
       className="h-full w-full"
+      zoomControl={false}
       aria-label={ariaLabel}
     >
+      <ZoomControl zoomInTitle={t('map.zoomIn')} zoomOutTitle={t('map.zoomOut')} />
       <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        maxZoom={19}
+        url={BASEMAP.url}
+        attribution={BASEMAP.attribution}
+        maxZoom={BASEMAP.maxZoom}
       />
       <ResizeWatcher />
       {others.map((z) => {

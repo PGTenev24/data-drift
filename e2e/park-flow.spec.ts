@@ -11,7 +11,7 @@ test('вход → демо локация → паркирай → плати �
 
   // Помнената кола е избрана; избираме 1 час.
   await page.getByText('1 ч', { exact: true }).click();
-  await expect(page.getByText('Ще платиш 2,00 € за 1 ч в Синя зона, София.')).toBeVisible();
+  await expect(page.getByText('Ще платиш 2,00 € за 1 ч в Синя зона – Подзона 1, София.')).toBeVisible();
   await expect(page.getByText('ДЕМО плащане — не се теглят пари')).toBeVisible();
   await page.screenshot({ path: info.outputPath('1-park.png'), fullPage: true });
 

@@ -3,9 +3,10 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useMemo, useRef } from 'react';
-import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap, ZoomControl } from 'react-leaflet';
 import { useResolvedTheme } from '@/hooks/useTheme';
-import { ZONE_COLORS } from '@/lib/constants';
+import { useI18n } from '@/i18n/client';
+import { BASEMAP, ZONE_COLORS } from '@/lib/constants';
 import { labelPoint } from '@/lib/geo';
 import type { ZoneDTO } from '@/types/domain';
 import type { LatLng, ZoneGeometry } from '@/types/geo';
@@ -78,6 +79,7 @@ export default function MapView({
   onSelectZone,
   onTilesFailed,
 }: MapViewProps) {
+  const { t } = useI18n();
   const theme = useResolvedTheme();
   const failures = useRef(0);
 
@@ -103,14 +105,15 @@ export default function MapView({
       center={[focus.center.lat, focus.center.lng]}
       zoom={focus.zoom}
       className="h-full w-full"
-      zoomControl
+      zoomControl={false}
       attributionControl
       aria-label={ariaLabel}
     >
+      <ZoomControl zoomInTitle={t('map.zoomIn')} zoomOutTitle={t('map.zoomOut')} />
       <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        maxZoom={19}
+        url={BASEMAP.url}
+        attribution={BASEMAP.attribution}
+        maxZoom={BASEMAP.maxZoom}
         eventHandlers={{
           tileerror: () => {
             failures.current += 1;

@@ -104,7 +104,7 @@ describe('Демо локация', () => {
     expect(inside).toHaveLength(1);
     expect(inside[0].municipality).toBe('sofia');
     expect(inside[0].color).toBe('blue');
-    expect(inside[0].name).toBe('Синя зона');
+    expect(inside[0].name).toBe('Синя зона – Подзона 1');
   });
 
   it('findZoneAt gives the same zone', () => {
