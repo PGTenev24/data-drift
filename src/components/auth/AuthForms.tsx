@@ -112,10 +112,11 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
                 loading={busy === d.email}
                 disabled={!!busy}
                 onClick={() => void run(d.email, 'demo1234', d.email)}
-                className="!justify-between"
+                className="!justify-between flex-wrap gap-x-3 gap-y-1 text-left"
               >
+                {/* На тесен телефон имейлът минава на нов ред, вместо да излиза извън екрана. */}
                 <span>{t(d.label)}</span>
-                <span className="text-lg font-normal text-muted">{d.email}</span>
+                <span className="min-w-0 break-all text-lg font-normal text-muted">{d.email}</span>
               </Button>
             ))}
           </div>

@@ -1,5 +1,17 @@
 import type { SessionStatus } from '@/types/domain';
-import { PENDING_TTL_MINUTES } from './constants';
+import { PENDING_TTL_MINUTES, SMS_UNDO_MS } from './constants';
+
+/**
+ * Дали SMS паркирането още може да се отмени като „не изпратих SMS-а“.
+ * Прозорецът е кратък (SMS_UNDO_MS от началото). Отмяна в него значи, че нищо не е платено;
+ * след него SMS-ът се смята за платен и отмяната само прекратява паркирането по-рано.
+ * Едно и също правило за екрана и за сървъра, за да не се разминават.
+ */
+export function isSmsUndoWindow(method: string, startAt: Date | string, now: Date = new Date()): boolean {
+  if (method !== 'SMS') return false;
+  const elapsed = now.getTime() - new Date(startAt).getTime();
+  return elapsed >= 0 && elapsed < SMS_UNDO_MS;
+}
 
 /**
  * Статусът, който виждат потребителите. В базата ACTIVE остава и след края —

@@ -7,6 +7,7 @@ import type {
   Vehicle,
   Zone,
 } from '@/generated/prisma/client';
+import { PENDING_TTL_MINUTES } from '@/lib/constants';
 import { formatPlate } from '@/lib/plate';
 import { maxExtendMinutes } from '@/lib/pricing';
 import { isPaidAt } from '@/lib/schedule';
@@ -143,7 +144,10 @@ export function toSessionDTO(s: SessionFull, now = new Date()): SessionDTO {
   const status = effectiveStatus(s.status, s.endAt, s.createdAt, now);
   const totalMinutes = Math.round((s.endAt.getTime() - s.startAt.getTime()) / 60_000);
   const payments = [...s.payments].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  const hasPending = payments.some((p) => p.status === 'PENDING' && now.getTime() - p.createdAt.getTime() < 30 * 60_000);
+  // Същият срок като на сървъра при удължаване, иначе бутонът се показва, а заявката връща 409.
+  const hasPending = payments.some(
+    (p) => p.status === 'PENDING' && now.getTime() - p.createdAt.getTime() < PENDING_TTL_MINUTES * 60_000,
+  );
   const extendable = status === 'ACTIVE' ? extendableMinutes(s, totalMinutes) : 0;
   return {
     id: s.id,

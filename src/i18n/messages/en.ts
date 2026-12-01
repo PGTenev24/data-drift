@@ -171,7 +171,7 @@ export const en: Messages = {
   zones: {
     title: 'Zones and prices',
     subtitle: 'Choose a city and a zone if the map did not find you.',
-    count: '{n} zones',
+    count: '{n} zone|{n} zones',
     choose: 'Choose',
     empty: 'No zones in this city.',
   },
@@ -381,7 +381,7 @@ export const en: Messages = {
       drawHint: 'Tap “Draw”, then click on the map point by point. Close the shape by clicking the first point. You can drag the points.',
       draw: 'Draw',
       redraw: 'Draw again',
-      points: '{n} points',
+      points: '{n} point|{n} points',
       saved: 'The zone is saved.',
       deleteTitle: 'Delete the zone?',
       deleteText: 'If it has parkings, it will only be switched off.',

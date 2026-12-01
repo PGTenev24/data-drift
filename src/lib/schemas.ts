@@ -148,9 +148,9 @@ export const createSessionSchema = z.object({
   idempotencyKey,
 });
 
+/** Удължаване: без избор на начин на плащане — винаги е този на самото паркиране. */
 export const extendSessionSchema = z.object({
   minutes: z.number().int(e('invalidNumber')).positive(e('invalidNumber')),
-  method: method.optional(),
   idempotencyKey,
 });
 

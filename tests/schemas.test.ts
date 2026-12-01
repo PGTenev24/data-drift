@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ZONES } from '../prisma/seed-data';
-import { registerSchema, zoneInputSchema } from '@/lib/schemas';
+import { extendSessionSchema, registerSchema, zoneInputSchema } from '@/lib/schemas';
 
 /** Събира всички съобщения за грешки (и от вложени обединения). */
 function messages(issues: readonly unknown[]): string[] {
@@ -148,5 +148,13 @@ describe('registerSchema', () => {
   it('lowercases and trims the email', () => {
     const result = registerSchema.parse({ ...valid, email: '  Ivan@Example.COM ' });
     expect(result.email).toBe('ivan@example.com');
+  });
+});
+
+// Удължаването не приема начин на плащане — той е винаги този на паркирането.
+describe('extendSessionSchema', () => {
+  it('drops a payment method sent by the client', () => {
+    const parsed = extendSessionSchema.parse({ minutes: 30, method: 'SMS', idempotencyKey: 'key-12345678' });
+    expect(parsed).toEqual({ minutes: 30, idempotencyKey: 'key-12345678' });
   });
 });

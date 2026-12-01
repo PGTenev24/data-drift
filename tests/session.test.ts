@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PENDING_TTL_MINUTES } from '@/lib/constants';
-import { effectiveStatus, formatMinutes } from '@/lib/session';
+import { PENDING_TTL_MINUTES, SMS_UNDO_MS } from '@/lib/constants';
+import { effectiveStatus, formatMinutes, isSmsUndoWindow } from '@/lib/session';
 
 const now = new Date('2026-12-02T10:00:00Z');
 const at = (minutesFromNow: number) => new Date(now.getTime() + minutesFromNow * 60_000);
@@ -46,5 +46,26 @@ describe('formatMinutes', () => {
     expect(formatMinutes(30, 'en')).toBe('30 min');
     expect(formatMinutes(60, 'en')).toBe('1 h');
     expect(formatMinutes(90, 'en')).toBe('1 h 30 min');
+  });
+});
+
+// Прозорецът за „не изпратих SMS-а“ — общото правило за екрана и сървъра.
+describe('isSmsUndoWindow', () => {
+  it('is open right after an SMS parking starts', () => {
+    expect(isSmsUndoWindow('SMS', at(-1), now)).toBe(true);
+    expect(isSmsUndoWindow('SMS', now, now)).toBe(true);
+  });
+
+  it('closes when the undo time is over', () => {
+    expect(isSmsUndoWindow('SMS', new Date(now.getTime() - SMS_UNDO_MS), now)).toBe(false);
+    expect(isSmsUndoWindow('SMS', at(-10), now)).toBe(false);
+  });
+
+  it('never applies to card payments', () => {
+    expect(isSmsUndoWindow('CARD', at(-1), now)).toBe(false);
+  });
+
+  it('accepts ISO strings', () => {
+    expect(isSmsUndoWindow('SMS', at(-1).toISOString(), now)).toBe(true);
   });
 });

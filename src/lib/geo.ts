@@ -65,6 +65,31 @@ export function findZoneAt<T extends Locatable>(zones: readonly T[], p: LatLng):
   return null;
 }
 
+/** Метри в един градус географска дължина на 44° с.ш. — най-малката стойност в България (за bbox филтъра). */
+const MIN_METERS_PER_DEGREE_BG = 80_000;
+
+/**
+ * Зоната за GPS точка със същия толеранс като сървъра: първо точно попадение (то печели, ако
+ * точката е в съседна зона); иначе най-близката активна зона, чийто ръб е на ≤ toleranceMeters.
+ * Нужно е, защото GPS-ът на телефона не е точен до метър и точка до ръба може да „излезе“ навън.
+ */
+export function findZoneNear<T extends Locatable>(zones: readonly T[], p: LatLng, toleranceMeters: number): T | null {
+  const exact = findZoneAt(zones, p);
+  if (exact) return exact;
+  const padDeg = toleranceMeters / MIN_METERS_PER_DEGREE_BG;
+  let best: T | null = null;
+  let bestDistance = toleranceMeters;
+  for (const z of zones) {
+    if (z.isActive === false || !inBBox(p, z.bbox, padDeg)) continue;
+    const d = distanceToEdgeMeters(p, z.polygon);
+    if (d <= bestDistance) {
+      best = z;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
 /** Точка за надписа на зоната — среден център на външния контур. */
 export function labelPoint(g: ZoneGeometry): LatLng {
   const ring = outerRings(g)[0];

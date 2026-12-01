@@ -3,7 +3,7 @@ import { GPS_TOLERANCE_METERS, PENDING_TTL_MINUTES, STRIPE_MIN_CENTS } from '@/l
 import { isNearOrInside } from '@/lib/geo';
 import { formatPlate } from '@/lib/plate';
 import { parseGeometryJson } from '@/lib/schemas';
-import { effectiveStatus } from '@/lib/session';
+import { effectiveStatus, isSmsUndoWindow } from '@/lib/session';
 import { buildSmsBody } from '@/lib/sms';
 import { sofiaParts, sofiaToUtc } from '@/lib/time';
 import type {
@@ -212,7 +212,9 @@ export async function extendSession(
   const status = await zoneStatus(s.zone, now);
   if (!status.paidNow) throw apiError('ZONE_FREE_NOW');
 
-  const method: PaymentMethod = input.method ?? (s.method as PaymentMethod);
+  // Удължаването е винаги със същия начин на плащане като паркирането. Иначе паркиране с карта,
+  // удължено с непроверен SMS, щеше да изглежда на контрольора като изцяло платено с карта.
+  const method = s.method as PaymentMethod;
   const minutes = method === 'SMS' ? (s.zone.smsMinutesPerMessage ?? 60) : input.minutes;
   const { quote } = await quoteFor(s.zone, {
     method,
@@ -312,14 +314,25 @@ export async function cancelSession(userId: string, id: string) {
   const s = await ownSession(userId, id);
   const status = effectiveStatus(s.status, s.endAt, s.createdAt, now);
   if (status !== 'ACTIVE' && status !== 'PENDING') throw apiError('SESSION_NOT_ACTIVE');
+  // Отмяна веднага след SMS паркиране = SMS-ът не е изпратен: нищо не е платено, затова и
+  // декларираното SMS плащане се отказва и паркирането не остава в историята и приходите.
+  const undo = status === 'ACTIVE' && isSmsUndoWindow(s.method, s.startAt, now);
   // Отворените страници за плащане в Stripe се затварят, за да не се плати отказано паркиране.
   const openCheckouts = s.payments.filter((p) => p.status === 'PENDING' && p.provider === 'STRIPE' && p.providerRef);
   await Promise.all(openCheckouts.map((p) => expireCheckout(p.providerRef!)));
   await prisma.$transaction([
-    prisma.payment.updateMany({ where: { sessionId: s.id, status: 'PENDING' }, data: { status: 'CANCELLED' } }),
+    prisma.payment.updateMany({
+      where: { sessionId: s.id, status: { in: undo ? ['PENDING', 'DECLARED'] : ['PENDING'] } },
+      data: { status: 'CANCELLED' },
+    }),
     prisma.parkingSession.update({
       where: { id: s.id },
-      data: { status: 'CANCELLED', cancelledAt: now, endAt: status === 'PENDING' ? s.startAt : now },
+      data: {
+        status: 'CANCELLED',
+        cancelledAt: now,
+        endAt: status === 'PENDING' || undo ? s.startAt : now,
+        ...(undo ? { amountCents: 0 } : {}),
+      },
     }),
   ]);
   return toSessionDTO(await loadSession(s.id), now);

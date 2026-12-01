@@ -5,6 +5,7 @@ import {
   bboxOf,
   distanceMeters,
   findZoneAt,
+  findZoneNear,
   inBBox,
   isNearOrInside,
   pointInGeometry,
@@ -157,5 +158,35 @@ describe('distanceMeters', () => {
     const d = distanceMeters({ lat: 42, lng: 23 }, { lat: 42.00009, lng: 23 });
     expect(d).toBeGreaterThan(9.5);
     expect(d).toBeLessThan(10.5);
+  });
+});
+
+// GPS точка до ръба на зона: същият толеранс като на сървъра.
+describe('findZoneNear', () => {
+  const lngPerMeter = 1 / (111_320 * Math.cos((42.005 * Math.PI) / 180));
+  const lat = 42.005;
+  const zone: Locatable = { polygon: SQUARE, bbox: bboxOf(SQUARE) };
+
+  it('finds the zone for a point inside', () => {
+    expect(findZoneNear([zone], { lat, lng: 23.005 }, 30)).toBe(zone);
+  });
+
+  it('finds the zone ~15 m outside its edge with tolerance 30', () => {
+    expect(findZoneNear([zone], { lat, lng: 23.01 + 15 * lngPerMeter }, 30)).toBe(zone);
+  });
+
+  it('finds nothing ~100 m outside', () => {
+    expect(findZoneNear([zone], { lat, lng: 23.01 + 100 * lngPerMeter }, 30)).toBeNull();
+  });
+
+  it('an exact hit in the neighbouring zone wins over a nearby edge', () => {
+    const next = polygonOf(square(23.01, 42));
+    const neighbour: Locatable = { polygon: next, bbox: bboxOf(next) };
+    expect(findZoneNear([zone, neighbour], { lat, lng: 23.01 + 5 * lngPerMeter }, 30)).toBe(neighbour);
+  });
+
+  it('skips an inactive zone', () => {
+    const off: Locatable = { ...zone, isActive: false };
+    expect(findZoneNear([off], { lat, lng: 23.01 + 15 * lngPerMeter }, 30)).toBeNull();
   });
 });

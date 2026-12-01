@@ -34,6 +34,9 @@
   --on-success: #0b1220;
   --danger: #ff8a80;
   --on-danger: #0b1220;
+  /* Предупрежденията в тъмна тема: тъмен кехлибарен фон и светъл текст (контраст ~11:1). */
+  --warning-bg: #3a2a06;
+  --warning-text: #fde68a;
   --focus: #fbbf24;
   color-scheme: dark;
 }

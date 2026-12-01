@@ -15,7 +15,7 @@ export type PaymentMethod = 'SMS' | 'CARD';
 /**
  * Статус на паркиране, както се връща в DTO (ефективен).
  * В базата може да стои ACTIVE с минал endAt — сървърът го връща като EXPIRED (изчислява се при четене).
- * PENDING = чака плащане с карта (Stripe/mock); PENDING по-стар от 30 мин се третира като CANCELLED.
+ * PENDING = чака плащане с карта (Stripe/mock); PENDING по-стар от PENDING_TTL_MINUTES (35 мин) се третира като CANCELLED.
  */
 export type SessionStatus = 'PENDING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
 
