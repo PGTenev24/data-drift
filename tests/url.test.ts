@@ -7,6 +7,15 @@ const ORIGIN = 'https://parkiraibg.example';
 describe('safeNextPath', () => {
   it('keeps a normal path with its query and hash', () => {
     expect(safeNextPath('/history?page=2#top', ORIGIN)).toBe('/history?page=2#top');
+    expect(safeNextPath('/a/../history', ORIGIN)).toBe('/history');
+  });
+
+  // Dot segments can turn a same-site path into "//evil.example", which the browser reads as another site.
+  it('blocks paths that become protocol-relative after parsing', () => {
+    expect(safeNextPath('/x/..//evil.example', ORIGIN)).toBe('/');
+    expect(safeNextPath('/.//evil.example', ORIGIN)).toBe('/');
+    expect(safeNextPath('/..//evil.example', ORIGIN)).toBe('/');
+    expect(safeNextPath('/%2e%2e//evil.example', ORIGIN)).toBe('/');
   });
 
   it('falls back to the home page when there is nothing', () => {
