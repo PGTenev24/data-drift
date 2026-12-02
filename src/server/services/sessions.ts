@@ -39,10 +39,15 @@ export async function ownSession(userId: string, id: string): Promise<SessionFul
   return s;
 }
 
-/** Активно паркиране на този номер (във всички зони). */
-async function activeForPlate(plate: string, now: Date) {
+/**
+ * Активно паркиране на този номер от същия потребител (във всички зони).
+ * Само собствените паркирания: иначе чужд профил с „откраднат“ номер би блокирал плащането на
+ * истинския шофьор, а грешката би издала дали някой номер е паркиран в момента.
+ */
+async function activeForPlate(userId: string, plate: string, now: Date) {
   return prisma.parkingSession.findFirst({
     where: {
+      userId,
       plate,
       OR: [
         { status: 'ACTIVE', endAt: { gt: now } },
@@ -86,10 +91,15 @@ async function respond(sessionId: string, paymentId: string, next: PaymentNextSt
   return { session: toSessionDTO(s), payment: toPaymentDTO(p), next };
 }
 
+/**
+ * Започва паркиране. `attempt` брои повторните опити след сблъсък на уникален ключ:
+ * повтаряме само веднъж, за да не се върти заявката безкрайно.
+ */
 export async function createSession(
   userId: string,
   input: CreateSessionRequest,
   origin: string,
+  attempt = 0,
 ): Promise<CreateSessionResponse> {
   const now = new Date();
 
@@ -123,7 +133,7 @@ export async function createSession(
     if (!inside) throw apiError('LOCATION_OUTSIDE_ZONE');
   }
 
-  if (await activeForPlate(vehicle.plate, now)) throw apiError('ACTIVE_SESSION_EXISTS');
+  if (await activeForPlate(userId, vehicle.plate, now)) throw apiError('ACTIVE_SESSION_EXISTS');
 
   const method: PaymentMethod = input.method;
   const minutes = method === 'SMS' ? (zone.smsMinutesPerMessage ?? 60) : input.minutes;
@@ -165,10 +175,11 @@ export async function createSession(
     })
     .catch((err: unknown) => {
       // Втора паралелна заявка със същия ключ: първата вече е записала — връщаме нейния резултат.
-      if (isUniqueViolation(err)) return null;
+      // Само един повторен опит; ако пак има сблъсък, грешката е друга и се връща нагоре.
+      if (isUniqueViolation(err) && attempt === 0) return null;
       throw err;
     });
-  if (!created) return createSession(userId, input, origin);
+  if (!created) return createSession(userId, input, origin, attempt + 1);
   const payment = created.payments[0];
 
   if (isSms) return respond(created.id, payment.id, smsStep(zone, vehicle.plate));

@@ -1,3 +1,4 @@
+import { PENDING_TTL_MINUTES } from '@/lib/constants';
 import type { MockConfirmResponse } from '@/types/api';
 import { requireUser } from '@/server/auth-guards';
 import { prisma } from '@/server/db';
@@ -14,6 +15,9 @@ export const POST = handle(async (_req: Request, ctx: { params: Promise<{ id: st
   if (!payment) throw apiError('NOT_FOUND');
   if (!env.demoMode || payment.provider !== 'MOCK') throw apiError('FORBIDDEN');
   if (payment.status !== 'PENDING' && payment.status !== 'SUCCEEDED') throw apiError('SESSION_NOT_ACTIVE');
+  // Изтекло чакащо плащане не може да „оживи“ отказано паркиране (иначе един номер би имал две активни).
+  const expired = Date.now() - payment.createdAt.getTime() > PENDING_TTL_MINUTES * 60_000;
+  if (payment.status === 'PENDING' && expired) throw apiError('SESSION_NOT_ACTIVE');
   const session = await activatePayment(payment.id);
   const updated = session.payments.find((p) => p.id === payment.id)!;
   return json<MockConfirmResponse>({ session: toSessionDTO(session), payment: toPaymentDTO(updated) });

@@ -10,9 +10,12 @@ export const env = {
   get stripeWebhookSecret() {
     return process.env.STRIPE_WEBHOOK_SECRET?.trim() || null;
   },
-  /** Демо режим: mock плащане. Включва се и автоматично, ако няма Stripe ключ. */
+  /**
+   * Демо режим: mock плащане. Само изрично с DEMO_MODE=true — ако на сървъра липсва Stripe ключ,
+   * плащането с карта връща PAYMENT_PROVIDER_UNAVAILABLE, вместо тихо да мине като демо.
+   */
   get demoMode() {
-    return flag(process.env.DEMO_MODE) || !this.stripeKey;
+    return flag(process.env.DEMO_MODE);
   },
   get ignoreSchedule() {
     return flag(process.env.DEMO_IGNORE_SCHEDULE);
