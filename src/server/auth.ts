@@ -18,9 +18,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
         // Най-много 30 опита за вход за един имейл и 100 от един адрес на 10 минути
         // (налучкване на парола за един профил и пробване на една парола за много профили).
+        // Адресът се проверява първи: блокиран клиент не създава нови броячи по имейл и не може
+        // да напълни таблицата, за да изтласка собствения си брояч (виж makeRoom в http.ts).
         try {
-          rateLimit(`login:${parsed.data.email.toLowerCase()}`, 30, 10 * 60_000);
           rateLimit(`login-ip:${clientIp(request)}`, 100, 10 * 60_000);
+          rateLimit(`login:${parsed.data.email.toLowerCase()}`, 30, 10 * 60_000);
         } catch {
           return null;
         }
