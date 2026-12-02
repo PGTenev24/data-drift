@@ -219,6 +219,7 @@ export const en: Messages = {
     paidUntil: 'Paid until {time}',
     expiredAt: 'Expired at {time}',
     extend: 'Extend by {duration}',
+    extendSection: 'Extend the parking',
     extendFor: 'Extend by {duration} · {amount}',
     extending: 'Extending…',
     extended: 'Extended until {time}',

@@ -90,14 +90,14 @@ export const legalEn: LegalContent = {
           items: [
             '**Esri** receives only the map tile requests: your IP address, the area of the map you are viewing, the page address (referrer) and, if configured, the app\'s API key. It receives no GPS position and no account data.',
             '**Stripe** receives payment data only if card payment is configured. In demonstration mode payments are simulated and nothing is sent anywhere.',
-            'Inspectors and municipal admins can see whether a given plate is paid, and summary statistics for their municipality.',
+            'Inspectors can see whether a given plate is paid. Municipal admins can see the active parkings in their municipality (plate, zone and times) and summary statistics.',
             'There are no ads, no analytics or tracking tools, and we do not sell data.',
           ],
         },
         { type: 'h3', text: 'Retention' },
         {
           type: 'p',
-          text: 'Data is kept while you have an account. When you delete your account it is deleted immediately and irreversibly. This is a demonstration installation with no real payments, so no data is kept for accounting purposes.',
+          text: 'Data is kept while you have an account. A car you remove from your profile stays in the history of its past parkings while the account exists. When you delete your account all data is deleted immediately and irreversibly. This is a demonstration installation with no real payments, so no data is kept for accounting purposes.',
         },
         { type: 'h3', text: 'Your rights' },
         {
@@ -163,7 +163,7 @@ export const legalEn: LegalContent = {
     { name: 'pbg:lastVehicleId, pbg:lastMinutes, pbg:lastMethod', kind: 'Local storage', purpose: 'Suggest your last vehicle, time and payment method.', duration: 'until you clear it' },
     { name: 'pbg:notified:…', kind: 'Local storage', purpose: 'Marks which expiry reminders were already shown.', duration: 'until you clear it' },
     { name: 'pbg:installDismissed', kind: 'Local storage', purpose: 'Remembers that you dismissed the install prompt.', duration: 'until you clear it' },
-    { name: 'pbg-static, pbg-pages, pbg-api, pbg-tiles', kind: 'Service Worker cache', purpose: 'App files, public pages and public data (zones, municipalities) and map tiles, so the app also works offline.', duration: 'until you clear it; tiles are capped' },
+    { name: 'pbg-static, pbg-pages, pbg-api', kind: 'Service Worker cache', purpose: 'App files, public pages and public data (zones, municipalities), so the app also works offline. Map tiles are not stored here.', duration: 'until you clear it; pages and data are deleted when you sign out' },
   ],
   licenseLabels: {
     direct: 'Direct dependencies',

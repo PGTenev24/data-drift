@@ -217,6 +217,7 @@ export const bg = {
     paidUntil: 'Платено до {time}',
     expiredAt: 'Изтече в {time}',
     extend: 'Удължи с {duration}',
+    extendSection: 'Удължаване на паркирането',
     extendFor: 'Удължи с {duration} · {amount}',
     extending: 'Удължаване…',
     extended: 'Удължено до {time}',
