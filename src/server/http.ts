@@ -97,10 +97,19 @@ export async function readJson(req: Request): Promise<unknown> {
   }
 }
 
-/** Проста защита от прекалено много заявки (в паметта на процеса). */
+/** Над толкова брояча чистим изтеклите, за да не расте паметта безкрай. */
+const MAX_BUCKETS = 10_000;
+
+/**
+ * Проста защита от прекалено много заявки (в паметта на процеса — броячите са отделни за всеки
+ * сървърен процес; за демо и един сървър това е достатъчно).
+ */
 const buckets = new Map<string, { count: number; resetAt: number }>();
 export function rateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
+  if (buckets.size > MAX_BUCKETS) {
+    for (const [k, v] of buckets) if (v.resetAt < now) buckets.delete(k);
+  }
   const b = buckets.get(key);
   if (!b || b.resetAt < now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });

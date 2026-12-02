@@ -6,19 +6,21 @@ import { loginSchema } from '@/lib/schemas';
 import type { Role } from '@/types/domain';
 import { authConfig } from './auth.config';
 import { prisma } from './db';
-import { rateLimit } from './http';
+import { clientIp, rateLimit } from './http';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
-      async authorize(raw) {
+      async authorize(raw, request) {
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
-        // Най-много 30 опита за вход за един имейл на 10 минути (защита от налучкване на парола).
+        // Най-много 30 опита за вход за един имейл и 100 от един адрес на 10 минути
+        // (налучкване на парола за един профил и пробване на една парола за много профили).
         try {
           rateLimit(`login:${parsed.data.email.toLowerCase()}`, 30, 10 * 60_000);
+          rateLimit(`login-ip:${clientIp(request)}`, 100, 10 * 60_000);
         } catch {
           return null;
         }

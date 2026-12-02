@@ -54,7 +54,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <I18nProvider locale={locale}>
           <BasemapProvider basemap={basemap}>
             <ActiveSessionsProvider enabled={!!user}>
-              <AppShell user={user}>{children}</AppShell>
+              {/* Към браузъра отиват само име и роля — без имейл и id (страниците се пазят офлайн). */}
+              <AppShell user={user ? { name: user.name, role: user.role } : null}>{children}</AppShell>
             </ActiveSessionsProvider>
           </BasemapProvider>
           <PlatformClient />

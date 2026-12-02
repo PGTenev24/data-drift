@@ -10,19 +10,16 @@ import { Alert, Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey } from '@/i18n';
+import { safeNextPath } from '@/lib/url';
 
-/** Само вътрешни адреси (без //evil.com). */
-function safeNext(raw: string | null) {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/';
-}
-
+/** Вход и връщане към ?next= — само към страница от същия сайт (виж safeNextPath). */
 function useLogin() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get('next'));
+  const nextParam = useSearchParams().get('next');
   return async (email: string, password: string) => {
     const res = await signIn('credentials', { email, password, redirect: false });
     if (!res || res.error) return false;
-    router.replace(next);
+    router.replace(safeNextPath(nextParam, window.location.origin));
     router.refresh();
     return true;
   };
