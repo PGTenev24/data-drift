@@ -19,6 +19,7 @@
     "build": "next build",
     "start": "next start",
     "demo": "node scripts/demo.mjs",
+    "zones:report": "node scripts/zones-report.mjs",
     "vercel-build": "node scripts/db.mjs generate && next build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
