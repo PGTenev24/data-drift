@@ -185,3 +185,63 @@ export function isPortOpen(port, host = '127.0.0.1', timeoutMs = 1500) {
     socket.once('error', () => done(false));
   });
 }
+
+// ---------------------------------------------------------------------------------------------
+// Платформено-зависима логика като чисти функции (платформата и „exec“ се подават отвън → тестват се
+// с подправени изходи за win32 и linux без Windows).
+
+/** Реален exec: пуска програма без shell и връща stdout ('' при грешка). */
+export function execText(cmd, args) {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true });
+  return r.stdout ?? '';
+}
+
+/** Командният ред на процес: Windows — PowerShell CIM (wmic е премахнат от Windows 11), Linux — /proc. */
+export function commandLineOf(pid, { platform = process.platform, exec = execText, readFile = readFileSync } = {}) {
+  if (!Number.isInteger(pid) || pid <= 0) return '';
+  if (platform === 'win32') {
+    return exec('powershell.exe', [
+      '-NoProfile',
+      '-Command',
+      `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`,
+    ]).trim();
+  }
+  try {
+    return readFile(`/proc/${pid}/cmdline`, 'utf8').replaceAll('\0', ' ').trim();
+  } catch {
+    return ''; // напр. macOS (няма /proc) → непознато
+  }
+}
+
+/** PID-ът наистина ли е `next` сървър (а не друг процес със същия номер след рестарт). Ползват launch и stop. */
+export function isNextServerPid(pid, opts = {}) {
+  const platform = opts.platform ?? process.platform;
+  const cmd = commandLineOf(pid, opts);
+  if (platform === 'darwin' && !cmd) return true; // няма /proc: приемаме, че процесът е наш (alive вече е проверен)
+  return /\bnext\b|[\\/]next[\\/]/i.test(cmd);
+}
+
+/** Пътищата, където се търси Chrome/Edge. На Windows: Program Files, Program Files (x86), LocalAppData. */
+export function browserCandidates({ platform = process.platform, env = process.env, pathDirs } = {}) {
+  if (platform === 'win32') {
+    const roots = [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA].filter(Boolean);
+    const rel = [
+      ['Google', 'Chrome', 'Application', 'chrome.exe'],
+      ['Microsoft', 'Edge', 'Application', 'msedge.exe'],
+    ];
+    return rel.flatMap((r) => roots.map((root) => path.win32.join(root, ...r)));
+  }
+  const names = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge-stable', 'brave'];
+  const dirs = (pathDirs ?? (env.PATH ?? '').split(path.delimiter)).concat(['/usr/bin', '/usr/local/bin', '/snap/bin']);
+  return names.flatMap((n) => dirs.map((d) => path.posix.join(d, n)));
+}
+
+export function findBrowserPath(opts = {}, exists = existsSync) {
+  return browserCandidates(opts).find((p) => exists(p)) ?? null;
+}
+
+/** Команда за спиране на сървъра по PID: Windows — taskkill на цялото дърво, POSIX — групата процеси. */
+export function stopPlan(pid, platform = process.platform) {
+  if (platform === 'win32') return { kind: 'taskkill', cmd: 'taskkill', args: ['/PID', String(pid), '/T', '/F'] };
+  return { kind: 'group', pid: -pid };
+}

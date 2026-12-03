@@ -4,7 +4,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readlinkSync, rmSync } from 'node:fs';
-import { IS_WINDOWS, ROOT, isPortOpen, log } from './lib.mjs';
+import { IS_WINDOWS, ROOT, isNextServerPid, isPortOpen, log, stopPlan } from './lib.mjs';
 import path from 'node:path';
 
 const PID_FILE = path.join(ROOT, '.next', 'launch.pid');
@@ -20,20 +20,12 @@ function alive(pid) {
 
 /** PID-ът наистина ли е нашият сървър (а не друг процес, получил същия номер след рестарт). */
 function isOurServer(pid) {
-  if (IS_WINDOWS) {
-    const r = spawnSync(
-      'powershell.exe',
-      ['-NoProfile', '-Command', `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`],
-      { encoding: 'utf8', windowsHide: true },
-    );
-    return /next/i.test(r.stdout ?? '');
-  }
+  if (!isNextServerPid(pid)) return false;
+  if (IS_WINDOWS) return true;
   try {
-    const cmd = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
-    const cwd = readlinkSync(`/proc/${pid}/cwd`);
-    return cmd.includes('next') && path.resolve(cwd) === ROOT;
+    return path.resolve(readlinkSync(`/proc/${pid}/cwd`)) === ROOT;
   } catch {
-    return false;
+    return process.platform !== 'linux';
   }
 }
 
@@ -54,9 +46,10 @@ if (!isOurServer(pid)) {
   process.exit(0);
 }
 
-if (IS_WINDOWS) {
+const plan = stopPlan(pid);
+if (plan.kind === 'taskkill') {
   // /T — заедно с подпроцесите на next (работниците му).
-  spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+  spawnSync(plan.cmd, plan.args, { stdio: 'ignore', windowsHide: true });
 } else {
   // Сървърът е пуснат в своя група процеси (detached) → -pid спира него и работниците му, нищо друго.
   const group = (sig) => {

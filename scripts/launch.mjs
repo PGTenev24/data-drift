@@ -4,13 +4,17 @@
 //      терминала/прозореца; логът е в .next/launch.log, PID-ът в .next/launch.pid (за `npm run stop`);
 //   3. отваря прозорец без адресна лента и табове (Chrome/Edge с --app) в отделен профил;
 //   4. ако прозорецът вече е отворен — не отваря втори (на Hyprland го фокусира).
+// Ръчна проверка на Windows: 1) launch.cmd → сървърът тръгва скрито, отваря се прозорец на Chrome/Edge;
+// 2) повторно launch.cmd → не пуска втори сървър/прозорец; 3) stop.cmd (или `npm run stop`) → сървърът спира
+// (taskkill /T), .next\launch.pid се трие; 4) стар PID: пусни launch, спри процеса ръчно, сложи в .next\launch.pid
+// PID на друг жив процес (напр. от Диспечера на задачите) → launch трябва да пусне нов сървър веднага, не да чака 60 с.
 // Без sudo/администратор. Опции: --port 3001 (или PORT в .env), --no-browser (само сървъра).
 
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { IS_WINDOWS, ROOT, binPath, devPort, loadEnv, log } from './lib.mjs';
+import { IS_WINDOWS, ROOT, binPath, devPort, findBrowserPath, isNextServerPid, loadEnv, log } from './lib.mjs';
 
 export const PID_FILE = path.join(ROOT, '.next', 'launch.pid');
 export const LOG_FILE = path.join(ROOT, '.next', 'launch.log');
@@ -102,34 +106,16 @@ function startingServerPid() {
   try {
     const { pid } = JSON.parse(readFileSync(PID_FILE, 'utf8'));
     process.kill(pid, 0);
-    if (!IS_WINDOWS && !readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes('next')) return null;
+    if (!isNextServerPid(pid)) return null; // стар PID, взет от чужд процес (и на Windows)
     return pid;
   } catch {
     return null;
   }
 }
 
-/** Първият наличен Chrome/Chromium/Edge. */
+/** Първият наличен Chrome/Chromium/Edge (Windows: Program Files, Program Files (x86), LocalAppData). */
 function findBrowser() {
-  if (IS_WINDOWS) {
-    const roots = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean);
-    const rel = [
-      ['Google', 'Chrome', 'Application', 'chrome.exe'],
-      ['Microsoft', 'Edge', 'Application', 'msedge.exe'],
-    ];
-    for (const r of rel) for (const root of roots) {
-      const p = path.join(root, ...r);
-      if (existsSync(p)) return p;
-    }
-    return null;
-  }
-  const names = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge-stable', 'brave'];
-  const dirs = (process.env.PATH ?? '').split(path.delimiter).concat(['/usr/bin', '/usr/local/bin', '/snap/bin']);
-  for (const n of names) for (const d of dirs) {
-    const p = path.join(d, n);
-    if (existsSync(p)) return p;
-  }
-  return null;
+  return findBrowserPath();
 }
 
 /** Отворен ли е вече прозорецът — т.е. върви ли браузър с нашия отделен профил. */
