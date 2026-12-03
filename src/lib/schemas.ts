@@ -65,11 +65,13 @@ const ring = z
     e('invalidPolygon'),
   );
 
+// Зоните на Бургас са ивици около улиците: един външен контур и до няколко десетки дупки (кварталите между улиците).
+const MAX_RINGS = 100;
 export const geometrySchema = z.union([
-  z.object({ type: z.literal('Polygon'), coordinates: z.array(ring).min(1, e('invalidPolygon')).max(10) }),
+  z.object({ type: z.literal('Polygon'), coordinates: z.array(ring).min(1, e('invalidPolygon')).max(MAX_RINGS) }),
   z.object({
     type: z.literal('MultiPolygon'),
-    coordinates: z.array(z.array(ring).min(1).max(10)).min(1, e('invalidPolygon')).max(10),
+    coordinates: z.array(z.array(ring).min(1).max(MAX_RINGS)).min(1, e('invalidPolygon')).max(20),
   }),
 ]) as unknown as z.ZodType<ZoneGeometry>;
 

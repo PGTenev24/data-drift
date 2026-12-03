@@ -109,3 +109,11 @@ describe('валидация на полигон', () => {
     expect(validatePolygon({ type: 'Polygon', coordinates: [] })).toBe('tooFewPoints');
   });
 });
+
+describe('geometrySchema и зоните на Бургас', () => {
+  it('всяка генерирана зона (ивици с дупки, MultiPolygon) минава валидацията на админа', async () => {
+    const { readFileSync } = await import('node:fs');
+    const data = JSON.parse(readFileSync('prisma/data/burgas-zones.json', 'utf8')) as { zones: { name: string; geometry: unknown }[] };
+    for (const z of data.zones) expect(geometrySchema.safeParse(z.geometry).success, z.name).toBe(true);
+  });
+});
