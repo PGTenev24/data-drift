@@ -81,6 +81,40 @@ function findNextPaid(
   return null;
 }
 
+/**
+ * Краят на непрекъснатия платен период, който стига до `endMinutes` на `date`: слива интервали, които се допират
+ * или припокриват в същия ден, и продължава през полунощ (24:00 → 00:00 на следващия ден), ако той е платен.
+ */
+function paidUntilFrom(
+  target: ScheduleTarget,
+  date: IsoDate,
+  endMinutes: number,
+  holidays: readonly HolidayDTO[],
+): Date {
+  let day = date;
+  let end = endMinutes;
+  for (let guard = 0; guard <= SEARCH_DAYS; guard++) {
+    let extended = true;
+    while (extended) {
+      extended = false;
+      for (const r of rangesOn(target.schedule, day, weekdayOf(day))) {
+        const to = parseHHMM(r.to);
+        if (parseHHMM(r.from) <= end && to > end) {
+          end = to;
+          extended = true;
+        }
+      }
+    }
+    if (end < 1440) break;
+    const next = addDays(day, 1);
+    if (isFreeDate(target.schedule, next, holidays, target.municipalityId)) break;
+    if (!rangesOn(target.schedule, next, weekdayOf(next)).some((r) => parseHHMM(r.from) === 0)) break;
+    day = next;
+    end = 0;
+  }
+  return sofiaToUtc(day, end);
+}
+
 /** Платена ли е зоната в дадения момент и докога / от кога. */
 export function isPaidAt(
   target: ScheduleTarget,
@@ -104,7 +138,12 @@ export function isPaidAt(
     const from = parseHHMM(r.from);
     const to = parseHHMM(r.to);
     if (from <= minutes && minutes < to) {
-      return { paidNow: true, reason: 'PAID_HOURS', paidUntil: sofiaToUtc(date, to).toISOString(), nextPaidFrom: null };
+      return {
+        paidNow: true,
+        reason: 'PAID_HOURS',
+        paidUntil: paidUntilFrom(target, date, to, holidays).toISOString(),
+        nextPaidFrom: null,
+      };
     }
   }
 
