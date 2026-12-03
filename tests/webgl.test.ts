@@ -80,3 +80,26 @@ describe('webglForcedOff (?nowebgl=1)', () => {
     expect(webglForcedOff('', broken)).toBe(false);
   });
 });
+
+describe('mapUnavailableReason', () => {
+  it('казва защо няма WebGL2 (със съобщението на браузъра)', async () => {
+    const { mapUnavailableReason } = await import('@/lib/webgl');
+    const doc = {
+      createElement: () => {
+        let listener: ((e: { statusMessage?: string }) => void) | undefined;
+        return {
+          addEventListener: (_t: string, l: (e: { statusMessage?: string }) => void) => (listener = l),
+          getContext: () => {
+            listener?.({ statusMessage: 'Could not create a WebGL context, hardware acceleration is disabled' });
+            return null;
+          },
+        };
+      },
+    };
+    expect(supportsWebGL2(doc)).toBe(false);
+    const reason = mapUnavailableReason();
+    expect(reason).toMatch(/WebGL2/);
+    expect(reason).toMatch(/hardware acceleration is disabled/);
+    expect(reason).toMatch(/хардуерното ускорение/);
+  });
+});

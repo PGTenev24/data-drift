@@ -7,7 +7,7 @@ import { Component, type ReactNode } from 'react';
  * и вместо бял екран показва запасния вариант.
  */
 export class MapErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode; onError?: () => void },
+  { fallback: ReactNode; children: ReactNode; onError?: (error: unknown) => void },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -18,7 +18,7 @@ export class MapErrorBoundary extends Component<
 
   componentDidCatch(error: unknown) {
     console.warn('[map] Картата не тръгна, показва се запасният вариант.', error);
-    this.props.onError?.();
+    this.props.onError?.(error);
   }
 
   render() {

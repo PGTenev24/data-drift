@@ -38,8 +38,8 @@ export interface MapViewProps {
   onLocate?: () => void;
   locating?: boolean;
   onTilesFailed?: () => void;
-  /** Картата не може да тръгне (грешка при създаването, загубен WebGL контекст) → запасен вариант. */
-  onUnavailable?: () => void;
+  /** Картата не тръгна (MapLibre не я създаде, загубен WebGL контекст); reason е за конзолата. */
+  onUnavailable?: (reason: string) => void;
 }
 
 function MapViewImpl({
@@ -73,10 +73,10 @@ function MapViewImpl({
     if (!container) return;
     let cancelled = false;
     let dispose: (() => void) | undefined;
-    const unavailable = () => {
-      if (!cancelled) latest.current.onUnavailable?.();
+    const unavailable = (reason: string) => {
+      if (!cancelled) latest.current.onUnavailable?.(reason);
     };
-    const onContextLost = () => unavailable(); // загубен WebGL контекст → запасен вариант (не „балонира“ → capture)
+    const onContextLost = () => unavailable('WebGL контекстът е загубен (драйвер/GPU процесът е рестартиран)'); // загубен WebGL контекст → запасен вариант (не „балонира“ → capture)
     container.addEventListener('webglcontextlost', onContextLost, true);
 
     const l = latest.current;
@@ -150,7 +150,7 @@ function MapViewImpl({
         };
         if (cancelled) dispose();
       })
-      .catch(unavailable); // MapLibre не успя да създаде картата (напр. няма WebGL2) → запасен вариант
+      .catch((e: unknown) => unavailable(`MapLibre не успя да създаде картата: ${e instanceof Error ? e.message : String(e)}`)); // MapLibre не успя да създаде картата (напр. няма WebGL2) → запасен вариант
 
     return () => {
       cancelled = true;

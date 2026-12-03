@@ -7,6 +7,7 @@ import type { MapViewProps } from '@/components/map/MapView';
 import MapFallback from '@/components/map/MapFallback';
 import { Spinner } from '@/components/ui/Spinner';
 import { useMapCapability, type MapCapability } from '@/components/map/useMapCapability';
+import { mapUnavailableReason } from '@/lib/webgl';
 
 /**
  * MapLibre GL JS иска window и WebGL2 → картата (и самата библиотека) се зарежда само в браузъра,
@@ -34,11 +35,15 @@ export function LazyMap({
   // Проверката е само в браузъра (на сървъра → 'checking', после се допълва при хидратацията).
   const capability = useMapCapability();
   // Картата тръгна, но после се провали (създаването се провали, загубен WebGL контекст) → запасен вариант.
-  const [failed, setFailed] = useState(false);
-  const mode: MapCapability = failed ? 'fallback' : capability;
+  // failed: null — картата върви; иначе причината (за конзолата).
+  const [failed, setFailed] = useState<string | null>(null);
+  const mode: MapCapability = failed !== null ? 'fallback' : capability;
   useEffect(() => {
-    if (mode === 'fallback') onFallback?.();
-  }, [mode, onFallback]);
+    if (mode !== 'fallback') return;
+    // Истинската причина в конзолата — за да се види защо е съобщението вместо картата.
+    console.warn(`[map] Показва се списък вместо карта. Причина: ${failed ?? mapUnavailableReason()}`);
+    onFallback?.();
+  }, [mode, failed, onFallback]);
 
   if (mode === 'checking') {
     return (
@@ -49,8 +54,15 @@ export function LazyMap({
   }
   if (mode === 'fallback') return <MapFallback {...props} layout={fallbackLayout} />;
   return (
-    <MapErrorBoundary fallback={<MapFallback {...props} layout={fallbackLayout} />} onError={() => setFailed(true)}>
-      <InteractiveMap {...props} onUnavailable={() => setFailed(true)} />
+    <MapErrorBoundary
+      fallback={<MapFallback {...props} layout={fallbackLayout} />}
+      onError={(error) => setFailed(`грешка при зареждане на картата: ${describe(error)}`)}
+    >
+      <InteractiveMap {...props} onUnavailable={(reason) => setFailed(reason)} />
     </MapErrorBoundary>
   );
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
