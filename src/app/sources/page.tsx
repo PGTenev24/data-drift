@@ -112,7 +112,7 @@ export default async function SourcesPage() {
         )}
       </section>
 
-      <p className="mb-8 text-muted">{t('sources.osmNote')}</p>
+      <p className="mb-8 text-muted [overflow-wrap:anywhere]">{t('sources.osmNote')}</p>
 
       <section className="mb-8">
         <h2 className="mb-3 text-2xl font-bold">{t('sources.basemapTitle')}</h2>

@@ -87,7 +87,7 @@ export function AdminZones({ center, zoom }: { center: LatLng; zoom: number }) {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {zones.length > 0 ? (
-          <Card className="min-w-0 overflow-x-auto p-2 sm:p-4">
+          <Card className="relative min-w-0 overflow-x-auto p-2 sm:p-4">
             <table className="w-full text-lg">
               <caption className="sr-only">{t('admin.zones')}</caption>
               <thead>

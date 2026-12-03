@@ -25,9 +25,9 @@ function PkgTable({ pkgs, labels }: { pkgs: Pkg[]; labels: LegalContent['license
         <tbody>
           {pkgs.map((p) => (
             <tr key={`${p.name}@${p.version}`} className="border-t border-border">
-              <td className="p-3 break-all">
+              <td className="px-3 py-0.5 break-all">
                 {p.homepage ? (
-                  <a href={p.homepage} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                  <a href={p.homepage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
                     {p.name}
                   </a>
                 ) : (

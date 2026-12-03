@@ -40,7 +40,7 @@ const isActive = (pathname: string, href: string) =>
 
 function Logo() {
   return (
-    <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-xl font-black text-on-primary">
+    <span aria-hidden className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-xl font-black text-on-primary">
       P
     </span>
   );
@@ -72,8 +72,8 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
         {t('nav.skip')}
       </a>
       <header className="no-print sticky top-0 z-[1000] border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[90rem] items-center gap-4 px-4">
-          <Link href="/" className="flex items-center gap-2 rounded-xl text-xl font-bold">
+        <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[90rem] items-center gap-2 px-4 sm:gap-4">
+          <Link href="/" className="flex min-h-12 items-center gap-2 rounded-xl text-xl font-bold">
             <Logo />
             <span>{t('app.name')}</span>
           </Link>
@@ -163,12 +163,12 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-lg font-semibold ${
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-center text-lg font-semibold leading-tight [overflow-wrap:anywhere] hyphens-auto ${
                     active ? 'text-primary' : 'text-muted'
                   }`}
                 >
                   <Icon name={item.icon} size={26} />
-                  {t(item.label)}
+                  <span className="block max-w-full min-w-0">{t(item.label)}</span>
                 </Link>
               </li>
             );
