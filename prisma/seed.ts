@@ -9,6 +9,7 @@ import { bboxOf } from '../src/lib/geo';
 import { priceFor } from '../src/lib/pricing';
 import { sofiaParts, sofiaToUtc, addDays } from '../src/lib/time';
 import { BURGAS_ZONES, DEMO_PASSWORD, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
+import { demoSeedAllowed } from './seed-guard';
 
 function createClient() {
   const url = process.env.DATABASE_URL;
@@ -93,6 +94,12 @@ async function main() {
   }
 
   // Официалните празници се изчисляват в src/lib/holidays.ts — таблицата Holiday остава за допълнителни почивни дни.
+
+  if (!demoSeedAllowed(process.env)) {
+    console.log('Production (NODE_ENV=production) без ALLOW_DEMO_SEED=true: демо акаунтите, колите и паркиранията НЕ се създават.');
+    console.log(`Готово: ${MUNICIPALITIES.length} общини, ${zoneIds.length} зони, без демо акаунти.`);
+    return;
+  }
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const user = await prisma.user.create({
