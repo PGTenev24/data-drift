@@ -77,7 +77,6 @@ export function SessionClient({ id }: { id: string }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [sms, setSms] = useState<{ number: string; body: string; demo: boolean } | null>(null);
   const extendKey = useRef(newKey());
-  const autoOpened = useRef(false);
 
   const load = useCallback(async () => {
     const res = await api('GET /api/sessions/:id', { params: { id } });
@@ -125,7 +124,7 @@ export function SessionClient({ id }: { id: string }) {
       setSms({
         number: res.data.zone.sms.number,
         body: buildSmsBody(res.data.zone.sms.format, session.vehicle.plate),
-        demo: res.data.zone.isDemo,
+        demo: res.data.zone.dataStatus !== 'OFFICIAL',
       });
     });
     return () => {
@@ -138,12 +137,7 @@ export function SessionClient({ id }: { id: string }) {
     return buildSmsHref(smsInfo.number, smsInfo.body);
   }, [smsInfo]);
 
-  // След „Изпрати SMS“ на телефон отваряме SMS приложението веднъж автоматично.
-  useEffect(() => {
-    if (!smsHref || autoOpened.current || !params.get('sms')) return;
-    autoOpened.current = true;
-    if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !smsInfo?.demo) window.location.href = smsHref;
-  }, [smsHref, params, smsInfo]);
+  // SMS приложението се отваря само с докосване на бутона „Отвори SMS приложението“ — без автоматично отваряне.
 
   const countdown = useCountdown(session?.status === 'ACTIVE' ? session.endAt : null);
 
@@ -178,9 +172,7 @@ export function SessionClient({ id }: { id: string }) {
       updated = c.data.session;
     }
     if (next.type === 'OPEN_SMS') {
-      const href = buildSmsHref(next.number, next.body);
       setSms({ number: next.number, body: next.body, demo: next.isDemoNumber });
-      if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !next.isDemoNumber) window.location.href = href;
     }
     extendKey.current = newKey();
     setSession(updated);
@@ -280,11 +272,17 @@ export function SessionClient({ id }: { id: string }) {
             </div>
           </dl>
           {smsInfo.demo ? <DemoChip label={t('sms.demoNumber')} className="self-start" /> : null}
+          {!smsInfo.demo ? (
+            <Alert tone="warning" title={t('sms.officialTitle')}>
+              {t('sms.officialWarningShort', { city: locale === 'en' ? session.zone.municipalityNameEn : session.zone.municipalityName })}
+            </Alert>
+          ) : null}
           {smsHref ? (
             <a href={smsHref} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-lg font-semibold text-on-primary">
               <Icon name="sms" /> {t('sms.open')}
             </a>
           ) : null}
+          <p className="text-lg text-muted">{t('sms.openTap')}</p>
           {smsUndo ? (
             <Alert
               tone="warning"

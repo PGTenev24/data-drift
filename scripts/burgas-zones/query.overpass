@@ -1,0 +1,8 @@
+[out:json][timeout:120];
+(
+  way["highway"]["highway"!~"^(footway|path|steps|service|track|cycleway)$"]["name"](42.480,27.440,42.540,27.510);
+  way["amenity"="parking"](42.480,27.440,42.540,27.510);
+  way["place"="square"](42.480,27.440,42.540,27.510);
+  way["highway"="pedestrian"]["area"="yes"](42.480,27.440,42.540,27.510);
+);
+out geom;

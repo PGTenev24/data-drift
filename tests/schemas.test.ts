@@ -18,7 +18,7 @@ const errorsOf = (schema: { safeParse: (v: unknown) => { success: boolean; error
   return result.success ? [] : messages(result.error?.issues ?? []);
 };
 
-const blue = ZONES[0];
+const blue = ZONES.find((z) => z.municipality === 'sofia')!;
 const validZone = () => ({
   name: 'Синя зона',
   nameEn: 'Blue zone',

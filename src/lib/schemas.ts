@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import type { FieldErrorCode } from '@/types/api';
-import type { ZoneGeometry } from '@/types/geo';
+import type { Position, ZoneGeometry } from '@/types/geo';
 import type { ZoneSchedule } from '@/types/schedule';
 import { BG_BOUNDS, STEP_CHOICES, ZONE_COLOR_KEYS } from './constants';
+import { validateRing } from './arcgis-geometry';
 import { parseHHMM } from './schedule';
 
 // Съобщението на всяка грешка е код от FieldErrorCode → UI го превежда като fields.<код>.
@@ -26,11 +27,20 @@ const dayRanges = z
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, e('invalidSchedule'));
 
+const weeklySchema = z.object({
+  mon: dayRanges, tue: dayRanges, wed: dayRanges, thu: dayRanges, fri: dayRanges, sat: dayRanges, sun: dayRanges,
+});
+
+const monthDay = z
+  .string()
+  .regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, e('invalidSchedule'));
+
+const seasonSchema = z.object({ from: monthDay, to: monthDay, weekly: weeklySchema });
+
 export const zoneScheduleSchema = z.object({
   timeZone: z.literal('Europe/Sofia'),
-  weekly: z.object({
-    mon: dayRanges, tue: dayRanges, wed: dayRanges, thu: dayRanges, fri: dayRanges, sat: dayRanges, sun: dayRanges,
-  }),
+  weekly: weeklySchema,
+  seasons: z.array(seasonSchema).max(4, e('invalidSchedule')).optional(),
   freeOnPublicHolidays: z.boolean(),
   extraFreeDates: z.array(isoDate).max(100),
 }) as unknown as z.ZodType<ZoneSchedule>;
@@ -44,6 +54,8 @@ const ring = z
   .min(4, e('invalidPolygon'))
   .max(200, e('invalidPolygon'))
   .refine((r) => r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1], e('invalidPolygon'))
+  // Поне 3 различни точки, с площ и без самопресичане (същата проверка като в редактора на картата).
+  .refine((r) => validateRing(r as Position[]) === null, e('invalidPolygon'))
   .refine(
     (r) =>
       r.every(

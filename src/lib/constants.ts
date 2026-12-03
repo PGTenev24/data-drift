@@ -3,8 +3,14 @@ import type { ZoneColorKey } from '@/types/domain';
 
 export const TIME_ZONE = 'Europe/Sofia' as const;
 
-/** Точка за „Демо локация“ — пл. „Света Неделя“, вътре в Синя зона, София. */
-export const DEMO_LOCATION: LatLng = { lat: 42.6966, lng: 23.321 };
+/**
+ * Точка за „Демо локация“ — вътре в „Синя зона – Подзона 5“ в Бургас, до ул. „Александровска“.
+ * Същата като demoPoint в prisma/data/burgas-zones.json (тестът в tests/geo.test.ts ги сравнява).
+ */
+export const DEMO_LOCATION: LatLng = { lat: 42.495635, lng: 27.471906 };
+
+/** Основният град: началният изглед на картата — центърът на Бургас с брега и Морската градина. */
+export const HOME_CITY = { slug: 'burgas', center: { lat: 42.4965, lng: 27.4765 } as LatLng, zoom: 15 } as const;
 
 /** Център на България — за картата, когато няма избран град. */
 export const BULGARIA_CENTER: LatLng = { lat: 42.7339, lng: 25.4858 };

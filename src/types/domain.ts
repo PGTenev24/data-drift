@@ -129,6 +129,14 @@ export interface ZoneDTO extends ZoneSummary {
   isActive: boolean;
   /** Примерни данни → UI показва „ДЕМО“. */
   isDemo: boolean;
+  /** OFFICIAL = цена, часове и SMS са сверени с официален източник; DEMO = примерни данни. */
+  dataStatus: 'OFFICIAL' | 'DEMO';
+  /** Район/квартал (напр. „Център“), ако е известен. */
+  district: string | null;
+  districtEn: string | null;
+  /** Кратко име за етикет на картата (напр. „Синя 3“). */
+  shortName: string | null;
+  shortNameEn: string | null;
   /** Изчислено от сървъра в момента на заявката (клиентът го преизчислява на живо със src/lib). */
   status: ZoneStatus;
 }

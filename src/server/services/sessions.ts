@@ -52,12 +52,13 @@ async function activeForPlate(plate: string, now: Date) {
   });
 }
 
-function smsStep(zone: { smsNumber: string | null; smsFormat: string | null; isDemo: boolean }, plate: string): PaymentNextStep {
+function smsStep(zone: { smsNumber: string | null; smsFormat: string | null; dataStatus: string }, plate: string): PaymentNextStep {
   return {
     type: 'OPEN_SMS',
     number: zone.smsNumber ?? '',
     body: buildSmsBody(zone.smsFormat, plate),
-    isDemoNumber: zone.isDemo,
+    // Официалните SMS номера (Бургас) са истински → реален SMS; останалите са примерни.
+    isDemoNumber: zone.dataStatus !== 'OFFICIAL',
   };
 }
 

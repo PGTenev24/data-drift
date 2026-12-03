@@ -68,7 +68,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
         {t('nav.skip')}
       </a>
       <header className="no-print sticky top-0 z-[1000] border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-4 px-4">
+        <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[90rem] items-center gap-4 px-4">
           <Link href="/" className="flex items-center gap-2 rounded-xl text-xl font-bold">
             <Logo />
             <span>{t('app.name')}</span>

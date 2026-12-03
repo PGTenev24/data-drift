@@ -34,20 +34,34 @@ export default async function SourcesPage() {
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {zones.map((z) => {
               const src = zoneSource(z.municipalitySlug, z.name);
+              const official = src.dataStatus === 'OFFICIAL';
               const kind =
-                src.kind === 'public' ? t('sources.kindPublic') : src.kind === 'invented' ? t('sources.kindInvented') : t('sources.kindAdmin');
+                src.kind === 'official'
+                  ? t('sources.kindOfficial')
+                  : src.kind === 'public'
+                    ? t('sources.kindPublic')
+                    : src.kind === 'invented'
+                      ? t('sources.kindInvented')
+                      : t('sources.kindAdmin');
               return (
                 <li key={z.id}>
                   <Card className="flex h-full flex-col gap-2">
                     <p className="text-muted">{en ? z.municipalityNameEn : z.municipalityName}</p>
                     <h3 className="text-xl font-bold">{en ? (z.nameEn ?? z.name) : z.name}</h3>
                     <p>
-                      {src.kind === 'public' ? (
-                        <strong>{kind}</strong>
+                      {official ? (
+                        <strong>{t('sources.statusOfficial')}</strong>
                       ) : (
-                        <DemoChip label={kind} className="!whitespace-normal" />
+                        <DemoChip label={t('sources.statusDemo')} className="!whitespace-normal" />
                       )}
                     </p>
+                    <p className="text-muted">{kind}</p>
+                    {src.boundary ? (
+                      <p>
+                        <strong>{t('sources.boundaryTitle')}: </strong>
+                        {en ? src.boundary.en : src.boundary.bg}
+                      </p>
+                    ) : null}
                     {src.kind === 'public' && src.takenAt && src.url ? (
                       <>
                         <p>{en ? src.nameEn : src.name}</p>
@@ -59,6 +73,33 @@ export default async function SourcesPage() {
                         </a>
                       </>
                     ) : null}
+                    {src.notes.length > 0 ? (
+                      <div>
+                        <p className="font-semibold">{t('sources.notesTitle')}</p>
+                        <ul className="list-disc pl-5">
+                          {src.notes.map((n) => (
+                            <li key={n.bg}>{en ? n.en : n.bg}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    {src.links.length > 0 ? (
+                      <div>
+                        <p className="font-semibold">{t('sources.linksTitle')}</p>
+                        <ul className="flex flex-col">
+                          {src.links.map((l) => (
+                            <li key={l.url}>
+                              <a href={l.url} target="_blank" rel="noopener noreferrer" className={`${LINK} inline-flex min-h-12 items-center`}>
+                                {en ? l.label.en : l.label.bg}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    {src.verifiedAt && src.officialAsOf ? (
+                      <p className="text-muted">{t('sources.verifiedOn', { date: src.verifiedAt, asOf: src.officialAsOf })}</p>
+                    ) : null}
                   </Card>
                 </li>
               );
@@ -66,6 +107,8 @@ export default async function SourcesPage() {
           </ul>
         )}
       </section>
+
+      <p className="mb-8 text-muted">{t('sources.osmNote')}</p>
 
       <section className="mb-8">
         <h2 className="mb-3 text-2xl font-bold">{t('sources.basemapTitle')}</h2>

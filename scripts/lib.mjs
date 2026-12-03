@@ -5,12 +5,23 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const IS_WINDOWS = process.platform === 'win32';
+
+// Windows: старата конзола (cmd/PowerShell 5.1) е в кодова таблица 866/1251 и чупи кирилицата.
+// chcp 65001 сменя кодовата таблица на конзолата, която наследява и родителският терминал.
+if (IS_WINDOWS && process.stdout.isTTY) {
+  try {
+    spawnSync('chcp', ['65001'], { stdio: 'ignore', shell: true });
+  } catch {
+    // няма значение — само козметика
+  }
+}
 
 const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code) => (text) => (useColor ? `\x1b[${code}m${text}\x1b[0m` : String(text));
@@ -158,4 +169,19 @@ export function devPort(argv = process.argv.slice(2)) {
   const port = Number(raw ?? 3000);
   if (!Number.isInteger(port) || port <= 0 || port > 65535) fail(`Невалиден порт: ${raw}`);
   return port;
+}
+
+/** Дали нещо слуша на host:port (напр. вече пуснат `next dev`). Не пуска нищо, само опитва връзка. */
+export function isPortOpen(port, host = '127.0.0.1', timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ port, host });
+    const done = (ok) => {
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once('connect', () => done(true));
+    socket.once('timeout', () => done(false));
+    socket.once('error', () => done(false));
+  });
 }

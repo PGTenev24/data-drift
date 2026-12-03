@@ -1,6 +1,7 @@
 import type { TFunction } from '@/i18n';
 import { formatMinutes } from '@/lib/session';
-import { formatShortDay, formatTime, isSameSofiaDay } from '@/lib/time';
+import { weekdayOf, weeklyFor } from '@/lib/schedule';
+import { formatShortDay, formatTime, isSameSofiaDay, sofiaParts } from '@/lib/time';
 import type { Locale } from '@/types/domain';
 import type { Weekday, ZoneSchedule, ZoneStatus } from '@/types/schedule';
 
@@ -46,3 +47,10 @@ export function scheduleLines(schedule: ZoneSchedule, t: TFunction): { days: str
 }
 
 export const durationLabel = (minutes: number, locale: Locale) => formatMinutes(minutes, locale);
+
+/** Работното време за днес (по София): „08:30–19:30“ или „безплатно“. */
+export function hoursToday(schedule: ZoneSchedule, t: TFunction, now: Date): string {
+  const date = sofiaParts(now).date;
+  const day = weeklyFor(schedule, date)[weekdayOf(date)];
+  return day.length ? day.map((r) => `${r.from}–${r.to}`).join(', ') : t('zone.freeDay');
+}

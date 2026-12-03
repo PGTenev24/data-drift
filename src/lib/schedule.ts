@@ -16,8 +16,23 @@ export function weekdayOf(date: string): Weekday {
   return ORDER[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7];
 }
 
+/** Съвпада ли "MM-DD" на датата със сезон [from, to] (включително; from > to = минава през Нова година). */
+export function inSeason(date: string, season: { from: string; to: string }): boolean {
+  const md = date.slice(5, 10);
+  return season.from <= season.to
+    ? md >= season.from && md <= season.to
+    : md >= season.from || md <= season.to;
+}
+
+/** Седмичният график, който важи на дадената дата: първият съвпаднал сезон или основният `weekly`. */
+export function weeklyFor(schedule: ZoneSchedule, date: string): ZoneSchedule['weekly'] {
+  return schedule.seasons?.find((s) => inSeason(date, s))?.weekly ?? schedule.weekly;
+}
+
 export const hasAnyPaidInterval = (schedule: ZoneSchedule) =>
-  ORDER.some((day) => (schedule.weekly[day] ?? []).length > 0);
+  [schedule.weekly, ...(schedule.seasons ?? []).map((s) => s.weekly)].some((weekly) =>
+    ORDER.some((day) => (weekly[day] ?? []).length > 0),
+  );
 
 /** Безплатна ли е цялата дата (празник или допълнителна безплатна дата на зоната). */
 export function isFreeDate(
@@ -33,8 +48,8 @@ export function isFreeDate(
   );
 }
 
-const rangesOn = (schedule: ZoneSchedule, day: Weekday): TimeRange[] =>
-  [...(schedule.weekly[day] ?? [])].sort((a, b) => parseHHMM(a.from) - parseHHMM(b.from));
+const rangesOn = (schedule: ZoneSchedule, date: IsoDate, day: Weekday): TimeRange[] =>
+  [...(weeklyFor(schedule, date)[day] ?? [])].sort((a, b) => parseHHMM(a.from) - parseHHMM(b.from));
 
 export interface ScheduleTarget {
   schedule: ZoneSchedule;
@@ -57,7 +72,7 @@ function findNextPaid(
   for (let i = 0; i <= SEARCH_DAYS; i++) {
     const day = addDays(date, i);
     if (isFreeDate(target.schedule, day, holidays, target.municipalityId)) continue;
-    for (const r of rangesOn(target.schedule, weekdayOf(day))) {
+    for (const r of rangesOn(target.schedule, day, weekdayOf(day))) {
       const from = parseHHMM(r.from);
       if (i === 0 && from <= fromMinutes) continue;
       return sofiaToUtc(day, from).toISOString();
@@ -85,7 +100,7 @@ export function isPaidAt(
     return { paidNow: false, reason: 'HOLIDAY', paidUntil: null, nextPaidFrom: findNextPaid(target, date, 1440, holidays) };
   }
 
-  for (const r of rangesOn(target.schedule, weekday)) {
+  for (const r of rangesOn(target.schedule, date, weekday)) {
     const from = parseHHMM(r.from);
     const to = parseHHMM(r.to);
     if (from <= minutes && minutes < to) {

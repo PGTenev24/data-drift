@@ -9,6 +9,7 @@ import { useActiveSessions } from '@/components/session/ActiveSessions';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Alert, Card, DemoChip } from '@/components/ui/Card';
 import { ChoiceGroup } from '@/components/ui/Choice';
+import { DataStatusChip } from '@/components/ui/DataStatus';
 import { Loading } from '@/components/ui/Spinner';
 import { ZoneBadge } from '@/components/ui/ZoneBadge';
 import { AddVehicleForm } from '@/components/vehicles/AddVehicleForm';
@@ -169,7 +170,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <ZoneBadge color={zone.color} name={name} size="lg" />
         <span className="text-xl font-semibold">{city}</span>
-        {zone.isDemo ? <DemoChip label={t('common.demo')} /> : null}
+        <DataStatusChip status={zone.dataStatus} demoLabel={t('zone.demoData')} officialLabel={t('zone.verified')} />
       </div>
 
       {params.get('payment') === 'failed' ? <Alert tone="danger">{t('park.failed')}</Alert> : null}
@@ -279,7 +280,14 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
                 {method === 'CARD' && config?.demoMode ? (
                   <DemoChip label={t('park.demoPayment')} className="mt-2 self-start" />
                 ) : null}
-                {method === 'SMS' && zone.isDemo ? <DemoChip label={t('sms.demoNumber')} className="mt-2 self-start" /> : null}
+                {method === 'SMS' && zone.dataStatus === 'DEMO' ? (
+                  <DemoChip label={t('sms.demoNumber')} className="mt-2 self-start" />
+                ) : null}
+                {method === 'SMS' && zone.dataStatus === 'OFFICIAL' ? (
+                  <Alert tone="warning" title={t('sms.officialTitle')}>
+                    {t('sms.officialWarning', { city, amount })}
+                  </Alert>
+                ) : null}
               </Card>
 
               {error ? (

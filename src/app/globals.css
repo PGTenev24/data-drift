@@ -101,63 +101,110 @@ dialog::backdrop {
   background: rgb(15 23 42 / 0.55);
 }
 
-/* Картата: етикетите на зоните и тъмна тема на плочките. */
-.zone-label {
-  background: transparent;
-  border: 0;
-}
-.zone-label span {
-  display: inline-block;
-  white-space: nowrap;
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  transform: translate(-50%, -50%);
-}
-[data-theme='dark'] .leaflet-tile-pane {
-  filter: brightness(0.7) invert(1) contrast(0.9) hue-rotate(200deg) saturate(0.4);
-}
-.leaflet-container {
+/* Картата (ArcGIS Maps SDK for JavaScript). Стиловете на SDK-то идват от light/main.css; тук са само поправките. */
+.arcgis-map {
   background: var(--surface-2);
   font-family: var(--font-sans);
 }
-.leaflet-container .leaflet-control-attribution {
-  /* Задължителна атрибуция: винаги видима, с пренасяне на редове, без орязване. */
-  display: block !important;
+.arcgis-map .esri-view-surface:focus-visible::after,
+.arcgis-map .esri-view-surface--inset-outline:focus::after {
+  outline: 3px solid var(--primary, #1749c9);
+}
+
+/* Задължителната атрибуция на Esri: винаги видима, с пренасяне на редове, без орязване с „…“. */
+.arcgis-map .esri-attribution {
+  display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
-  max-width: min(32rem, calc(100% - 1rem));
-  margin: 0 0.5rem 0.5rem 0 !important;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
   font-size: 0.75rem;
   line-height: 1.35;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  text-align: right;
   color: #1e293b;
   background: rgb(255 255 255 / 0.92);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
-.leaflet-container .leaflet-control-attribution a {
+.arcgis-map .esri-attribution__sources {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  max-height: none !important;
+}
+.arcgis-map .esri-attribution a,
+.map-osm-credit a {
   color: #1d4ed8;
   text-decoration: underline;
 }
-[data-theme='dark'] .leaflet-container .leaflet-control-attribution {
+[data-theme='dark'] .arcgis-map .esri-attribution {
   color: #e2e8f0;
   background: rgb(15 23 42 / 0.92);
 }
-[data-theme='dark'] .leaflet-container .leaflet-control-attribution a {
+[data-theme='dark'] .arcgis-map .esri-attribution a,
+[data-theme='dark'] .map-osm-credit a {
   color: #93c5fd;
 }
-.leaflet-container a.leaflet-control-zoom-in,
-.leaflet-container a.leaflet-control-zoom-out {
+
+/* Горният десен ъгъл започва над атрибуцията, която на тесен екран е на няколко реда (височината идва от MapView). */
+.arcgis-map .esri-ui-inner-container {
+  bottom: var(--attribution-height, 30px) !important;
+}
+
+/* „© OpenStreetMap contributors“ — над атрибуцията, долу вдясно. */
+.map-osm-credit {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+[data-theme='dark'] .map-osm-credit {
+  background: rgb(15 23 42 / 0.92);
+}
+
+/* Големи бутони за приближаване (като останалите бутони в приложението). */
+.arcgis-map .esri-zoom .esri-widget--button,
+.arcgis-map .esri-zoom calcite-button,
+.arcgis-map .esri-zoom button {
   width: 3.5rem;
   height: 3.5rem;
-  line-height: 3.5rem;
+  min-width: 3.5rem;
+  font-size: 1.25rem;
+}
+
+/* Зоните като бутони за клавиатура и екранни четци: скрити, докато някой от тях не получи фокус. */
+.map-zone-buttons {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  top: 0.75rem;
+  z-index: 10;
+  max-height: calc(100% - 6rem);
+  overflow: auto;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.map-zone-buttons:focus-within {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+.map-zone-buttons ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 18rem;
+}
+.map-zone-buttons button {
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--surface-2);
+}
+.map-zone-buttons button[aria-pressed='true'] {
+  outline: 3px solid var(--primary, #1749c9);
 }
 
 @media (prefers-reduced-motion: reduce) {

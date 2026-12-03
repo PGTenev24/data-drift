@@ -59,6 +59,8 @@ function zoneData(input: Omit<ZoneInput, 'color'> & { color: string }) {
     smsFormat: sms?.format ?? null,
     smsMinutesPerMessage: sms?.minutesPerMessage ?? null,
     isActive: input.isActive,
+    // Всяка зона, създадена или променена от админ, не е сверена с официален източник.
+    dataStatus: 'DEMO',
   };
 }
 

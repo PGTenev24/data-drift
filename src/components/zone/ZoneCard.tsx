@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { DemoChip } from '@/components/ui/Card';
+import { DataStatusChip } from '@/components/ui/DataStatus';
 import { Icon } from '@/components/ui/Icon';
 import { ZoneBadge } from '@/components/ui/ZoneBadge';
 import { useI18n } from '@/i18n/client';
@@ -26,7 +27,7 @@ export function ZoneCard({ zone, now, parkHref }: { zone: ZoneDTO; now: Date; pa
         </h2>
         <ZoneBadge color={zone.color} name={name} size="lg" />
         <span className="text-xl font-semibold">{city}</span>
-        {zone.isDemo ? <DemoChip label={t('common.demo')} /> : null}
+        <DataStatusChip status={zone.dataStatus} demoLabel={t('zone.demoData')} officialLabel={t('zone.verified')} />
       </div>
 
       <p
@@ -96,7 +97,12 @@ export function ZoneCard({ zone, now, parkHref }: { zone: ZoneDTO; now: Date; pa
           {zone.sms ? (
             <p className="text-lg">
               {t('zone.smsTo', { number: zone.sms.number })}
-              {zone.isDemo ? <span className="ml-2 text-muted">({t('sms.demoNumber')})</span> : null}
+              {zone.dataStatus === 'DEMO' ? <span className="ml-2 text-muted">({t('sms.demoNumber')})</span> : null}
+            </p>
+          ) : null}
+          {zone.sms && zone.dataStatus === 'OFFICIAL' ? (
+            <p className="text-lg text-muted">
+              {t('sms.officialWarning', { city, amount: formatMoney(zone.priceCentsPerHour, locale) })}
             </p>
           ) : null}
         </div>

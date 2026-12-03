@@ -1,5 +1,33 @@
 [
   {
+    "name": "@amcharts/amcharts5",
+    "version": "5.20.8",
+    "license": "SEE LICENSE IN LICENSE",
+    "homepage": "https://www.amcharts.com/",
+    "direct": false
+  },
+  {
+    "name": "@arcgis/core",
+    "version": "5.2.9",
+    "license": "SEE LICENSE IN LICENSE.md",
+    "homepage": "https://js.arcgis.com",
+    "direct": true
+  },
+  {
+    "name": "@arcgis/lumina",
+    "version": "5.2.9",
+    "license": "SEE LICENSE IN LICENSE.md",
+    "homepage": null,
+    "direct": false
+  },
+  {
+    "name": "@arcgis/toolkit",
+    "version": "5.2.9",
+    "license": "SEE LICENSE IN LICENSE.md",
+    "homepage": "https://developers.arcgis.com/javascript/latest/",
+    "direct": false
+  },
+  {
     "name": "@auth/core",
     "version": "0.41.3",
     "license": "ISC",
@@ -7,17 +35,59 @@
     "direct": false
   },
   {
+    "name": "@esri/arcgis-html-sanitizer",
+    "version": "4.2.0",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/Esri/arcgis-html-sanitizer#readme",
+    "direct": false
+  },
+  {
+    "name": "@esri/calcite-components",
+    "version": "5.2.2",
+    "license": "SEE LICENSE.md",
+    "homepage": "https://developers.arcgis.com/calcite-design-system/",
+    "direct": false
+  },
+  {
+    "name": "@esri/calcite-design-tokens",
+    "version": "4.2.0",
+    "license": "SEE LICENSE.md",
+    "homepage": "https://github.com/Esri/calcite-design-system",
+    "direct": false
+  },
+  {
+    "name": "@esri/calcite-ui-icons",
+    "version": "4.6.0",
+    "license": "SEE LICENSE.md",
+    "homepage": "https://developers.arcgis.com/calcite-design-system/",
+    "direct": false
+  },
+  {
+    "name": "@floating-ui/core",
+    "version": "1.8.0",
+    "license": "MIT",
+    "homepage": "https://floating-ui.com",
+    "direct": false
+  },
+  {
+    "name": "@floating-ui/dom",
+    "version": "1.8.0",
+    "license": "MIT",
+    "homepage": "https://floating-ui.com",
+    "direct": false
+  },
+  {
+    "name": "@floating-ui/utils",
+    "version": "0.2.12",
+    "license": "MIT",
+    "homepage": "https://floating-ui.com",
+    "direct": false
+  },
+  {
     "name": "@fontsource-variable/inter",
     "version": "5.3.0",
     "license": "OFL-1.1",
     "homepage": "https://fontsource.org/fonts/inter",
-    "direct": true
-  },
-  {
-    "name": "@geoman-io/leaflet-geoman-free",
-    "version": "2.20.8",
-    "license": "MIT",
-    "homepage": "https://geoman.io",
     "direct": true
   },
   {
@@ -39,6 +109,13 @@
     "version": "0.35.6",
     "license": "Apache-2.0",
     "homepage": "https://sharp.pixelplumbing.com",
+    "direct": false
+  },
+  {
+    "name": "@interactjs/types",
+    "version": "1.10.29",
+    "license": "MIT",
+    "homepage": "https://github.com/taye/interact.js",
     "direct": false
   },
   {
@@ -84,6 +161,20 @@
     "direct": false
   },
   {
+    "name": "@lit-labs/ssr-dom-shim",
+    "version": "1.6.0",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/lit/lit/tree/main/packages/labs/ssr-dom-shim",
+    "direct": false
+  },
+  {
+    "name": "@lit/reactive-element",
+    "version": "2.1.2",
+    "license": "BSD-3-Clause",
+    "homepage": "https://lit.dev/",
+    "direct": false
+  },
+  {
     "name": "@neon-rs/load",
     "version": "0.0.4",
     "license": "MIT",
@@ -105,10 +196,38 @@
     "direct": false
   },
   {
+    "name": "@noble/ciphers",
+    "version": "2.4.0",
+    "license": "MIT",
+    "homepage": "https://paulmillr.com/noble/",
+    "direct": false
+  },
+  {
+    "name": "@noble/hashes",
+    "version": "2.4.0",
+    "license": "MIT",
+    "homepage": "https://paulmillr.com/noble/",
+    "direct": false
+  },
+  {
+    "name": "@open-wc/dedupe-mixin",
+    "version": "1.4.0",
+    "license": "MIT",
+    "homepage": "https://github.com/open-wc/open-wc/tree/master/packages/dedupe-mixin",
+    "direct": false
+  },
+  {
     "name": "@panva/hkdf",
     "version": "1.2.1",
     "license": "MIT",
     "homepage": "https://github.com/panva/hkdf",
+    "direct": false
+  },
+  {
+    "name": "@pdfmake/svg-to-pdfkit",
+    "version": "0.2.0",
+    "license": "MIT",
+    "homepage": "https://github.com/pdfmake/svg-to-pdfkit",
     "direct": false
   },
   {
@@ -154,31 +273,10 @@
     "direct": false
   },
   {
-    "name": "@react-leaflet/core",
-    "version": "3.0.0",
-    "license": "Hippocratic-2.1",
-    "homepage": "https://react-leaflet.js.org/docs/core-introduction",
-    "direct": false
-  },
-  {
     "name": "@swc/helpers",
     "version": "0.5.23",
     "license": "Apache-2.0",
     "homepage": "https://swc.rs",
-    "direct": false
-  },
-  {
-    "name": "@turf/bbox",
-    "version": "7.4.0",
-    "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
-    "direct": false
-  },
-  {
-    "name": "@turf/boolean-contains",
-    "version": "7.4.0",
-    "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
     "direct": false
   },
   {
@@ -187,27 +285,6 @@
     "license": "MIT",
     "homepage": "https://github.com/Turfjs/turf",
     "direct": true
-  },
-  {
-    "name": "@turf/boolean-point-on-line",
-    "version": "7.4.0",
-    "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
-    "direct": false
-  },
-  {
-    "name": "@turf/distance",
-    "version": "7.4.0",
-    "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
-    "direct": false
-  },
-  {
-    "name": "@turf/geojson-rbush",
-    "version": "7.4.0",
-    "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
-    "direct": false
   },
   {
     "name": "@turf/helpers",
@@ -224,52 +301,241 @@
     "direct": false
   },
   {
-    "name": "@turf/kinks",
-    "version": "7.4.0",
+    "name": "@types/d3",
+    "version": "7.4.3",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3",
     "direct": false
   },
   {
-    "name": "@turf/line-intersect",
-    "version": "7.4.0",
+    "name": "@types/d3-array",
+    "version": "3.0.3",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-array",
     "direct": false
   },
   {
-    "name": "@turf/line-segment",
-    "version": "7.4.0",
+    "name": "@types/d3-axis",
+    "version": "3.0.6",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-axis",
     "direct": false
   },
   {
-    "name": "@turf/line-split",
-    "version": "7.4.0",
+    "name": "@types/d3-brush",
+    "version": "3.0.6",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-brush",
     "direct": false
   },
   {
-    "name": "@turf/meta",
-    "version": "7.4.0",
+    "name": "@types/d3-chord",
+    "version": "3.0.6",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-chord",
     "direct": false
   },
   {
-    "name": "@turf/nearest-point-on-line",
-    "version": "7.4.0",
+    "name": "@types/d3-color",
+    "version": "3.1.0",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color",
     "direct": false
   },
   {
-    "name": "@turf/truncate",
-    "version": "7.4.0",
+    "name": "@types/d3-contour",
+    "version": "3.0.6",
     "license": "MIT",
-    "homepage": "https://github.com/Turfjs/turf",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-contour",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-delaunay",
+    "version": "6.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-delaunay",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-dispatch",
+    "version": "3.0.7",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-dispatch",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-drag",
+    "version": "3.0.7",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-drag",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-dsv",
+    "version": "3.0.7",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-dsv",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-ease",
+    "version": "3.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-ease",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-fetch",
+    "version": "3.0.7",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-fetch",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-force",
+    "version": "3.0.10",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-force",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-format",
+    "version": "3.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-format",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-geo",
+    "version": "3.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-geo",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-hierarchy",
+    "version": "3.1.1",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-hierarchy",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-interpolate",
+    "version": "3.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-path",
+    "version": "1.0.11",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-path",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-path",
+    "version": "3.1.1",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-path",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-polygon",
+    "version": "3.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-polygon",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-quadtree",
+    "version": "3.0.6",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-quadtree",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-random",
+    "version": "3.0.4",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-random",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-sankey",
+    "version": "0.11.2",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-sankey",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-scale",
+    "version": "4.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-scale",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-scale-chromatic",
+    "version": "3.1.0",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-scale-chromatic",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-selection",
+    "version": "3.0.13",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-selection",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-shape",
+    "version": "1.3.12",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-shape",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-shape",
+    "version": "3.1.7",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-shape",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-time",
+    "version": "3.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-time",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-time-format",
+    "version": "2.1.0",
+    "license": "MIT",
+    "homepage": "https://www.github.com/DefinitelyTyped/DefinitelyTyped",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-timer",
+    "version": "3.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-timer",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-transition",
+    "version": "3.0.9",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-transition",
+    "direct": false
+  },
+  {
+    "name": "@types/d3-zoom",
+    "version": "3.0.9",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-zoom",
     "direct": false
   },
   {
@@ -294,10 +560,122 @@
     "direct": false
   },
   {
+    "name": "@types/polylabel",
+    "version": "1.1.3",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/polylabel",
+    "direct": false
+  },
+  {
+    "name": "@types/sortablejs",
+    "version": "1.15.9",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/sortablejs",
+    "direct": false
+  },
+  {
+    "name": "@types/svg-arc-to-cubic-bezier",
+    "version": "3.2.3",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/svg-arc-to-cubic-bezier",
+    "direct": false
+  },
+  {
+    "name": "@types/trusted-types",
+    "version": "2.0.7",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types",
+    "direct": false
+  },
+  {
     "name": "@types/ws",
     "version": "8.18.2",
     "license": "MIT",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ws",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/a11y-base",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/checkbox",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/component-base",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/field-base",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/grid",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/input-container",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/lit-renderer",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/text-field",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/components",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/vaadin-development-mode-detector",
+    "version": "2.0.7",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/vaadin/vaadin-development-mode-detector",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/vaadin-themable-mixin",
+    "version": "25.3.7",
+    "license": "Apache-2.0",
+    "homepage": "https://vaadin.com/elements",
+    "direct": false
+  },
+  {
+    "name": "@vaadin/vaadin-usage-statistics",
+    "version": "2.1.3",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/vaadin/vaadin-usage-statistics#readme",
+    "direct": false
+  },
+  {
+    "name": "@zip.js/zip.js",
+    "version": "2.23.0",
+    "license": "BSD-3-Clause",
+    "homepage": "https://gildas-lormeau.github.io/zip.js",
     "direct": false
   },
   {
@@ -322,10 +700,10 @@
     "direct": true
   },
   {
-    "name": "bignumber.js",
-    "version": "9.3.1",
+    "name": "brotli",
+    "version": "2.2.0",
     "license": "MIT",
-    "homepage": "https://github.com/MikeMcl/bignumber.js",
+    "homepage": "https://github.com/devongovett/brotli.js",
     "direct": false
   },
   {
@@ -343,6 +721,440 @@
     "direct": false
   },
   {
+    "name": "color",
+    "version": "5.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/Qix-/color",
+    "direct": false
+  },
+  {
+    "name": "color-convert",
+    "version": "3.1.3",
+    "license": "MIT",
+    "homepage": "https://github.com/Qix-/color-convert",
+    "direct": false
+  },
+  {
+    "name": "color-name",
+    "version": "2.1.1",
+    "license": "MIT",
+    "homepage": "https://github.com/colorjs/color-name",
+    "direct": false
+  },
+  {
+    "name": "color-string",
+    "version": "2.1.4",
+    "license": "MIT",
+    "homepage": "https://github.com/Qix-/color-string",
+    "direct": false
+  },
+  {
+    "name": "commander",
+    "version": "2.20.3",
+    "license": "MIT",
+    "homepage": "https://github.com/tj/commander.js",
+    "direct": false
+  },
+  {
+    "name": "commander",
+    "version": "7.2.0",
+    "license": "MIT",
+    "homepage": "https://github.com/tj/commander.js",
+    "direct": false
+  },
+  {
+    "name": "composed-offset-position",
+    "version": "0.0.6",
+    "license": "MIT",
+    "homepage": "https://github.com/jcfranco/composed-offset-position#readme",
+    "direct": false
+  },
+  {
+    "name": "countries-and-timezones",
+    "version": "3.11.0",
+    "license": "MIT",
+    "homepage": "https://github.com/manuelmhtr/countries-and-timezones#readme",
+    "direct": false
+  },
+  {
+    "name": "cssfilter",
+    "version": "0.0.10",
+    "license": "MIT",
+    "homepage": "https://github.com/leizongmin/js-css-filter",
+    "direct": false
+  },
+  {
+    "name": "csstype",
+    "version": "3.2.4",
+    "license": "MIT",
+    "homepage": "https://github.com/frenic/csstype",
+    "direct": false
+  },
+  {
+    "name": "d3",
+    "version": "7.9.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org",
+    "direct": false
+  },
+  {
+    "name": "d3-array",
+    "version": "2.12.1",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-array/",
+    "direct": false
+  },
+  {
+    "name": "d3-array",
+    "version": "3.2.4",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-array/",
+    "direct": false
+  },
+  {
+    "name": "d3-array",
+    "version": "3.2.5",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-array/",
+    "direct": false
+  },
+  {
+    "name": "d3-axis",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-axis/",
+    "direct": false
+  },
+  {
+    "name": "d3-brush",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-brush/",
+    "direct": false
+  },
+  {
+    "name": "d3-chord",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-chord/",
+    "direct": false
+  },
+  {
+    "name": "d3-color",
+    "version": "3.1.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-color/",
+    "direct": false
+  },
+  {
+    "name": "d3-color",
+    "version": "3.1.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-color/",
+    "direct": false
+  },
+  {
+    "name": "d3-contour",
+    "version": "4.0.3",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-contour/",
+    "direct": false
+  },
+  {
+    "name": "d3-delaunay",
+    "version": "6.0.6",
+    "license": "ISC",
+    "homepage": "https://github.com/d3/d3-delaunay",
+    "direct": false
+  },
+  {
+    "name": "d3-dispatch",
+    "version": "2.0.0",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-dispatch/",
+    "direct": false
+  },
+  {
+    "name": "d3-dispatch",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-dispatch/",
+    "direct": false
+  },
+  {
+    "name": "d3-drag",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-drag/",
+    "direct": false
+  },
+  {
+    "name": "d3-dsv",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-dsv/",
+    "direct": false
+  },
+  {
+    "name": "d3-ease",
+    "version": "3.0.2",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-ease/",
+    "direct": false
+  },
+  {
+    "name": "d3-fetch",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-fetch/",
+    "direct": false
+  },
+  {
+    "name": "d3-force",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-force/",
+    "direct": false
+  },
+  {
+    "name": "d3-format",
+    "version": "3.1.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-format/",
+    "direct": false
+  },
+  {
+    "name": "d3-format",
+    "version": "3.1.3",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-format/",
+    "direct": false
+  },
+  {
+    "name": "d3-geo",
+    "version": "3.1.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-geo/",
+    "direct": false
+  },
+  {
+    "name": "d3-geo",
+    "version": "3.1.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-geo/",
+    "direct": false
+  },
+  {
+    "name": "d3-hierarchy",
+    "version": "3.1.3",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-hierarchy/",
+    "direct": false
+  },
+  {
+    "name": "d3-interpolate",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-interpolate/",
+    "direct": false
+  },
+  {
+    "name": "d3-interpolate",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-interpolate/",
+    "direct": false
+  },
+  {
+    "name": "d3-path",
+    "version": "1.0.9",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-path/",
+    "direct": false
+  },
+  {
+    "name": "d3-path",
+    "version": "3.1.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-path/",
+    "direct": false
+  },
+  {
+    "name": "d3-path",
+    "version": "3.1.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-path/",
+    "direct": false
+  },
+  {
+    "name": "d3-polygon",
+    "version": "2.0.0",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-polygon/",
+    "direct": false
+  },
+  {
+    "name": "d3-polygon",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-polygon/",
+    "direct": false
+  },
+  {
+    "name": "d3-quadtree",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-quadtree/",
+    "direct": false
+  },
+  {
+    "name": "d3-random",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-random/",
+    "direct": false
+  },
+  {
+    "name": "d3-sankey",
+    "version": "0.12.3",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/d3/d3-sankey",
+    "direct": false
+  },
+  {
+    "name": "d3-scale",
+    "version": "4.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-scale/",
+    "direct": false
+  },
+  {
+    "name": "d3-scale",
+    "version": "4.0.3",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-scale/",
+    "direct": false
+  },
+  {
+    "name": "d3-scale-chromatic",
+    "version": "3.1.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-scale-chromatic/",
+    "direct": false
+  },
+  {
+    "name": "d3-selection",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-selection/",
+    "direct": false
+  },
+  {
+    "name": "d3-shape",
+    "version": "1.3.7",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-shape/",
+    "direct": false
+  },
+  {
+    "name": "d3-shape",
+    "version": "3.2.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-shape/",
+    "direct": false
+  },
+  {
+    "name": "d3-shape",
+    "version": "3.2.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-shape/",
+    "direct": false
+  },
+  {
+    "name": "d3-time",
+    "version": "3.1.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-time/",
+    "direct": false
+  },
+  {
+    "name": "d3-time",
+    "version": "3.1.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-time/",
+    "direct": false
+  },
+  {
+    "name": "d3-time-format",
+    "version": "4.1.0",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-time-format/",
+    "direct": false
+  },
+  {
+    "name": "d3-time-format",
+    "version": "4.1.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-time-format/",
+    "direct": false
+  },
+  {
+    "name": "d3-timer",
+    "version": "2.0.0",
+    "license": "BSD-3-Clause",
+    "homepage": "https://d3js.org/d3-timer/",
+    "direct": false
+  },
+  {
+    "name": "d3-timer",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-timer/",
+    "direct": false
+  },
+  {
+    "name": "d3-transition",
+    "version": "3.0.2",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-transition/",
+    "direct": false
+  },
+  {
+    "name": "d3-voronoi-map",
+    "version": "2.1.1",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/Kcnarf/d3-voronoi-map#readme",
+    "direct": false
+  },
+  {
+    "name": "d3-voronoi-treemap",
+    "version": "1.1.2",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/Kcnarf/d3-voronoi-treemap#readme",
+    "direct": false
+  },
+  {
+    "name": "d3-weighted-voronoi",
+    "version": "1.1.3",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/Kcnarf/d3-weighted-voronoi#readme",
+    "direct": false
+  },
+  {
+    "name": "d3-zoom",
+    "version": "3.0.1",
+    "license": "ISC",
+    "homepage": "https://d3js.org/d3-zoom/",
+    "direct": false
+  },
+  {
+    "name": "delaunator",
+    "version": "5.1.0",
+    "license": "ISC",
+    "homepage": "https://github.com/mapbox/delaunator",
+    "direct": false
+  },
+  {
     "name": "detect-libc",
     "version": "2.0.2",
     "license": "Apache-2.0",
@@ -357,11 +1169,81 @@
     "direct": false
   },
   {
+    "name": "dfa",
+    "version": "2.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/devongovett/dfa#readme",
+    "direct": false
+  },
+  {
     "name": "dotenv",
     "version": "18.0.10",
     "license": "BSD-2-Clause",
     "homepage": "https://github.com/motdotla/dotenv#readme",
     "direct": true
+  },
+  {
+    "name": "es-toolkit",
+    "version": "1.53.2",
+    "license": "MIT",
+    "homepage": "https://es-toolkit.dev",
+    "direct": false
+  },
+  {
+    "name": "fflate",
+    "version": "0.8.3",
+    "license": "MIT",
+    "homepage": "https://101arrowz.github.io/fflate",
+    "direct": false
+  },
+  {
+    "name": "flatpickr",
+    "version": "4.6.13",
+    "license": "MIT",
+    "homepage": "https://flatpickr.js.org",
+    "direct": false
+  },
+  {
+    "name": "focus-trap",
+    "version": "8.2.6",
+    "license": "MIT",
+    "homepage": "https://github.com/focus-trap/focus-trap#readme",
+    "direct": false
+  },
+  {
+    "name": "fontkit",
+    "version": "3.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/foliojs/fontkit",
+    "direct": false
+  },
+  {
+    "name": "iconv-lite",
+    "version": "0.6.3",
+    "license": "MIT",
+    "homepage": "https://github.com/ashtuchkin/iconv-lite",
+    "direct": false
+  },
+  {
+    "name": "interactjs",
+    "version": "1.10.29",
+    "license": "MIT",
+    "homepage": "https://interactjs.io",
+    "direct": false
+  },
+  {
+    "name": "internmap",
+    "version": "1.0.1",
+    "license": "ISC",
+    "homepage": "https://github.com/mbostock/internmap/",
+    "direct": false
+  },
+  {
+    "name": "internmap",
+    "version": "2.0.3",
+    "license": "ISC",
+    "homepage": "https://github.com/mbostock/internmap/",
+    "direct": false
   },
   {
     "name": "jose",
@@ -378,13 +1260,6 @@
     "direct": false
   },
   {
-    "name": "leaflet",
-    "version": "1.9.4",
-    "license": "BSD-2-Clause",
-    "homepage": "https://leafletjs.com/",
-    "direct": true
-  },
-  {
     "name": "libsql",
     "version": "0.5.29",
     "license": "MIT",
@@ -392,10 +1267,52 @@
     "direct": false
   },
   {
-    "name": "lodash",
-    "version": "4.18.1",
+    "name": "linebreak",
+    "version": "2.1.0",
     "license": "MIT",
-    "homepage": "https://lodash.com/",
+    "homepage": "https://github.com/devongovett/linebreaker",
+    "direct": false
+  },
+  {
+    "name": "lit",
+    "version": "3.3.3",
+    "license": "BSD-3-Clause",
+    "homepage": "https://lit.dev/",
+    "direct": false
+  },
+  {
+    "name": "lit-element",
+    "version": "4.2.2",
+    "license": "BSD-3-Clause",
+    "homepage": "https://lit.dev/",
+    "direct": false
+  },
+  {
+    "name": "lit-html",
+    "version": "3.3.3",
+    "license": "BSD-3-Clause",
+    "homepage": "https://lit.dev/",
+    "direct": false
+  },
+  {
+    "name": "luxon",
+    "version": "3.7.2",
+    "license": "MIT",
+    "homepage": "https://github.com/moment/luxon",
+    "direct": false
+  },
+  {
+    "name": "marked",
+    "version": "18.1.3",
+    "license": "MIT",
+    "homepage": "https://marked.js.org",
+    "direct": false
+  },
+  {
+    "name": "markerjs2",
+    "version": "2.32.7",
+    "license": "SEE LICENSE IN LICENSE",
+    "homepage": "https://github.com/ailon/markerjs2",
     "direct": false
   },
   {
@@ -424,6 +1341,20 @@
     "version": "3.8.9",
     "license": "MIT",
     "homepage": "https://github.com/panva/oauth4webapi",
+    "direct": false
+  },
+  {
+    "name": "pdfkit",
+    "version": "0.21.0",
+    "license": "MIT",
+    "homepage": "http://pdfkit.org/",
+    "direct": false
+  },
+  {
+    "name": "pdfmake",
+    "version": "0.3.15",
+    "license": "MIT",
+    "homepage": "http://pdfmake.org",
     "direct": false
   },
   {
@@ -490,6 +1421,13 @@
     "direct": false
   },
   {
+    "name": "png-js",
+    "version": "3.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/devongovett/png.js",
+    "direct": false
+  },
+  {
     "name": "point-in-polygon-hao",
     "version": "1.2.4",
     "license": "MIT",
@@ -497,10 +1435,10 @@
     "direct": false
   },
   {
-    "name": "polyclip-ts",
-    "version": "0.16.8",
-    "license": "MIT",
-    "homepage": "https://github.com/luizbarboza/polyclip-ts",
+    "name": "polylabel",
+    "version": "1.1.0",
+    "license": "ISC",
+    "homepage": null,
     "direct": false
   },
   {
@@ -567,20 +1505,6 @@
     "direct": false
   },
   {
-    "name": "quickselect",
-    "version": "2.0.0",
-    "license": "ISC",
-    "homepage": null,
-    "direct": false
-  },
-  {
-    "name": "rbush",
-    "version": "3.0.1",
-    "license": "MIT",
-    "homepage": "https://github.com/mourner/rbush",
-    "direct": false
-  },
-  {
     "name": "react",
     "version": "19.3.1",
     "license": "MIT",
@@ -595,17 +1519,10 @@
     "direct": true
   },
   {
-    "name": "react-leaflet",
-    "version": "5.0.0",
-    "license": "Hippocratic-2.1",
-    "homepage": "https://react-leaflet.js.org",
-    "direct": true
-  },
-  {
-    "name": "robust-predicates",
-    "version": "2.0.4",
-    "license": "Unlicense",
-    "homepage": null,
+    "name": "restructure",
+    "version": "3.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/devongovett/restructure",
     "direct": false
   },
   {
@@ -616,10 +1533,38 @@
     "direct": false
   },
   {
+    "name": "rw",
+    "version": "1.3.3",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/mbostock/rw",
+    "direct": false
+  },
+  {
+    "name": "safer-buffer",
+    "version": "2.1.2",
+    "license": "MIT",
+    "homepage": "https://github.com/ChALkeR/safer-buffer",
+    "direct": false
+  },
+  {
+    "name": "sax",
+    "version": "1.6.1",
+    "license": "BlueOak-1.0.0",
+    "homepage": "ssh://git@github.com/isaacs/sax-js",
+    "direct": false
+  },
+  {
     "name": "scheduler",
     "version": "0.28.0",
     "license": "MIT",
     "homepage": "https://react.dev/",
+    "direct": false
+  },
+  {
+    "name": "seedrandom",
+    "version": "3.0.5",
+    "license": "MIT",
+    "homepage": "http://davidbau.com/archives/2010/01/30/random_seeds_coded_hints_and_quintillions.html",
     "direct": false
   },
   {
@@ -644,17 +1589,17 @@
     "direct": false
   },
   {
+    "name": "sortablejs",
+    "version": "1.15.7",
+    "license": "MIT",
+    "homepage": "https://github.com/SortableJS/Sortable",
+    "direct": false
+  },
+  {
     "name": "source-map-js",
     "version": "1.3.0",
     "license": "BSD-3-Clause",
     "homepage": "https://github.com/7rulnik/source-map-js",
-    "direct": false
-  },
-  {
-    "name": "splaytree-ts",
-    "version": "1.0.2",
-    "license": "BDS-3-Clause",
-    "homepage": "https://github.com/SBanksX/splaytree-ts",
     "direct": false
   },
   {
@@ -679,6 +1624,27 @@
     "direct": false
   },
   {
+    "name": "svg-arc-to-cubic-bezier",
+    "version": "3.2.0",
+    "license": "ISC",
+    "homepage": "https://github.com/colinmeinke/svg-arc-to-cubic-bezier",
+    "direct": false
+  },
+  {
+    "name": "tabbable",
+    "version": "6.5.2",
+    "license": "MIT",
+    "homepage": "https://github.com/focus-trap/tabbable#readme",
+    "direct": false
+  },
+  {
+    "name": "timezone-groups",
+    "version": "1.0.1",
+    "license": "MIT",
+    "homepage": "https://github.com/jcfranco/timezone-groups",
+    "direct": false
+  },
+  {
     "name": "tinyqueue",
     "version": "2.0.3",
     "license": "ISC",
@@ -693,6 +1659,13 @@
     "direct": false
   },
   {
+    "name": "type-fest",
+    "version": "4.41.0",
+    "license": "(MIT OR CC0-1.0)",
+    "homepage": "https://github.com/sindresorhus/type-fest",
+    "direct": false
+  },
+  {
     "name": "undici-types",
     "version": "7.24.6",
     "license": "MIT",
@@ -700,10 +1673,38 @@
     "direct": false
   },
   {
+    "name": "unicode-properties",
+    "version": "2.0.2",
+    "license": "MIT",
+    "homepage": "https://github.com/devongovett/unicode-properties",
+    "direct": false
+  },
+  {
+    "name": "unicode-trie",
+    "version": "3.0.0",
+    "license": "MIT",
+    "homepage": "https://github.com/devongovett/unicode-trie",
+    "direct": false
+  },
+  {
     "name": "ws",
     "version": "8.23.1",
     "license": "MIT",
     "homepage": "https://github.com/websockets/ws",
+    "direct": false
+  },
+  {
+    "name": "xmldoc",
+    "version": "2.0.3",
+    "license": "MIT",
+    "homepage": "https://github.com/nfarina/xmldoc",
+    "direct": false
+  },
+  {
+    "name": "xss",
+    "version": "1.0.13",
+    "license": "MIT",
+    "homepage": "https://github.com/leizongmin/js-xss",
     "direct": false
   },
   {

@@ -120,3 +120,32 @@ test('Приложението може да се инсталира (manifest, 
     expect((await request.get(path)).status(), path).toBe(200);
   }
 });
+
+test('Админ: граница на нова зона се чертае на картата (ArcGIS SketchViewModel)', async ({ page }, info) => {
+  const errors = collectConsoleErrors(page);
+  await loginAs(page, 'Администратор (демо)');
+  await page.goto('/admin/zones/new');
+  const map = page.locator('[data-map-ready="true"]').first();
+  await map.waitFor({ timeout: 30_000 });
+  await map.scrollIntoViewIfNeeded();
+
+  await page.getByRole('button', { name: 'Начертай', exact: true }).click();
+  const box = (await map.boundingBox())!;
+  const at = (fx: number, fy: number) => [box.x + box.width * fx, box.y + box.height * fy] as const;
+  // Четириъгълник в средата на картата; двойното кликване завършва фигурата.
+  for (const [fx, fy] of [
+    [0.35, 0.35],
+    [0.65, 0.35],
+    [0.65, 0.65],
+  ] as const) {
+    await page.mouse.click(...at(fx, fy));
+    await page.waitForTimeout(150);
+  }
+  await page.mouse.dblclick(...at(0.35, 0.65));
+
+  // Полигонът е минал през конвертора в GeoJSON и формата го е приела.
+  await expect(page.getByRole('button', { name: 'Начертай наново' })).toBeVisible();
+  await expect(page.getByText(/^(4|5) точки$/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('admin-draw.png') });
+  expect(errors).toEqual([]);
+});

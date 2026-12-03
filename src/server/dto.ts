@@ -109,6 +109,11 @@ export function toZoneDTO(z: ZoneWithMunicipality, holidays: readonly HolidayDTO
         : null,
     isActive: z.isActive,
     isDemo: z.isDemo,
+    dataStatus: z.dataStatus === 'OFFICIAL' ? 'OFFICIAL' : 'DEMO',
+    district: z.district,
+    districtEn: z.districtEn,
+    shortName: z.shortName,
+    shortNameEn: z.shortNameEn,
     status: isPaidAt({ schedule, isActive: z.isActive, municipalityId: z.municipalityId }, now, holidays, {
       ignoreSchedule: env.ignoreSchedule,
     }),

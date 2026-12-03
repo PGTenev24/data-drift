@@ -1,38 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { BASEMAP, BASEMAP_ATTRIBUTION, resolveBasemap } from '@/lib/basemap';
+import {
+  BASEMAP,
+  BASEMAP_STYLE_ID,
+  OSM_COPYRIGHT_URL,
+  PUBLIC_TILE_SERVICE,
+  basemapLanguage,
+  resolveBasemap,
+} from '@/lib/basemap';
 
-describe('атрибуция на подложката', () => {
-  it('съдържа Powered by Esri, източниците и © OpenStreetMap с връзка', () => {
-    expect(BASEMAP_ATTRIBUTION).toContain('Powered by Esri');
-    expect(BASEMAP_ATTRIBUTION).toContain('https://www.esri.com');
-    expect(BASEMAP_ATTRIBUTION).toContain('Sources: Esri, HERE, Garmin');
-    expect(BASEMAP_ATTRIBUTION).toContain('https://www.openstreetmap.org/copyright');
-    expect(BASEMAP_ATTRIBUTION).toContain('OpenStreetMap');
+describe('resolveBasemap', () => {
+  it('без ключ: публичният World Street Map, без ключ в данните', () => {
+    for (const k of [null, undefined, '', '   ']) {
+      const b = resolveBasemap(k);
+      expect(b.kind).toBe('tiles');
+      expect(b.keyed).toBe(false);
+      if (b.kind === 'tiles') expect(b.serviceUrl).toBe(PUBLIC_TILE_SERVICE);
+      expect(JSON.stringify(b)).not.toMatch(/token|apiKey/);
+    }
+    expect(PUBLIC_TILE_SERVICE).toBe('https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer');
+    expect(BASEMAP.keyed).toBe(false);
   });
-  it('е еднаква с и без ключ', () => {
-    expect(resolveBasemap('k').attribution).toBe(resolveBasemap(null).attribution);
+
+  it('с ключ: официалният стил arcgis/streets, ключът е изчистен от интервали', () => {
+    const b = resolveBasemap('  abc123  ');
+    expect(b).toMatchObject({ kind: 'style', keyed: true, styleId: BASEMAP_STYLE_ID, apiKey: 'abc123' });
+    expect(BASEMAP_STYLE_ID).toBe('arcgis/streets');
+  });
+
+  it('същото максимално приближение с и без ключ', () => {
+    expect(resolveBasemap('k').maxZoom).toBe(resolveBasemap(null).maxZoom);
   });
 });
 
-describe('resolveBasemap', () => {
-  it('без ключ: публични плочки, без token', () => {
-    for (const k of [null, undefined, '', '   ']) {
-      const b = resolveBasemap(k);
-      expect(b.keyed).toBe(false);
-      expect(b.url).toContain('server.arcgisonline.com');
-      expect(b.url).not.toContain('token');
-    }
-    expect(BASEMAP.keyed).toBe(false);
+describe('basemapLanguage и OSM', () => {
+  it('bg по подразбиране, en за английски', () => {
+    expect(basemapLanguage('bg')).toBe('bg');
+    expect(basemapLanguage('en')).toBe('en');
   });
-  it('с ключ: официалната услуга и token в адреса', () => {
-    const b = resolveBasemap('abc123');
-    expect(b.keyed).toBe(true);
-    expect(b.url).toContain('ibasemaps-api.arcgis.com');
-    expect(b.url).toContain('{z}/{y}/{x}?token=abc123');
-  });
-  it('ключът се кодира за URL', () => {
-    const b = resolveBasemap(' a b&c=d/ ');
-    expect(b.url).toContain('token=a%20b%26c%3Dd%2F');
-    expect(b.url).not.toContain('&c=d');
+  it('връзката към авторските права на OSM', () => {
+    expect(OSM_COPYRIGHT_URL).toBe('https://www.openstreetmap.org/copyright');
   });
 });

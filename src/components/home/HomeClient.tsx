@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { GpsIntro, type GpsIntroMode } from '@/components/home/GpsIntro';
 import { LazyMap } from '@/components/map/LazyMap';
 import type { MapFocus } from '@/components/map/MapView';
@@ -9,17 +9,19 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Alert, EmptyState } from '@/components/ui/Card';
 import { Loading } from '@/components/ui/Spinner';
 import { ZoneCard } from '@/components/zone/ZoneCard';
+import { formatDistance, isNearCity, nearestZone, zoneFullName, zoneShortLabel } from '@/components/zone/labels';
+import { ZoneBadge } from '@/components/ui/ZoneBadge';
 import { useConfig } from '@/hooks/useConfig';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useLiveZones } from '@/hooks/useLiveZones';
 import { useZones } from '@/hooks/useZones';
 import { useI18n } from '@/i18n/client';
-import { BULGARIA_CENTER, DEMO_LOCATION } from '@/lib/constants';
+import { HOME_CITY, DEMO_LOCATION } from '@/lib/constants';
 import { findZoneAt, labelPoint } from '@/lib/geo';
 import type { LocationSource } from '@/types/geo';
 
 export function HomeClient({ top }: { top?: ReactNode }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
   const { config } = useConfig();
@@ -30,6 +32,9 @@ export function HomeClient({ top }: { top?: ReactNode }) {
   const [demo, setDemo] = useState(false);
   const [manualId, setManualId] = useState<string | null>(params.get('zone'));
   const [tilesFailed, setTilesFailed] = useState(false);
+  // Няма интерактивна карта (без WebGL2 / ?nowebgl=1 / картата не тръгна) → друга подредба на телефон.
+  const [noMap, setNoMap] = useState(false);
+  const onNoMap = useCallback(() => setNoMap(true), []);
   const [override, setOverride] = useState<MapFocus | null>(null);
   const [gpsRequest, setGpsRequest] = useState(0);
   // Състояние на разрешението: преди първата заявка към браузъра обясняваме защо ни трябва местоположението.
@@ -84,8 +89,21 @@ export function HomeClient({ top }: { top?: ReactNode }) {
     if (override) return override;
     if (manual) return { center: labelPoint(manual.polygon), zoom: 15, key: `zone-${manual.id}` };
     if (geo.point && !demo) return { center: geo.point, zoom: 16, key: `gps-${gpsRequest}` };
-    return { center: BULGARIA_CENTER, zoom: 7, key: 'start' };
+    return { center: HOME_CITY.center, zoom: HOME_CITY.zoom, key: 'start' };
   }, [override, manual, geo.point, demo, gpsRequest]);
+
+  // Няма платена зона на точката: най-близката по разстояние до ръба и дали сме в района на града.
+  const nearest = useMemo(
+    () => (zones && position && !detected ? nearestZone(zones, position) : null),
+    [zones, position, detected],
+  );
+  const nearHome = !!position && !!nearest && isNearCity(position, HOME_CITY.center, nearest);
+
+  function selectZone(id: string) {
+    setOverride(null);
+    setManualId(id);
+    router.replace(`/?zone=${id}`, { scroll: false });
+  }
 
   function chooseDemo() {
     setDemo(true);
@@ -146,8 +164,15 @@ export function HomeClient({ top }: { top?: ReactNode }) {
   else if (perm === 'prompt' && !asked) introMode = forceIntro || noResult ? 'prompt' : null;
 
   return (
-    <div className="flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
-      <div className="relative min-h-[14rem] flex-1">
+    <div
+      className={
+        noMap
+          ? // Без карта: на телефон обикновена колона, която се превърта (съобщение, картинка, панел, списък).
+            'flex flex-col gap-4 pt-4 lg:h-[calc(100dvh-4rem)] lg:flex-row lg:gap-0 lg:pt-0'
+          : 'flex h-[calc(100dvh-8rem-1px-env(safe-area-inset-bottom))] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row'
+      }
+    >
+      <div className={noMap ? 'max-lg:contents lg:relative lg:min-h-[14rem] lg:flex-1' : 'relative min-h-[14rem] flex-1'}>
         {zones ? (
           <LazyMap
             zones={zones}
@@ -157,12 +182,10 @@ export function HomeClient({ top }: { top?: ReactNode }) {
             focus={focus}
             ariaLabel={t('map.label')}
             youAreHere={t('map.youAreHere')}
-            onSelectZone={(z) => {
-              setOverride(null);
-              setManualId(z.id);
-              router.replace(`/?zone=${z.id}`, { scroll: false });
-            }}
+            onSelectZone={(z) => selectZone(z.id)}
             onTilesFailed={() => setTilesFailed(true)}
+            fallbackLayout="home"
+            onFallback={onNoMap}
           />
         ) : (
           <div className="grid h-full place-items-center bg-surface-2">
@@ -178,9 +201,13 @@ export function HomeClient({ top }: { top?: ReactNode }) {
 
       <aside
         aria-label={t('zone.details')}
-        className="no-print z-[600] flex max-h-[62%] flex-col gap-4 overflow-y-auto rounded-t-3xl border-t border-border bg-surface p-5 shadow-[0_-8px_24px_rgb(0_0_0/0.12)] lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-[32rem]"
+        className={`no-print z-[600] flex flex-col gap-4 overflow-y-auto bg-surface p-5 lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-[32rem] ${
+          noMap
+            ? 'max-lg:order-3 max-lg:mx-4 max-lg:rounded-2xl max-lg:border max-lg:border-border'
+            : 'max-h-[62%] rounded-t-3xl border-t border-border shadow-[0_-8px_24px_rgb(0_0_0/0.12)]'
+        }`}
       >
-        <div aria-hidden className="mx-auto -mt-2 h-1.5 w-12 shrink-0 rounded-full bg-border lg:hidden" />
+        {noMap ? null : <div aria-hidden className="mx-auto -mt-2 h-1.5 w-12 shrink-0 rounded-full bg-border lg:hidden" />}
         {top}
         {offline ? <Alert tone="warning">{t('offline.banner')}</Alert> : null}
         {zonesError ? (
@@ -197,7 +224,23 @@ export function HomeClient({ top }: { top?: ReactNode }) {
           <ZoneCard zone={selected} now={now} parkHref={parkHref} />
         ) : !zones ? null : geo.loading && !demo ? (
           <Loading label={t('map.locating')} />
-        ) : introMode ? null : position ? (
+        ) : introMode ? null : position && nearHome && nearest ? (
+          <section aria-labelledby="no-zone" className="flex flex-col gap-3 rounded-2xl border-2 border-border p-4">
+            <h2 id="no-zone" className="text-xl font-bold">
+              {t('zone.notInZone')}
+            </h2>
+            <p className="text-lg text-muted">{t('zone.nearestTitle')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <ZoneBadge color={nearest.zone.color} name={zoneShortLabel(nearest.zone, locale)} size="lg" />
+              <span className="text-lg" title={zoneFullName(nearest.zone, locale)}>
+                {t('zone.nearestAway', { distance: formatDistance(nearest.meters, locale) })}
+              </span>
+            </div>
+            <Button variant="secondary" size="md" icon="location" onClick={() => selectZone(nearest.zone.id)}>
+              {t('zone.showOnMap')}
+            </Button>
+          </section>
+        ) : position ? (
           <EmptyState icon="location" title={t('zone.notInZone')}>
             <p className="text-muted">{t('zone.notInZoneHint')}</p>
           </EmptyState>

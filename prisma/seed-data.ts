@@ -1,14 +1,18 @@
-// Демо данни. Всичко е примерно (isDemo = true) — цените, часовете и SMS номерата не са реални.
+// Демо данни. Инсталацията е демо (isDemo = true, плащането с карта е mock), но 14-те зони на Бургас
+// са с официални цена, часове и SMS номера (dataStatus = 'OFFICIAL'). София, Пловдив и Варна са примерни (DEMO).
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Position } from '../src/types/geo';
 import type { ZoneSchedule } from '../src/types/schedule';
 
 export const DEMO_PASSWORD = 'demo1234';
 
+/** Бургас е основният град и е първи в списъка. Центърът/мащабът е като HOME_CITY в src/lib/constants.ts. */
 export const MUNICIPALITIES = [
+  { slug: 'burgas', name: 'Бургас', nameEn: 'Burgas', centerLat: 42.4965, centerLng: 27.4765, zoom: 15 },
   { slug: 'sofia', name: 'София', nameEn: 'Sofia', centerLat: 42.6966, centerLng: 23.3215, zoom: 15 },
   { slug: 'plovdiv', name: 'Пловдив', nameEn: 'Plovdiv', centerLat: 42.144, centerLng: 24.749, zoom: 15 },
   { slug: 'varna', name: 'Варна', nameEn: 'Varna', centerLat: 43.205, centerLng: 27.91, zoom: 15 },
-  { slug: 'burgas', name: 'Бургас', nameEn: 'Burgas', centerLat: 42.496, centerLng: 27.471, zoom: 15 },
 ] as const;
 
 const range = (from: string, to: string) => [{ from, to }] as ZoneSchedule['weekly']['mon'];
@@ -35,6 +39,32 @@ const GREEN: ZoneSchedule = {
   extraFreeDates: [],
 };
 
+/** Бургас — официално работно време (ОП „Транспорт“, ред „към 07.05.2024“). Само работни дни; празниците са безплатни. */
+const BLUE_BURGAS: ZoneSchedule = {
+  timeZone: 'Europe/Sofia',
+  weekly: {
+    mon: range('09:00', '19:00'), tue: range('09:00', '19:00'), wed: range('09:00', '19:00'),
+    thu: range('09:00', '19:00'), fri: range('09:00', '19:00'), sat: [], sun: [],
+  },
+  freeOnPublicHolidays: true,
+  extraFreeDates: [],
+};
+
+/** Зелена зона: зима (01.10–30.04) пон–пет 09:00–19:00 (основният график); лято (01.05–30.09) всеки ден 11:00–20:00. */
+const GREEN_BURGAS: ZoneSchedule = {
+  ...BLUE_BURGAS,
+  seasons: [
+    {
+      from: '05-01',
+      to: '09-30',
+      weekly: {
+        mon: range('11:00', '20:00'), tue: range('11:00', '20:00'), wed: range('11:00', '20:00'),
+        thu: range('11:00', '20:00'), fri: range('11:00', '20:00'), sat: range('11:00', '20:00'), sun: range('11:00', '20:00'),
+      },
+    },
+  ],
+};
+
 export interface SeedZone {
   municipality: (typeof MUNICIPALITIES)[number]['slug'];
   name: string;
@@ -47,11 +77,17 @@ export interface SeedZone {
   direct: boolean;
   schedule: ZoneSchedule;
   ring: Position[];
+  /** 'OFFICIAL' = сверено с официален източник; иначе примерни данни. */
+  dataStatus: 'OFFICIAL' | 'DEMO';
+  district?: string;
+  districtEn?: string;
+  shortName?: string;
+  shortNameEn?: string;
 }
 
 const close = (pts: Position[]): Position[] => [...pts, pts[0]];
 
-export const ZONES: SeedZone[] = [
+const DEMO_ZONES: Omit<SeedZone, 'dataStatus'>[] = [
   // Истинските подзони 1–5 на Синята зона в София. Контурите са от публичната ArcGIS карта
   // на Sofia Traffic (акаунт SofiaTraffik) „Зони за платено паркиране в София“ (слой BlueZone, данни от 2014 г.):
   // https://www.arcgis.com/home/item.html?id=b9250350ba9044b3b0b376d01d620db2
@@ -111,16 +147,59 @@ export const ZONES: SeedZone[] = [
     stepMinutes: 60, maxMinutes: 240, sms: '1906', direct: false, schedule: GREEN,
     ring: close([[27.892, 43.208], [27.904, 43.2085], [27.901, 43.2045], [27.904, 43.2], [27.893, 43.1995], [27.889, 43.204]]),
   },
-  {
-    municipality: 'burgas', name: 'Синя зона', nameEn: 'Blue zone', color: 'blue', priceCentsPerHour: 120,
-    stepMinutes: 30, maxMinutes: 120, sms: null, direct: true, schedule: BLUE,
-    ring: close([[27.464, 42.499], [27.476, 42.4995], [27.48, 42.4955], [27.476, 42.4915], [27.465, 42.4915], [27.462, 42.4955]]),
-  },
-  {
-    municipality: 'burgas', name: 'Жълта зона', nameEn: 'Yellow zone', color: 'yellow', priceCentsPerHour: 100,
-    stepMinutes: 30, maxMinutes: 180, sms: '1908', direct: true, schedule: GREEN,
-    ring: close([[27.464, 42.499], [27.462, 42.504], [27.474, 42.505], [27.479, 42.503], [27.476, 42.4995]]),
-  },
+];
+
+/** Формата на prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones). */
+interface BurgasZonesFile {
+  demoPoint: [number, number];
+  zones: {
+    key: string;
+    color: 'blue' | 'green';
+    name: string;
+    nameEn: string;
+    shortName: string;
+    shortNameEn: string;
+    district: string;
+    districtEn: string;
+    ring: Position[];
+  }[];
+}
+
+/** Файлът се чете при изпълнение (не с import), за да не пречи на typecheck, докато не е генериран. */
+function loadBurgasFile(): BurgasZonesFile | null {
+  const file = path.join(process.cwd(), 'prisma', 'data', 'burgas-zones.json');
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as BurgasZonesFile) : null;
+}
+
+const burgasFile = loadBurgasFile();
+
+/** Точката за „Демо локация“ в Бургас (вътре в точно една синя зона), [lng, lat]. */
+export const BURGAS_DEMO_POINT: Position | null = burgasFile?.demoPoint ?? null;
+
+/** 14-те платени зони на Бургас: официални цена (1,00 €/ч), часове и SMS (1356 синя, 1357 зелена). */
+export const BURGAS_ZONES: SeedZone[] = (burgasFile?.zones ?? []).map((z) => ({
+  municipality: 'burgas',
+  name: z.name,
+  nameEn: z.nameEn,
+  color: z.color,
+  priceCentsPerHour: 100,
+  // 1 SMS = 1 час. Официален максимум няма — 4 ч е ограничение на приложението (виж /sources).
+  stepMinutes: 60,
+  maxMinutes: 240,
+  sms: z.color === 'blue' ? '1356' : '1357',
+  direct: true,
+  schedule: z.color === 'blue' ? BLUE_BURGAS : GREEN_BURGAS,
+  ring: z.ring,
+  dataStatus: 'OFFICIAL',
+  district: z.district,
+  districtEn: z.districtEn,
+  shortName: z.shortName,
+  shortNameEn: z.shortNameEn,
+}));
+
+export const ZONES: SeedZone[] = [
+  ...BURGAS_ZONES,
+  ...DEMO_ZONES.map((z): SeedZone => ({ ...z, dataStatus: 'DEMO' })),
 ];
 
 /** Официални празници по Кодекса на труда (вкл. отместените, когато се падат в почивен ден). */

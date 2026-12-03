@@ -17,12 +17,24 @@ export interface TimeRange {
 /** Дата във формат "YYYY-MM-DD" (местна дата в Europe/Sofia). */
 export type IsoDate = `${number}-${number}-${number}`;
 
+/** Сезон: дати "MM-DD" (местни, Europe/Sofia). */
+export interface ZoneSeason {
+  from: string;
+  to: string;
+  weekly: Record<Weekday, TimeRange[]>;
+}
+
 export interface ZoneSchedule {
   timeZone: 'Europe/Sofia';
   /** Платени интервали по дни. Празен масив = целият ден е безплатен. Интервалите не се припокриват и са сортирани. */
   weekly: Record<Weekday, TimeRange[]>;
   /** true → в официалните празници (таблица Holiday) зоната е безплатна. */
   freeOnPublicHolidays: boolean;
+  /**
+   * Сезонни графици. Ако местната дата е в [from, to] (включително; може да минава през Нова година,
+   * напр. 11-01..03-31), седмичният график на сезона заменя основния `weekly`. Първият съвпаднал сезон печели.
+   */
+  seasons?: ZoneSeason[];
   /** Допълнителни безплатни дати само за тази зона. */
   extraFreeDates: IsoDate[];
 }

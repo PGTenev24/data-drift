@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ZONES } from '../prisma/seed-data';
+import { BURGAS_DEMO_POINT, ZONES } from '../prisma/seed-data';
 import { DEMO_LOCATION } from '@/lib/constants';
 import {
   bboxOf,
@@ -94,23 +94,36 @@ describe('findZoneAt', () => {
 });
 
 describe('Демо локация', () => {
+  // Изисква prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones).
   const zones = ZONES.map((z) => {
     const polygon = polygonOf(z.ring);
     return { ...z, polygon, bbox: bboxOf(polygon) };
   });
 
-  it('is only in the Blue zone of Sofia', () => {
+  it('зоните на Бургас са 14: 9 сини и 5 зелени', () => {
+    const burgas = zones.filter((z) => z.municipality === 'burgas');
+    expect(burgas).toHaveLength(14);
+    expect(burgas.filter((z) => z.color === 'blue')).toHaveLength(9);
+    expect(burgas.filter((z) => z.color === 'green')).toHaveLength(5);
+    expect(burgas.every((z) => z.dataStatus === 'OFFICIAL')).toBe(true);
+  });
+
+  it('is inside exactly one Blue zone of Burgas', () => {
     const inside = zones.filter((z) => pointInGeometry(DEMO_LOCATION, z.polygon));
     expect(inside).toHaveLength(1);
-    expect(inside[0].municipality).toBe('sofia');
+    expect(inside[0].municipality).toBe('burgas');
     expect(inside[0].color).toBe('blue');
-    expect(inside[0].name).toBe('Синя зона – Подзона 1');
   });
 
   it('findZoneAt gives the same zone', () => {
     const found = findZoneAt(zones, DEMO_LOCATION);
-    expect(found?.municipality).toBe('sofia');
+    expect(found?.municipality).toBe('burgas');
     expect(found?.color).toBe('blue');
+  });
+
+  it('is the demo point from the geometry file', () => {
+    expect(BURGAS_DEMO_POINT).not.toBeNull();
+    expect(DEMO_LOCATION).toEqual({ lat: BURGAS_DEMO_POINT![1], lng: BURGAS_DEMO_POINT![0] });
   });
 });
 

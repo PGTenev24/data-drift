@@ -6,11 +6,15 @@
 // Опции: --port 3001 (или PORT в .env).
 
 import { spawn } from 'node:child_process';
-import { IS_WINDOWS, bold, cyan, devPort, fail, green, loadEnv, log, stopWithParent } from './lib.mjs';
+import { IS_WINDOWS, bold, cyan, devPort, fail, isPortOpen, green, loadEnv, log, stopWithParent } from './lib.mjs';
 
 loadEnv();
 const port = devPort();
 const target = `http://localhost:${port}`;
+
+if (!(await isPortOpen(port))) {
+  fail(`На порт ${port} няма сървър. В друг прозорец пусни „npm run dev“ (или „npm run build“ и „npm start“), после пак „npm run tunnel“.`);
+}
 
 const child = spawn('cloudflared', ['tunnel', '--no-autoupdate', '--url', target], {
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -19,8 +23,10 @@ const child = spawn('cloudflared', ['tunnel', '--no-autoupdate', '--url', target
 child.on('error', (err) => {
   if (err.code !== 'ENOENT') fail(`cloudflared не тръгна: ${err.message}`);
   const install = IS_WINDOWS
-    ? '  winget install --id Cloudflare.cloudflared\n  (после затвори и отвори терминала наново)'
-    : '  Arch:   sudo pacman -S cloudflared\n  Други:  https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
+    ? '  Windows (PowerShell/CMD):  winget install --id Cloudflare.cloudflared\n  (после затвори и отвори терминала наново)'
+    : process.platform === 'darwin'
+      ? '  macOS:  brew install cloudflared'
+      : '  Arch:   sudo pacman -S cloudflared\n  Debian/Ubuntu и други: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
   fail(`Не намирам cloudflared. Инсталирай го:\n${install}\nПосле пак: npm run tunnel`);
 });
 
@@ -43,7 +49,7 @@ child.stdout.on('data', watch);
 child.stderr.on('data', watch);
 
 log.info(`Пускам HTTPS тунел към ${target} … (Ctrl+C спира)`);
-log.info(`Увери се, че „npm run dev“ върви в друг прозорец на порт ${port}.`);
+log.info(`Сървърът на порт ${port} е намерен.`);
 
 stopWithParent(child);
 child.on('exit', (code) => process.exit(code ?? 0));

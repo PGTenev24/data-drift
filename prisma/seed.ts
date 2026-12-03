@@ -8,7 +8,7 @@ import { PrismaClient } from '../src/generated/prisma/client';
 import { bboxOf } from '../src/lib/geo';
 import { priceFor } from '../src/lib/pricing';
 import { sofiaParts, sofiaToUtc, addDays } from '../src/lib/time';
-import { DEMO_PASSWORD, HOLIDAYS, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
+import { BURGAS_ZONES, DEMO_PASSWORD, HOLIDAYS, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
 
 function createClient() {
   const url = process.env.DATABASE_URL;
@@ -37,6 +37,9 @@ function rng(seed: number) {
 const MINUTE = 60_000;
 
 async function main() {
+  if (BURGAS_ZONES.length === 0) {
+    throw new Error('Липсва prisma/data/burgas-zones.json — първо генерирайте зоните на Бургас (scripts/burgas-zones).');
+  }
   console.log('Изчистване на старите данни…');
   await prisma.payment.deleteMany();
   await prisma.parkingSession.deleteMany();
@@ -48,12 +51,12 @@ async function main() {
 
   const municipalities = new Map<string, string>();
   for (const m of MUNICIPALITIES) {
-    const row = await prisma.municipality.create({ data: { ...m, isDemo: true } });
+    const row = await prisma.municipality.create({ data: { ...m, isDemo: m.slug !== 'burgas' } });
     municipalities.set(m.slug, row.id);
   }
 
   const zoneIds: string[] = [];
-  const sofiaZones: { id: string; price: number; step: number; sms: boolean }[] = [];
+  const mainZones: { id: string; price: number; step: number; sms: boolean }[] = [];
   for (const z of ZONES) {
     const polygon = { type: 'Polygon' as const, coordinates: [z.ring] };
     const bbox = bboxOf(polygon);
@@ -76,11 +79,16 @@ async function main() {
         smsMinutesPerMessage: z.sms ? 60 : null,
         isActive: true,
         isDemo: true,
+        dataStatus: z.dataStatus,
+        district: z.district ?? null,
+        districtEn: z.districtEn ?? null,
+        shortName: z.shortName ?? null,
+        shortNameEn: z.shortNameEn ?? null,
       },
     });
     zoneIds.push(row.id);
-    if (z.municipality === 'sofia') {
-      sofiaZones.push({ id: row.id, price: z.priceCentsPerHour, step: z.stepMinutes, sms: z.sms !== null });
+    if (z.municipality === 'burgas') {
+      mainZones.push({ id: row.id, price: z.priceCentsPerHour, step: z.stepMinutes, sms: z.sms !== null });
     }
   }
 
@@ -91,7 +99,7 @@ async function main() {
     data: { email: 'user@demo.bg', name: 'Демо Потребител', passwordHash, role: 'user' },
   });
   await prisma.user.create({
-    data: { email: 'admin@demo.bg', name: 'Демо Админ (София)', passwordHash, role: 'admin', municipalityId: municipalities.get('sofia') },
+    data: { email: 'admin@demo.bg', name: 'Демо Админ (Бургас)', passwordHash, role: 'admin', municipalityId: municipalities.get('burgas') },
   });
   await prisma.user.create({
     data: { email: 'inspector@demo.bg', name: 'Демо Контрольор', passwordHash, role: 'inspector' },
@@ -154,23 +162,24 @@ async function main() {
     });
   }
 
-  // Около 60 минали паркирания в зоните на София за последните 14 дни (в работни дни, 09:00–17:00).
+  // Около 60 минали паркирания в зоните на Бургас за последните 14 дни (в работни дни, 09:00–17:00).
   for (let d = 14; d >= 1; d--) {
     const date = addDays(today, -d);
     const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
-    if (dow === 0) continue;
-    const count = dow === 6 ? 2 : 4 + Math.floor(random() * 3);
+    // Платените зони в Бургас работят в работни дни (зелената е платена и през уикенда само през лятото).
+    if (dow === 0 || dow === 6) continue;
+    const count = 4 + Math.floor(random() * 3);
     for (let i = 0; i < count; i++) {
-      const zone = sofiaZones[Math.floor(random() * sofiaZones.length)];
+      const zone = mainZones[Math.floor(random() * mainZones.length)];
       const vehicle = otherVehicles[Math.floor(random() * otherVehicles.length)];
-      const startMin = (dow === 6 ? 10 * 60 : 9 * 60) + Math.floor(random() * 14) * 30;
+      const startMin = 9 * 60 + Math.floor(random() * 8) * 60;
       await addSession({
         userId: others.id,
         vehicle,
         zone,
         method: zone.sms && random() < 0.35 ? 'SMS' : 'CARD',
         startAt: sofiaToUtc(date, startMin),
-        minutes: (1 + Math.floor(random() * 4)) * 30,
+        minutes: (1 + Math.floor(random() * 3)) * 60,
       });
     }
   }
@@ -178,24 +187,24 @@ async function main() {
   // История на демо потребителя (8 паркирания).
   for (let i = 0; i < 8; i++) {
     const date = addDays(today, -(2 + i * 2));
-    const zone = sofiaZones[i % sofiaZones.length];
+    const zone = mainZones[i % mainZones.length];
     await addSession({
       userId: user.id,
       vehicle: i % 3 === 2 ? work : family,
       zone,
       method: i % 4 === 3 && zone.sms ? 'SMS' : 'CARD',
       startAt: sofiaToUtc(date, 10 * 60 + (i % 4) * 60),
-      minutes: i % 2 === 0 ? 60 : 30,
+      minutes: i % 2 === 0 ? 60 : 120,
     });
   }
 
   // Две паркирания, активни в момента — за контрольора и „Активни сега“ в таблото.
   await addSession({
-    userId: others.id, vehicle: otherVehicles[0], zone: sofiaZones[0], method: 'CARD',
-    startAt: new Date(now.getTime() - 20 * MINUTE), minutes: 90,
+    userId: others.id, vehicle: otherVehicles[0], zone: mainZones[0], method: 'CARD',
+    startAt: new Date(now.getTime() - 20 * MINUTE), minutes: 120,
   });
   await addSession({
-    userId: others.id, vehicle: otherVehicles[1], zone: sofiaZones[1], method: 'SMS',
+    userId: others.id, vehicle: otherVehicles[1], zone: mainZones[1], method: 'SMS',
     startAt: new Date(now.getTime() - 35 * MINUTE), minutes: 60,
   });
 

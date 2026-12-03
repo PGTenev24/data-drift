@@ -5,7 +5,7 @@
 // Тогава ползвай бутона „Демо локация“ или `npm run tunnel` (истински HTTPS).
 // Опции: --port 3001 (или PORT=3001 в .env).
 
-import { IS_WINDOWS, bold, binPath, cyan, devPort, lanAddresses, loadEnv, log, runForever } from './lib.mjs';
+import { IS_WINDOWS, bold, binPath, cyan, devPort, isPortOpen, lanAddresses, loadEnv, log, runForever } from './lib.mjs';
 
 loadEnv();
 const args = process.argv.slice(2);
@@ -42,6 +42,21 @@ if (IS_WINDOWS) {
   );
 }
 console.log('');
+
+// Next 16 позволява само един `next dev` на папка. Ако сървърът вече върви на този порт,
+// не пускаме втори — само показваме адресите за телефона.
+if (await isPortOpen(port)) {
+  log.ok(`На порт ${port} вече върви сървър — ползвам него (не пускам втори).`);
+  const real = addresses.filter((a) => !a.virtual);
+  if (real.length && !(await isPortOpen(port, real[0].address))) {
+    log.warn(
+      `Сървърът не отговаря на ${real[0].address}:${port} — вероятно слуша само на localhost. ` +
+        'Спри го и пусни „npm run dev:phone“, за да слуша на всички адреси.',
+    );
+  }
+  if (https) log.warn('Върви вече пуснат сървър: ако е по HTTP, HTTPS адресът няма да работи — ползвай „npm run tunnel“.');
+  process.exit(0);
+}
 
 const nextArgs = ['dev', '--hostname', '0.0.0.0', '--port', String(port)];
 if (https) nextArgs.push('--experimental-https');

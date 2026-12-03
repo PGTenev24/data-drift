@@ -30,19 +30,19 @@ export const legalEn: LegalContent = {
         {
           type: 'ul',
           items: [
-            'The basemap is Esri "World Street Map". It is used under the [Esri terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) with attribution as required by the [Esri attribution rules](https://developers.arcgis.com/documentation/esri-and-data-attribution/). The attribution is shown in the bottom-right corner of the map.',
+            'The maps are built with Esri\'s ArcGIS Maps SDK for JavaScript (`@arcgis/core`, Esri license — [terms](https://www.esri.com/en-us/legal/terms/full-master-agreement)). The basemap is Esri "World Street Map" (with an ArcGIS key: the "arcgis/streets" style). It is used under the Esri terms with attribution as required by the [Esri attribution rules](https://developers.arcgis.com/documentation/esri-and-data-attribution/). The attribution ("Powered by Esri" and the sources) is shown at the bottom of the map.',
             'Part of the basemap data is © OpenStreetMap contributors, used under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). See [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).',
           ],
         },
         { type: 'h3', text: 'Parking zones' },
         {
           type: 'p',
-          text: 'The boundaries of "Blue zone – Subzone 1…5" in Sofia were taken on 1 December 2026 from a public ArcGIS map. All other zones are invented example shapes. Details for each zone are on [Data sources](/sources).',
+          text: 'The Burgas zones (Blue zone – Subzone 1…9 and Green zone – Subzone 1…5) follow the official list of Burgas Municipality – ОП "Транспорт" (prices, hours and SMS numbers verified on 1 December 2026); their boundaries are approximate and were built along the streets from © OpenStreetMap contributors data ([ODbL](https://opendatacommons.org/licenses/odbl/)). The boundaries of "Blue zone – Subzone 1…5" in Sofia were taken from a public ArcGIS map. All other zones are examples (DEMO). Details for each zone are on [Data sources](/sources).',
         },
         { type: 'h3', text: 'Open-source software' },
         {
           type: 'p',
-          text: 'The app is built on free software, including: Leaflet (BSD-2-Clause), react-leaflet, @geoman-io/leaflet-geoman-free (zone drawing for admins), @turf/boolean-point-in-polygon and @turf/helpers (point-in-zone checks), Next.js, React, Prisma, next-auth, zod, bcryptjs, the Stripe SDK and the Inter typeface (SIL Open Font License 1.1). The full list of production dependencies with versions and licenses is below and is generated automatically.',
+          text: 'The app is built on free software, including: @turf/boolean-point-in-polygon and @turf/helpers (point-in-zone checks), Next.js, React, Prisma, next-auth, zod, bcryptjs, the Stripe SDK and the Inter typeface (SIL Open Font License 1.1). The maps use Esri\'s ArcGIS Maps SDK for JavaScript, which is not free software and is used under the Esri license. The full list of production dependencies with versions and licenses is below and is generated automatically.',
         },
         { type: 'licenses' },
       ],
@@ -88,7 +88,7 @@ export const legalEn: LegalContent = {
         {
           type: 'ul',
           items: [
-            '**Esri** receives only the map tile requests: your IP address, the area of the map you are viewing, the page address (referrer) and, if configured, the app\'s API key. It receives no GPS position and no account data.',
+            '**Esri** receives only the requests the map needs: the tiles (your IP address, the area of the map you are viewing, the page address (referrer) and, if configured, the app\'s API key) and the SDK\'s support files from js.arcgis.com. It receives no GPS position and no account data.',
             '**Stripe** receives payment data only if card payment is configured. In demonstration mode payments are simulated and nothing is sent anywhere.',
             'Inspectors and municipal admins can see whether a given plate is paid, and summary statistics for their municipality.',
             'There are no ads, no analytics or tracking tools, and we do not sell data.',
@@ -163,6 +163,7 @@ export const legalEn: LegalContent = {
     { name: 'pbg:lastVehicleId, pbg:lastMinutes, pbg:lastMethod', kind: 'Local storage', purpose: 'Suggest your last vehicle, time and payment method.', duration: 'until you clear it' },
     { name: 'pbg:notified:…', kind: 'Local storage', purpose: 'Marks which expiry reminders were already shown.', duration: 'until you clear it' },
     { name: 'pbg:installDismissed', kind: 'Local storage', purpose: 'Remembers that you dismissed the install prompt.', duration: 'until you clear it' },
+    { name: 'pbg:nowebgl', kind: 'Session storage', purpose: 'Only for a manual check with ?nowebgl=1: shows the map fallback (without WebGL) in this tab.', duration: 'until the tab is closed' },
     { name: 'pbg-static, pbg-pages, pbg-api, pbg-tiles', kind: 'Service Worker cache', purpose: 'App files, public pages and public data (zones, municipalities) and map tiles, so the app also works offline.', duration: 'until you clear it; tiles are capped' },
   ],
   licenseLabels: {

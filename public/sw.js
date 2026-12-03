@@ -1,5 +1,5 @@
 /* Service worker: офлайн страница, кеш на статични файлове и публични данни (без плочки на картата). */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
 const PAGES_CACHE = `pbg-pages-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
@@ -21,8 +21,9 @@ const PUBLIC_API = ['/api/zones', '/api/municipalities'];
 const FRESH_API = ['/api/config'];
 // Само публичните страници се пазят за офлайн; личните (история, коли, админ…) — никога.
 const PUBLIC_PAGES = ['/', '/zones', '/login', '/register', '/legal', '/sources'];
-// Плочките на Esri НЕ се пазят в Cache Storage (условията на Esri: без масово теглене и офлайн пакети);
-// браузърът ги кешира сам по Cache-Control на Esri. Тук само ги пропускаме.
+// Картата е ArcGIS Maps SDK for JavaScript. Нищо от Esri НЕ се пази в Cache Storage (условията на Esri:
+// без масово теглене и офлайн пакети): плочки и стилове (services.arcgisonline.com, basemapstyles-api.arcgis.com…),
+// файловете на SDK-то (js.arcgis.com) и шрифтовете (static.arcgis.com). Браузърът ги кешира сам по Cache-Control на Esri.
 const TILE_HOST = 'arcgisonline.com';
 const TILE_HOST_KEYED = 'arcgis.com';
 
@@ -109,7 +110,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Плочки на картата (и с ?token=): не се прихващат и не се кешират — браузърът ги зарежда директно.
+  // Всичко от Esri (и с ?token=): не се прихваща и не се кешира — браузърът го зарежда директно.
   if (url.hostname.endsWith(TILE_HOST) || url.hostname.endsWith(TILE_HOST_KEYED)) return;
 
   // Всичко останало — само от същия адрес.

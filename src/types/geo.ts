@@ -1,6 +1,6 @@
 /**
  * Geo types — минимален локален GeoJSON (RFC 7946), без външни зависимости.
- * ВАЖНО: GeoJSON координатите са [lng, lat] (дължина, ширина) — обратното на Leaflet ([lat, lng]).
+ * ВАЖНО: GeoJSON координатите са [lng, lat] (дължина, ширина). Към ArcGIS се превръщат в src/lib/arcgis-geometry.ts.
  */
 
 /** [lng, lat] — в градуси, WGS84. */
@@ -23,7 +23,7 @@ export interface GeoJsonMultiPolygon {
 /** Геометрията на зона. В базата се пази като JSON низ (виж scripts/prisma-schema.mjs). */
 export type ZoneGeometry = GeoJsonPolygon | GeoJsonMultiPolygon;
 
-/** Точка във формата, който ползват Leaflet и Geolocation API. */
+/** Точка във формата на Geolocation API ({ lat, lng }). */
 export interface LatLng {
   lat: number;
   lng: number;

@@ -82,6 +82,11 @@ model Zone {
   smsMinutesPerMessage Int?
   isActive             Boolean          @default(true)
   isDemo               Boolean          @default(true)
+  dataStatus           String           @default("DEMO")
+  district             String?
+  districtEn           String?
+  shortName            String?
+  shortNameEn          String?
   sessions             ParkingSession[]
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt

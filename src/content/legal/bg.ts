@@ -30,19 +30,19 @@ export const legalBg: LegalContent = {
         {
           type: 'ul',
           items: [
-            'Основата на картата е „World Street Map“ на Esri. Ползва се при [условията на Esri](https://www.esri.com/en-us/legal/terms/full-master-agreement) и с посочване на авторството според [изискванията на Esri](https://developers.arcgis.com/documentation/esri-and-data-attribution/). Авторството се вижда в долния десен ъгъл на картата.',
+            'Картите са направени с ArcGIS Maps SDK for JavaScript на Esri (`@arcgis/core`, лиценз на Esri — [условия](https://www.esri.com/en-us/legal/terms/full-master-agreement)). Основата на картата е „World Street Map“ на Esri (с ArcGIS ключ — стилът „arcgis/streets“). Ползва се при условията на Esri и с посочване на авторството според [изискванията на Esri](https://developers.arcgis.com/documentation/esri-and-data-attribution/). Авторството („Powered by Esri“ и източниците) се вижда долу на картата.',
             'Част от данните в основата са © сътрудниците на OpenStreetMap и се ползват под [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Вижте [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).',
           ],
         },
         { type: 'h3', text: 'Зони за паркиране' },
         {
           type: 'p',
-          text: 'Границите на „Синя зона – Подзона 1…5“ в София са взети на 1 декември 2026 г. от публична карта на ArcGIS. Всички останали зони са измислени примерни форми. Подробности за всяка зона има на [Източници на данни](/sources).',
+          text: 'Зоните в Бургас (Синя зона – Подзона 1…9 и Зелена зона – Подзона 1…5) са по официалния списък на Община Бургас – ОП „Транспорт“ (цени, часове и SMS номера са сверени на 1 декември 2026 г.); границите им са приблизителни и са построени по улиците от данни на © сътрудниците на OpenStreetMap ([ODbL](https://opendatacommons.org/licenses/odbl/)). Границите на „Синя зона – Подзона 1…5“ в София са взети от публична карта на ArcGIS. Останалите зони са примерни (ДЕМО). Подробности за всяка зона има на [Източници на данни](/sources).',
         },
         { type: 'h3', text: 'Софтуер с отворен код' },
         {
           type: 'p',
-          text: 'Приложението е изградено върху свободен софтуер, сред който: Leaflet (BSD-2-Clause), react-leaflet, @geoman-io/leaflet-geoman-free (чертане на зони от администратора), @turf/boolean-point-in-polygon и @turf/helpers (проверка дали точка е в зона), Next.js, React, Prisma, next-auth, zod, bcryptjs, Stripe SDK и шрифтът Inter (SIL Open Font License 1.1). Пълният списък на продукционните зависимости с версии и лицензи е по-долу и се генерира автоматично.',
+          text: 'Приложението е изградено върху свободен софтуер, сред който: @turf/boolean-point-in-polygon и @turf/helpers (проверка дали точка е в зона), Next.js, React, Prisma, next-auth, zod, bcryptjs, Stripe SDK и шрифтът Inter (SIL Open Font License 1.1). Картите ползват ArcGIS Maps SDK for JavaScript на Esri, който не е свободен софтуер, а се ползва по лиценза на Esri. Пълният списък на продукционните зависимости с версии и лицензи е по-долу и се генерира автоматично.',
         },
         { type: 'licenses' },
       ],
@@ -88,7 +88,7 @@ export const legalBg: LegalContent = {
         {
           type: 'ul',
           items: [
-            '**Esri** получава само заявките за плочки на картата: вашия IP адрес, областта от картата, която разглеждате, адреса на страницата (referrer) и, ако е настроен, API ключа на приложението. Не получава GPS позиция, нито данни от профила.',
+            '**Esri** получава само заявките, нужни за картата: плочките (вашия IP адрес, областта от картата, която разглеждате, адреса на страницата (referrer) и, ако е настроен, API ключа на приложението) и служебните файлове на SDK-то от js.arcgis.com. Не получава GPS позиция, нито данни от профила.',
             '**Stripe** получава данни за плащането само ако е настроено плащане с карта. В демонстрационния режим плащането е имитация и данни не се изпращат никъде.',
             'Контрольорите и администраторите на община виждат дали даден номер е платен и обобщена статистика за своята община.',
             'Няма реклама, няма статистически или следящи инструменти и не продаваме данни.',
@@ -163,6 +163,7 @@ export const legalBg: LegalContent = {
     { name: 'pbg:lastVehicleId, pbg:lastMinutes, pbg:lastMethod', kind: 'Локално съхранение', purpose: 'Предлагат последния избран автомобил, време и начин на плащане.', duration: 'докато не го изчистите' },
     { name: 'pbg:notified:…', kind: 'Локално съхранение', purpose: 'Отбелязва кои напомняния за изтичане вече са показани.', duration: 'докато не го изчистите' },
     { name: 'pbg:installDismissed', kind: 'Локално съхранение', purpose: 'Помни, че сте отказали подканата за инсталиране.', duration: 'докато не го изчистите' },
+    { name: 'pbg:nowebgl', kind: 'Сесийно съхранение', purpose: 'Само при ръчна проверка с ?nowebgl=1: показва картата без WebGL (запасния вариант) в този раздел.', duration: 'до затваряне на раздела' },
     { name: 'pbg-static, pbg-pages, pbg-api, pbg-tiles', kind: 'Кеш на Service Worker', purpose: 'Файлове на приложението, публични страници и публични данни (зони, общини) и плочки на картата, за да работи и без връзка.', duration: 'докато не го изчистите; плочките са с ограничен брой' },
   ],
   licenseLabels: {

@@ -1,56 +1,86 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loginAs } from './helpers';
 
-// Задължителната атрибуция на Esri/OSM трябва да е видима, цяла и незакрита на всяка карта.
-async function checkAttribution(page: Page) {
-  const attr = page.locator('.leaflet-control-attribution');
-  await expect(attr).toBeVisible();
-  await expect(attr).toContainText('Powered by Esri');
-  await expect(attr.locator('a[href*="openstreetmap.org/copyright"]')).toBeVisible();
+// Задължителната атрибуция (ArcGIS Maps SDK): „Powered by Esri“ + източниците на слоя, плюс връзката
+// „© OpenStreetMap contributors“ — видими, цели (без „…“), в екрана и незакрити на всяка карта.
 
-  // Картата може да е по-надолу на страницата (редакторът на зони) — първо я показваме на екрана.
-  await attr.scrollIntoViewIfNeeded();
-  const result = await attr.evaluate((el) => {
-    const r = el.getBoundingClientRect();
+/** Проверява, че елементът е на екрана, не е орязан и нищо не го закрива. */
+async function expectFullyVisible(el: Locator, label: string, scroll: boolean) {
+  await expect(el, label).toBeVisible();
+  // Главната карта: БЕЗ превъртане — атрибуцията е в първоначалния екран. Редакторът на зони е по-надолу → показва се на екрана.
+  if (scroll) await el.scrollIntoViewIfNeeded();
+  else expect(await el.evaluate(() => window.scrollY), 'страницата не бива да е превъртана').toBe(0);
+  const result = await el.evaluate((node) => {
+    const r = node.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
-    // Точките са на 10 px навътре: ъглите на кутията са заоблени и там отдолу се вижда самата карта.
-    const inset = 10;
+    // Точките са навътре от ръба: ъглите на кутиите са заоблени и там отдолу се вижда самата карта.
+    const ix = Math.min(10, r.width / 4);
+    const iy = Math.min(6, r.height / 4);
     const points: [number, number][] = [
       [r.left + r.width / 2, r.top + r.height / 2],
-      [r.left + inset, r.top + inset],
-      [r.right - inset, r.top + inset],
-      [r.left + inset, r.bottom - inset],
-      [r.right - inset, r.bottom - inset],
+      [r.left + ix, r.top + iy],
+      [r.right - ix, r.top + iy],
+      [r.left + ix, r.bottom - iy],
+      [r.right - ix, r.bottom - iy],
     ];
-    const covered = points.filter(([x, y]) => {
-      const top = document.elementFromPoint(x, y);
-      return !top || !(top === el || el.contains(top));
-    });
+    const covered = points
+      .map(([x, y]) => document.elementFromPoint(x, y))
+      .filter((top) => !top || !(top === node || node.contains(top)))
+      .map((top) => (top ? `${top.tagName}.${String(top.className).slice(0, 60)}` : 'none'));
+    const all = [node, ...node.querySelectorAll('*')] as HTMLElement[];
+    const clipped = all.some(
+      (n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1 || getComputedStyle(n).textOverflow === 'ellipsis',
+    );
+    // Контейнерите отгоре не бива да режат кутията (overflow: hidden).
+    let cutByAncestor = false;
+    for (let p = node.parentElement; p; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (/(hidden|clip)/.test(cs.overflowY + cs.overflowX)) {
+        const pr = p.getBoundingClientRect();
+        if (r.bottom > pr.bottom + 0.5 || r.right > pr.right + 0.5 || r.top < pr.top - 0.5 || r.left < pr.left - 0.5) cutByAncestor = true;
+      }
+    }
     return {
-      inside: r.left >= 0 && r.top >= 0 && r.right <= vw && r.bottom <= vh,
-      clipped: el.scrollWidth > el.clientWidth + 1,
-      coveredBy: covered.map(([x, y]) => {
-        const t = document.elementFromPoint(x, y);
-        return t ? `${t.tagName}.${t.className}` : 'none';
-      }),
+      inside: r.left >= 0 && r.top >= 0 && Math.round(r.right) <= vw && Math.round(r.bottom) <= vh,
+      clipped,
+      cutByAncestor,
+      covered,
       box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, vw, vh },
     };
   });
-  expect(result.inside, JSON.stringify(result.box)).toBe(true);
-  expect(result.clipped).toBe(false);
-  expect(result.coveredBy, JSON.stringify(result.box)).toEqual([]);
+  expect(result.inside, `${label} е извън екрана: ${JSON.stringify(result.box)}`).toBe(true);
+  expect(result.clipped, `${label} е орязан`).toBe(false);
+  expect(result.cutByAncestor, `${label} е отрязан от контейнера си`).toBe(false);
+  expect(result.covered, `${label} е закрит: ${JSON.stringify(result.box)}`).toEqual([]);
+}
+
+async function checkAttribution(page: Page, scroll: boolean) {
+  await page.locator('[data-map-ready="true"]').first().waitFor({ timeout: 30_000 });
+  const esri = page.locator('.esri-attribution').first();
+  await expect(esri).toContainText('Powered by');
+  await expect(esri.locator('a[href*="esri.com"]')).toBeVisible();
+  await expect(esri.locator('.esri-attribution__sources')).toContainText('Esri');
+  await expectFullyVisible(esri, 'Атрибуцията на Esri', scroll);
+
+  const osm = page.locator('.map-osm-credit a[href="https://www.openstreetmap.org/copyright"]').first();
+  await expect(osm).toHaveText('© OpenStreetMap contributors', scroll);
+  await expectFullyVisible(osm, '© OpenStreetMap contributors', scroll);
 }
 
 test('атрибуцията е видима и незакрита на главната карта', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.leaflet-container').first().waitFor();
-  await checkAttribution(page);
+  await checkAttribution(page, false);
+  // Кредитът на OSM и атрибуцията на Esri не се застъпват.
+  const [osm, esri] = await Promise.all([
+    page.locator('.map-osm-credit').first().boundingBox(),
+    page.locator('.esri-attribution').first().boundingBox(),
+  ]);
+  expect(osm!.y + osm!.height, 'OSM кредитът застъпва атрибуцията на Esri').toBeLessThanOrEqual(esri!.y + 1);
 });
 
 test('атрибуцията е видима и незакрита в редактора на зони', async ({ page }) => {
   await loginAs(page, 'Администратор (демо)');
   await page.goto('/admin/zones/new');
-  await page.locator('.leaflet-container').first().waitFor();
-  await checkAttribution(page);
+  await checkAttribution(page, true);
 });

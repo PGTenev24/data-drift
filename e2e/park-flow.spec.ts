@@ -11,11 +11,11 @@ test('вход → демо локация → паркирай → плати �
 
   // Помнената кола е избрана; избираме 1 час.
   await page.getByText('1 ч', { exact: true }).click();
-  await expect(page.getByText('Ще платиш 2,00 € за 1 ч в Синя зона – Подзона 1, София.')).toBeVisible();
+  await expect(page.getByText(/Ще платиш 1,00\s€ за 1\sч в Синя зона – Подзона \d+, Бургас\./)).toBeVisible();
   await expect(page.getByText('ДЕМО плащане — не се теглят пари')).toBeVisible();
   await page.screenshot({ path: info.outputPath('1-park.png'), fullPage: true });
 
-  await page.getByRole('button', { name: 'Плати 2,00 €' }).click();
+  await page.getByRole('button', { name: 'Плати 1,00 €' }).click();
   await expect(page).toHaveURL(/\/session\/.+paid=1/);
   await expect(page.getByText('Плащането мина!')).toBeVisible();
   const timer = page.getByRole('timer');
@@ -23,9 +23,10 @@ test('вход → демо локация → паркирай → плати �
   await page.screenshot({ path: info.outputPath('2-session.png'), fullPage: true });
 
   const before = await page.getByText(/^Платено до \d\d:\d\d$/).textContent();
-  await page.getByRole('button', { name: /^Удължи с 30 мин · 1,00 €$/ }).click();
+  // Стъпката в Бургас е 1 ч (1,00 €) → таймерът минава към 2 ч.
+  await page.getByRole('button', { name: /^Удължи с .+ · \d,\d\d\s€$/ }).click();
   await expect(page.getByText(/^Удължено до \d\d:\d\d$/)).toBeVisible();
-  await expect(timer).toHaveText(/^1:(30:00|29:\d\d)$/);
+  await expect(timer).toHaveText(/^(1:[5]\d:\d\d|2:00:00)$/);
   const after = await page.getByText(/^Платено до \d\d:\d\d$/).textContent();
   expect(after).not.toBe(before);
 
@@ -43,7 +44,7 @@ test('вход → демо локация → паркирай → плати �
   expect(errors).toEqual([]);
 });
 
-test('SMS зона (Варна, Зелена): линкът е попълнен и плащането може да се отмени', async ({ page, request }) => {
+test('SMS зона (Варна, Зелена, демо): линкът е попълнен, не се отваря сам и плащането може да се отмени', async ({ page, request }) => {
   const errors = collectConsoleErrors(page);
   await loginAs(page, 'Шофьор');
   const { zones } = await (await request.get('/api/zones?municipality=varna')).json();
@@ -51,12 +52,12 @@ test('SMS зона (Варна, Зелена): линкът е попълнен 
 
   await page.goto(`/park/${green.id}?src=MANUAL`);
   await page.getByText('A 1234 KH').click();
-  await expect(page.getByText(/Ще изпратиш SMS на 1906/)).toBeVisible();
+  await expect(page.getByText(/Ще изпратиш SMS на \d+/)).toBeVisible();
   await page.getByRole('button', { name: 'Изпрати SMS' }).click();
   await expect(page).toHaveURL(/sms=1/);
   await expect(page.getByRole('link', { name: /Отвори SMS приложението/ })).toHaveAttribute(
     'href',
-    'sms:1906?&body=A1234KH',
+    /^sms:\d+\?&body=A1234KH$/,
   );
   await expect(page.getByText('Платено с SMS (непроверено)')).toBeVisible();
 

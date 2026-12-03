@@ -246,3 +246,73 @@ describe('демо режим и изключена зона', () => {
     expect(status.reason).toBe('INACTIVE');
   });
 });
+
+describe('isPaidAt: сезонен график (зелена зона Бургас)', () => {
+  /** Зима (01.10–30.04) пон–пет 09:00–19:00; лято (01.05–30.09) пон–нед 11:00–20:00. */
+  const GREEN_BURGAS: ZoneSchedule = {
+    timeZone: 'Europe/Sofia',
+    weekly: {
+      mon: range('09:00', '19:00'), tue: range('09:00', '19:00'), wed: range('09:00', '19:00'),
+      thu: range('09:00', '19:00'), fri: range('09:00', '19:00'), sat: [], sun: [],
+    },
+    seasons: [
+      {
+        from: '05-01',
+        to: '09-30',
+        weekly: {
+          mon: range('11:00', '20:00'), tue: range('11:00', '20:00'), wed: range('11:00', '20:00'),
+          thu: range('11:00', '20:00'), fri: range('11:00', '20:00'), sat: range('11:00', '20:00'), sun: range('11:00', '20:00'),
+        },
+      },
+    ],
+    freeOnPublicHolidays: true,
+    extraFreeDates: [],
+  };
+  const green = target(GREEN_BURGAS, { municipalityId: 'burgas' });
+
+  it('30.04 (зима): 10:00 платено, 19:30 безплатно', () => {
+    // 30.04.2026 е четвъртък, UTC+3.
+    expect(isPaidAt(green, at('2026-04-30T07:00:00Z'), []).paidNow).toBe(true);
+    expect(isPaidAt(green, at('2026-04-30T07:00:00Z'), []).paidUntil).toBe('2026-04-30T16:00:00.000Z');
+    expect(isPaidAt(green, at('2026-04-30T16:30:00Z'), []).paidNow).toBe(false);
+  });
+
+  it('01.05 (лято): 10:00 още безплатно, 11:00 платено до 20:00, 19:30 платено', () => {
+    const early = isPaidAt(green, at('2026-05-01T07:00:00Z'), []);
+    expect(early.paidNow).toBe(false);
+    expect(early.nextPaidFrom).toBe('2026-05-01T08:00:00.000Z');
+    const late = isPaidAt(green, at('2026-05-01T16:30:00Z'), []);
+    expect(late.paidNow).toBe(true);
+    expect(late.paidUntil).toBe('2026-05-01T17:00:00.000Z');
+  });
+
+  it('30.09 (лято) 19:30 платено; 01.10 (зима) 19:30 безплатно, 10:00 платено', () => {
+    expect(isPaidAt(green, at('2026-09-30T16:30:00Z'), []).paidNow).toBe(true);
+    expect(isPaidAt(green, at('2026-10-01T16:30:00Z'), []).paidNow).toBe(false);
+    expect(isPaidAt(green, at('2026-10-01T07:00:00Z'), []).paidNow).toBe(true);
+  });
+
+  it('неделя: лятото е платена, зимата е безплатна (и следва понеделник 09:00)', () => {
+    expect(isPaidAt(green, at('2026-07-05T09:00:00Z'), []).paidNow).toBe(true); // 12:00 местно
+    const winter = isPaidAt(green, at('2026-12-06T10:00:00Z'), []);
+    expect(winter.paidNow).toBe(false);
+    expect(winter.nextPaidFrom).toBe('2026-12-07T07:00:00.000Z');
+  });
+
+  it('празник е безплатен и през лятото', () => {
+    const status = isPaidAt(green, at('2026-07-05T09:00:00Z'), [holiday('2026-07-05')]);
+    expect(status.paidNow).toBe(false);
+    expect(status.reason).toBe('HOLIDAY');
+  });
+
+  it('сезон, който минава през Нова година', () => {
+    const wrap: ZoneSchedule = {
+      ...GREEN_BURGAS,
+      weekly: { ...GREEN_BURGAS.weekly, mon: [] },
+      seasons: [{ from: '12-15', to: '01-15', weekly: EVERY_DAY.weekly }],
+    };
+    expect(isPaidAt(target(wrap), at('2027-01-10T10:00:00Z'), []).paidNow).toBe(true); // неделя
+    expect(isPaidAt(target(wrap), at('2026-12-20T10:00:00Z'), []).paidNow).toBe(true);
+    expect(isPaidAt(target(wrap), at('2026-12-06T10:00:00Z'), []).paidNow).toBe(false);
+  });
+});

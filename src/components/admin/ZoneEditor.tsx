@@ -11,6 +11,9 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { Loading, Spinner } from '@/components/ui/Spinner';
+import { MapErrorBoundary } from '@/components/map/MapErrorBoundary';
+import { useMapCapability } from '@/components/map/useMapCapability';
+import { ZoneBoundaryInput } from './ZoneBoundaryInput';
 import { ZoneBadge } from '@/components/ui/ZoneBadge';
 import { reloadZones } from '@/hooks/useZones';
 import { useI18n } from '@/i18n/client';
@@ -167,6 +170,10 @@ function ZoneFormView({
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [drawKey, setDrawKey] = useState(0);
+  // Без WebGL2 картата не се зарежда изобщо; ако тръгне и се провали — същият запасен вариант (текстово поле).
+  const capability = useMapCapability();
+  const [mapFailed, setMapFailed] = useState(false);
+  const mapMode = mapFailed ? 'fallback' : capability;
 
   const set = (patch: Partial<ZoneForm>) => setForm((f) => ({ ...f, ...patch }));
   const setDay = (day: Weekday, patch: Partial<DayForm>) =>
@@ -233,28 +240,46 @@ function ZoneFormView({
       {/* Карта */}
       <div className="order-first flex flex-col gap-4 xl:sticky xl:top-24 xl:order-none xl:col-start-2 xl:row-start-1 xl:self-start">
         <Section title={t('admin.form.polygon')}>
-          <p className="text-lg text-muted">{t('admin.form.drawHint')}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button variant={form.polygon ? 'secondary' : 'primary'} icon="pencil" onClick={() => setDrawKey((k) => k + 1)}>
-              {form.polygon ? t('admin.form.redraw') : t('admin.form.draw')}
-            </Button>
-            <p className="tabular text-lg font-semibold" aria-live="polite">
-              {t('admin.form.points', { n: polygonPoints })}
-            </p>
-          </div>
+          {mapMode === 'fallback' ? (
+            // Без WebGL2 (или картата не тръгна) — границата се въвежда като GeoJSON.
+            <ZoneBoundaryInput polygon={form.polygon} onChange={onPolygon} />
+          ) : (
+            <>
+              <p className="text-lg text-muted">{t('admin.form.drawHint')}</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <Button variant={form.polygon ? 'secondary' : 'primary'} icon="pencil" onClick={() => setDrawKey((k) => k + 1)}>
+                  {form.polygon ? t('admin.form.redraw') : t('admin.form.draw')}
+                </Button>
+                <p className="tabular text-lg font-semibold" aria-live="polite">
+                  {t('admin.form.points', { n: polygonPoints })}
+                </p>
+              </div>
+            </>
+          )}
           <ErrorText>{err('polygon')}</ErrorText>
-          <div className="h-[26rem] overflow-hidden rounded-2xl border-2 border-border xl:h-[calc(100dvh-20rem)] xl:min-h-[26rem]">
-            <ZoneDrawMap
-              polygon={form.polygon}
-              color={form.color}
-              others={others}
-              center={center}
-              zoom={zoom}
-              drawKey={drawKey}
-              onChange={onPolygon}
-              ariaLabel={t('admin.form.polygon')}
-            />
-          </div>
+          {mapMode === 'fallback' ? null : (
+            <div className="h-[26rem] overflow-hidden rounded-2xl border-2 border-border xl:h-[calc(100dvh-20rem)] xl:min-h-[26rem]">
+              {mapMode === 'checking' ? (
+                <div className="grid h-full w-full place-items-center bg-surface-2 text-muted">
+                  <Spinner size={32} />
+                </div>
+              ) : (
+                <MapErrorBoundary fallback={null} onError={() => setMapFailed(true)}>
+                  <ZoneDrawMap
+                    polygon={form.polygon}
+                    color={form.color}
+                    others={others}
+                    center={center}
+                    zoom={zoom}
+                    drawKey={drawKey}
+                    onChange={onPolygon}
+                    ariaLabel={t('admin.form.polygon')}
+                    onUnavailable={() => setMapFailed(true)}
+                  />
+                </MapErrorBoundary>
+              )}
+            </div>
+          )}
         </Section>
       </div>
 
