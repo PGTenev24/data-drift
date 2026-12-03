@@ -406,6 +406,7 @@ export const en: Messages = {
       dayFree: 'Free',
       dayPaid: 'Paid',
       holidaysFree: 'Free on public holidays',
+      downgradeWarning: 'This zone is checked against the official source. If you save a change to the price, working hours, SMS or boundary, it will become DEMO.',
       polygon: 'Zone boundary',
       drawHint: 'Press "Draw", then click on the map point by point. Finish the shape with a double-click. You can then move the points.',
       noMap: "The map can't be shown on this device. Enter the zone boundary as a GeoJSON polygon.",

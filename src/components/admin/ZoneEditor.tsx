@@ -19,6 +19,7 @@ import { reloadZones } from '@/hooks/useZones';
 import { useI18n } from '@/i18n/client';
 import { STEP_CHOICES, ZONE_COLOR_KEYS } from '@/lib/constants';
 import { formatMinutes } from '@/lib/session';
+import { statusAfterEdit } from '@/lib/zone-status';
 import type { FieldErrorKey } from '@/types/api';
 import type { ZoneColorKey, ZoneDTO } from '@/types/domain';
 import type { GeoJsonPolygon, LatLng } from '@/types/geo';
@@ -231,6 +232,14 @@ function ZoneFormView({
     setConfirmOpen(false);
     setGeneral(res.error);
   };
+
+  // Сверена зона, която тази форма би свалила до ДЕМО (същото правило като на сървъра).
+  const willDowngrade =
+    zone?.dataStatus === 'OFFICIAL' &&
+    (() => {
+      const next = buildInput(form);
+      return statusAfterEdit('OFFICIAL', zone, next) === 'DEMO';
+    })();
 
   const colorName = (k: ZoneColorKey) => COLOR_NAMES[k][locale];
   const smsError = err('sms') ?? null;
@@ -467,6 +476,12 @@ function ZoneFormView({
             onChange={(holidaysFree) => set({ holidaysFree })}
           />
         </Section>
+
+        {willDowngrade ? (
+          <Alert tone="warning" live>
+            {t('admin.form.downgradeWarning')}
+          </Alert>
+        ) : null}
 
         {general ? <Alert tone="danger" live title={t(general.messageKey)} /> : null}
 

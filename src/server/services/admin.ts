@@ -5,6 +5,7 @@ import { bboxOf } from '@/lib/geo';
 import { formatPlate } from '@/lib/plate';
 import { parseGeometryJson, parseScheduleJson, zoneInputSchema, zoneUpdateSchema } from '@/lib/schemas';
 import { addDays, sofiaParts, sofiaToUtc } from '@/lib/time';
+import { statusAfterEdit } from '@/lib/zone-status';
 import type { ZoneInput } from '@/types/api';
 import type {
   AdminActiveSession,
@@ -37,7 +38,7 @@ function validateZone<T>(schema: ZodType<T>, data: unknown): T {
 }
 
 /** Полетата на зоната във вида, в който се пазят в базата. */
-function zoneData(input: Omit<ZoneInput, 'color'> & { color: string }) {
+function zoneData(input: Omit<ZoneInput, 'color'> & { color: string }, dataStatus: 'OFFICIAL' | 'DEMO') {
   const bbox = bboxOf(input.polygon);
   const sms = input.supportsSms ? input.sms : null;
   return {
@@ -59,8 +60,7 @@ function zoneData(input: Omit<ZoneInput, 'color'> & { color: string }) {
     smsFormat: sms?.format ?? null,
     smsMinutesPerMessage: sms?.minutesPerMessage ?? null,
     isActive: input.isActive,
-    // Всяка зона, създадена или променена от админ, не е сверена с официален източник.
-    dataStatus: 'DEMO',
+    dataStatus,
   };
 }
 
@@ -77,7 +77,8 @@ export async function createZone(admin: AdminUser, body: unknown): Promise<ZoneD
   const municipality = await prisma.municipality.findUnique({ where: { id: admin.municipalityId } });
   if (!municipality) throw apiError('FORBIDDEN');
   const zone = await prisma.zone.create({
-    data: { ...zoneData(input), municipalityId: municipality.id, isDemo: municipality.isDemo },
+    // Нова зона от админ не е сверена с официален източник.
+    data: { ...zoneData(input, 'DEMO'), municipalityId: municipality.id, isDemo: municipality.isDemo },
     include: { municipality: true },
   });
   return toZoneDTO(zone, await getHolidays());
@@ -86,7 +87,7 @@ export async function createZone(admin: AdminUser, body: unknown): Promise<ZoneD
 export async function updateZone(admin: AdminUser, id: string, body: unknown): Promise<ZoneDTO> {
   const current = await ownedZone(admin, id);
   const patch = validateZone(zoneUpdateSchema, body);
-  const merged: unknown = {
+  const base = {
     name: current.name,
     nameEn: current.nameEn,
     color: current.color,
@@ -102,10 +103,16 @@ export async function updateZone(admin: AdminUser, id: string, body: unknown): P
         ? { number: current.smsNumber, format: current.smsFormat ?? '{plate}', minutesPerMessage: current.smsMinutesPerMessage ?? 60 }
         : null,
     isActive: current.isActive,
-    ...patch,
   };
+  const merged: unknown = { ...base, ...patch };
   const input = validateZone(zoneInputSchema, merged);
-  const zone = await prisma.zone.update({ where: { id }, data: zoneData(input), include: { municipality: true } });
+  // OFFICIAL → DEMO само при промяна на цена, работно време, SMS или граница.
+  const dataStatus = statusAfterEdit(
+    current.dataStatus === 'OFFICIAL' ? 'OFFICIAL' : 'DEMO',
+    base,
+    input,
+  );
+  const zone = await prisma.zone.update({ where: { id }, data: zoneData(input, dataStatus), include: { municipality: true } });
   return toZoneDTO(zone, await getHolidays());
 }
 

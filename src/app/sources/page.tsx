@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Page } from '@/components/layout/Page';
 import { Alert, Card, DemoChip, EmptyState } from '@/components/ui/Card';
 import { getT } from '@/i18n/server';
-import { BASEMAP_SOURCES, zoneSource } from '@/lib/data-sources';
+import { BASEMAP_SOURCES, sourceForZone } from '@/lib/data-sources';
 import { listZones } from '@/server/services/zones';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const LINK = 'text-primary underline underline-offset-4 break-all';
+/** Връзки с цел за докосване ≥ 44 px (min-h-14 = 56 px). */
+const LINK_BTN = `${LINK} inline-flex min-h-14 items-center`;
 
 export default async function SourcesPage() {
   const { t, locale } = await getT();
@@ -33,7 +35,7 @@ export default async function SourcesPage() {
         ) : (
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {zones.map((z) => {
-              const src = zoneSource(z.municipalitySlug, z.name);
+              const src = sourceForZone(z);
               const official = src.dataStatus === 'OFFICIAL';
               const kind =
                 src.kind === 'official'
@@ -70,7 +72,7 @@ export default async function SourcesPage() {
                             ? t('sources.takenOn', { date: src.takenAt, year: src.dataDate })
                             : t('sources.takenOnUndated', { date: src.takenAt })}
                         </p>
-                        <a href={src.url} target="_blank" rel="noopener noreferrer" className={LINK}>
+                        <a href={src.url} target="_blank" rel="noopener noreferrer" className={LINK_BTN}>
                           {t('sources.openSource')}
                         </a>
                       </>
@@ -91,7 +93,7 @@ export default async function SourcesPage() {
                         <ul className="flex flex-col">
                           {src.links.map((l) => (
                             <li key={l.url}>
-                              <a href={l.url} target="_blank" rel="noopener noreferrer" className={`${LINK} inline-flex min-h-12 items-center`}>
+                              <a href={l.url} target="_blank" rel="noopener noreferrer" className={LINK_BTN}>
                                 {en ? l.label.en : l.label.bg}
                               </a>
                             </li>
@@ -120,10 +122,10 @@ export default async function SourcesPage() {
             {BASEMAP_SOURCES.map((b) => (
               <li key={b.name}>
                 <p className="font-semibold">{b.name}</p>
-                <a href={b.terms} target="_blank" rel="noopener noreferrer" className={`${LINK} mr-4 inline-flex min-h-12 items-center`}>
+                <a href={b.terms} target="_blank" rel="noopener noreferrer" className={`${LINK_BTN} mr-4`}>
                   {t('sources.terms')}
                 </a>
-                <a href={b.attribution} target="_blank" rel="noopener noreferrer" className={`${LINK} inline-flex min-h-12 items-center`}>
+                <a href={b.attribution} target="_blank" rel="noopener noreferrer" className={LINK_BTN}>
                   {t('sources.attribution')}
                 </a>
               </li>
@@ -132,7 +134,7 @@ export default async function SourcesPage() {
         </Card>
       </section>
 
-      <Link href="/legal" className={`${LINK} inline-flex min-h-12 items-center`}>
+      <Link href="/legal" className={LINK_BTN}>
         {t('sources.legalLink')}
       </Link>
     </Page>

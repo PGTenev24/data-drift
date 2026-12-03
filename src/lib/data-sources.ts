@@ -259,6 +259,30 @@ export function zoneSource(municipalitySlug: string, zoneName: string): ZoneSour
   return ZONE_SOURCES[`${municipalitySlug}::${zoneName}`] ?? ADMIN;
 }
 
+/**
+ * Източникът за показване на /sources. Статусът идва САМО от dataStatus в базата, не от името:
+ * - OFFICIAL зона с известен източник → пълният запис (сверено, бележки, връзки);
+ * - DEMO зона, чието име съвпада с официален запис → само публичната информация за границата,
+ *   без „официално“, „сверено“, бележки и връзки към официалните правила;
+ * - OFFICIAL зона без известен запис → общ „официален“ запис без бележки и връзки (статусът е от базата).
+ */
+export function sourceForZone(zone: { municipalitySlug: string; name: string; dataStatus: 'OFFICIAL' | 'DEMO' }): ZoneSource {
+  const known = zoneSource(zone.municipalitySlug, zone.name);
+  if (zone.dataStatus === 'OFFICIAL') {
+    if (known.kind === 'official') return known;
+    if (known.kind === 'public') return { ...known, dataStatus: 'OFFICIAL' };
+    return { ...ADMIN, kind: 'official', boundary: null, dataStatus: 'OFFICIAL' };
+  }
+  if (known.kind === 'official') {
+    return {
+      ...ADMIN,
+      boundary: known.boundary,
+      dataStatus: 'DEMO',
+    };
+  }
+  return { ...known, dataStatus: 'DEMO', verifiedAt: null, officialAsOf: null };
+}
+
 /** Основата на картата — показва се на /sources. */
 export const BASEMAP_SOURCES = [
   {
