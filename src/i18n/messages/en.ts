@@ -4,7 +4,7 @@ export const en: Messages = {
   app: {
     name: 'ParkirayBG',
     tagline: 'Paid parking in every Bulgarian city — in one tap',
-    demoBanner: 'DEMO version: sample zones and prices, payments are not real.',
+    demoBanner: 'DEMO version: zones and prices follow municipal data, but payments are not real.',
   },
   nav: {
     main: 'Main navigation',
@@ -243,6 +243,7 @@ export const en: Messages = {
     paidUntil: 'Paid until {time}',
     expiredAt: 'Expired at {time}',
     extend: 'Extend by {duration}',
+    extendSection: 'Extend the parking',
     extendFor: 'Extend by {duration} · {amount}',
     extending: 'Extending…',
     extended: 'Extended until {time}',
@@ -454,6 +455,7 @@ export const en: Messages = {
     municipality: 'Municipality',
     source: 'Boundary source',
     takenOn: 'Taken on {date}; the data dates from {year}.',
+    takenOnUndated: 'Taken on {date}; the source gives no date.',
     kindPublic: 'Public source',
     kindInvented: 'DEMO — example boundary, not real',
     kindAdmin: 'Added by an administrator, not verified',
@@ -465,7 +467,7 @@ export const en: Messages = {
     notesTitle: 'Rules and notes',
     verifiedOn: 'Verified on {date}; official list as of {asOf}.',
     osmNote: 'Burgas zone boundaries are drawn from OpenStreetMap data — © OpenStreetMap contributors, ODbL licence (opendatacommons.org/licenses/odbl).',
-    priceNote: 'Prices, working hours and SMS numbers are DEMO — indicative unless verified against the official source.',
+    priceNote: 'Boundaries are approximate. Outside Burgas, prices, hours and SMS numbers come from the municipal websites as of 3 December 2026 but are DEMO (not verified line by line) and may have changed — check the signs on site.',
     openSource: 'Open the source',
     basemapTitle: 'Basemap',
     basemapText: 'The map is built with Esri\'s ArcGIS Maps SDK for JavaScript. Its basemap is Esri "World Street Map" (with an ArcGIS key: the "arcgis/streets" style) with data from OpenStreetMap contributors. The attribution ("Powered by Esri", the sources and © OpenStreetMap contributors) is at the bottom of the map.',

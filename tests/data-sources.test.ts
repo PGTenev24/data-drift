@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { zoneSource } from '@/lib/data-sources';
+import { ZONES } from '../prisma/seed-data';
+import { SOFIA_ZONES } from '../prisma/zones/sofia';
 
 describe('zoneSource', () => {
   it('Синя зона – Подзона 1..5 в София е от публичната ArcGIS карта', () => {
@@ -11,15 +13,35 @@ describe('zoneSource', () => {
     }
   });
 
-  it('измислените демо зони са означени като такива и нямат източник', () => {
-    const s = zoneSource('plovdiv', 'Синя зона');
-    expect(s.kind).toBe('invented');
-    expect(s.url).toBeNull();
-    expect(zoneSource('sofia', 'Зелена зона – Лозенец').kind).toBe('invented');
+  // Всяка зона в демо данните (всички осем града) трябва да има публичен източник с адрес —
+  // ако някой преименува зона в prisma/zones/, без да обнови data-sources.ts, тестът пада.
+  it('всяка зона във всички градове има източник: Бургас — официален, останалите — публичен', () => {
+    // 14 официални зони в Бургас (prisma/data/burgas-zones.json) + 71 демо зони в другите седем града.
+    expect(ZONES.length).toBe(85);
+    for (const z of ZONES) {
+      const s = zoneSource(z.municipality, z.name);
+      const kind = z.municipality === 'burgas' ? 'official' : 'public';
+      expect(s.kind, `${z.municipality} / ${z.name}`).toBe(kind);
+      expect(s.dataStatus, `${z.municipality} / ${z.name}`).toBe(z.dataStatus);
+      expect(s.url, z.name).toMatch(/^https:\/\//);
+    }
+  });
+
+  // Всяка подзона в демо данните за София трябва да е свързана с публичния източник —
+  // иначе страницата „Източници на данни“ би я показала като добавена от администратор.
+  it('всички подзони на София (сини и зелени) имат публичен източник', () => {
+    expect(SOFIA_ZONES.length).toBe(46);
+    for (const z of SOFIA_ZONES) {
+      const s = zoneSource('sofia', z.name);
+      expect(s.kind, z.name).toBe('public');
+      expect(s.url).toContain('b9250350ba9044b3b0b376d01d620db2');
+    }
+    expect(zoneSource('sofia', 'Зелена зона – Подзона 26 (част 4)').dataDate).toBe('2014–2018');
   });
 
   it('същото име в друга община не наследява източника на София', () => {
-    expect(zoneSource('varna', 'Синя зона – Подзона 1').kind).toBe('admin');
+    expect(zoneSource('varna', 'Синя зона – Подзона 1').url).not.toContain('b9250350ba9044b3b0b376d01d620db2');
+    expect(zoneSource('ruse', 'Синя зона – Подзона 1').kind).toBe('admin');
   });
 
   it('Бургас: 14 зони с официален източник, цена/часове/SMS от общината', () => {

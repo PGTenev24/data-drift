@@ -303,7 +303,7 @@ export function SessionClient({ id }: { id: string }) {
       ) : null}
 
       {active ? (
-        <section className="flex flex-col gap-4" aria-label={t('session.extend', { duration: '' })}>
+        <section className="flex flex-col gap-4" aria-label={t('session.extendSection')}>
           {session.canExtend && options && options.length > 0 && extendOption ? (
             <>
               {session.method === 'CARD' && options.length > 1 ? (

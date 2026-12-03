@@ -3,6 +3,7 @@
 import { signOut } from 'next-auth/react';
 import { useState } from 'react';
 import { api } from '@/client/api';
+import { clearPrivateCaches } from '@/client/offline';
 import { Alert } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -35,7 +36,9 @@ export function DeleteAccount({ email }: { email: string }) {
       setFailed(true);
       return;
     }
-    // Сесията вече сочи към несъществуващ потребител; изходът чисти бисквитката.
+    // Сесията вече сочи към несъществуващ потребител; изходът чисти бисквитката,
+    // а офлайн копията на страниците (с името на потребителя) се трият преди това.
+    await clearPrivateCaches();
     await signOut({ redirectTo: '/' });
   };
 

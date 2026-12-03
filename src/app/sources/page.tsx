@@ -66,7 +66,9 @@ export default async function SourcesPage() {
                       <>
                         <p>{en ? src.nameEn : src.name}</p>
                         <p className="text-muted">
-                          {t('sources.takenOn', { date: src.takenAt, year: src.dataDate ?? '' })}
+                          {src.dataDate
+                            ? t('sources.takenOn', { date: src.takenAt, year: src.dataDate })
+                            : t('sources.takenOnUndated', { date: src.takenAt })}
                         </p>
                         <a href={src.url} target="_blank" rel="noopener noreferrer" className={LINK}>
                           {t('sources.openSource')}

@@ -2,6 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import type { ZodType } from 'zod';
 import type { ApiErrorBody, ApiErrorCode, FieldErrorCode, FieldErrorKey } from '@/types/api';
+import { env } from './env';
 
 const STATUS: Record<ApiErrorCode, number> = {
   UNAUTHENTICATED: 401,
@@ -97,10 +98,38 @@ export async function readJson(req: Request): Promise<unknown> {
   }
 }
 
-/** Проста защита от прекалено много заявки (в паметта на процеса). */
+/** Твърда граница: в паметта има най-много толкова брояча. */
+export const MAX_BUCKETS = 10_000;
+/** Изтеклите броячи се чистят най-много веднъж на минута, а не при всяка заявка. */
+const PRUNE_EVERY_MS = 60_000;
+
+/**
+ * Проста защита от прекалено много заявки (в паметта на процеса — броячите са отделни за всеки
+ * сървърен процес; за демо и един сървър това е достатъчно).
+ */
 const buckets = new Map<string, { count: number; resetAt: number }>();
+let lastPrune = 0;
+
+/**
+ * Пази паметта ограничена, без да обхожда всички броячи при всяка заявка.
+ * Веднъж на минута маха изтеклите. Ако и тогава няма място за нов ключ, изхвърля най-стария:
+ * Map пази реда на добавяне, затова първият ключ е най-старият (O(1), без сортиране).
+ * Цената: при наводнение с нови ключове най-старият брояч се губи и започва отначало —
+ * обичайният компромис за ограничител в паметта.
+ */
+function makeRoom(key: string, now: number) {
+  if (now - lastPrune >= PRUNE_EVERY_MS) {
+    lastPrune = now;
+    for (const [k, v] of buckets) if (v.resetAt < now) buckets.delete(k);
+  }
+  if (buckets.has(key) || buckets.size < MAX_BUCKETS) return;
+  const oldest = buckets.keys().next().value;
+  if (oldest !== undefined) buckets.delete(oldest);
+}
+
 export function rateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
+  makeRoom(key, now);
   const b = buckets.get(key);
   if (!b || b.resetAt < now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });
@@ -111,10 +140,16 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
 }
 
 /**
- * IP на клиента за ограничаване на заявките. Първо x-real-ip (слага го платформата, напр. Vercel),
- * после последният адрес в x-forwarded-for (добавен от последния прокси, не от клиента).
+ * IP на клиента за ограничаване на заявките (вход и регистрация по адрес).
+ * Заглавните редове x-forwarded-for и x-real-ip може да ги изпрати и самият клиент — тогава всяка заявка
+ * би идвала от „нов“ адрес и ограничението не би работило. Затова им вярваме само зад доверен прокси
+ * (env.trustProxy) и четем само x-forwarded-for: Vercel го презаписва, за да не може IP да се подправи,
+ * а прокси, който добавя адрес накрая, слага последния — видения от него, не от клиента.
+ * Без доверен прокси всички заявки делят един брояч „local“ (както и досега на лаптоп без прокси).
+ * @param req Заявката.
+ * @param trusted Дали има доверен прокси (по подразбиране от настройките; параметър заради тестовете).
  */
-export const clientIp = (req: Request) =>
-  req.headers.get('x-real-ip')?.trim() ||
-  req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
-  'local';
+export function clientIp(req: Request, trusted = env.trustProxy): string {
+  if (!trusted) return 'local';
+  return req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local';
+}

@@ -20,6 +20,14 @@ export const env = {
   get ignoreSchedule() {
     return flag(process.env.DEMO_IGNORE_SCHEDULE);
   },
+  /**
+   * Пред приложението има доверен прокси, който сам слага IP-то на клиента в x-forwarded-for.
+   * TRUST_PROXY=true е изричното включване. VERCEL=1 Vercel слага сам, но само ако в проекта е
+   * разрешен достъпът до системните променливи — затова в README пише да се зададе TRUST_PROXY.
+   */
+  get trustProxy() {
+    return flag(process.env.TRUST_PROXY) || flag(process.env.VERCEL);
+  },
   /** ArcGIS API ключ за официалния Esri basemap сервис. Празно → публичните плочки (само за разработка и демо). */
   get arcgisApiKey() {
     return process.env.ARCGIS_API_KEY?.trim() || null;

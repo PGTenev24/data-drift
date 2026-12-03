@@ -1,43 +1,34 @@
-// Демо данни. Инсталацията е демо (isDemo = true, плащането с карта е mock), но 14-те зони на Бургас
-// са с официални цена, часове и SMS номера (dataStatus = 'OFFICIAL'). София, Пловдив и Варна са примерни (DEMO).
+// Демо данни. Инсталацията е демо (isDemo = true, плащането с карта е mock).
+// Бургас: 14-те платени зони са с официални цена, часове и SMS номера (dataStatus = 'OFFICIAL'), от
+// prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones). Другите градове са в prisma/zones/<град>.ts
+// (границите и тарифите са по данни на общините, но в приложението са DEMO — не са сверени ред по ред).
+// Ако JSON файлът липсва, Бургас пада към prisma/zones/burgas.ts (11 зони, DEMO).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Position } from '../src/types/geo';
 import type { ZoneSchedule } from '../src/types/schedule';
+import { BLAGOEVGRAD_ZONES } from './zones/blagoevgrad';
+import { BURGAS_ZONES as BURGAS_FALLBACK_ZONES } from './zones/burgas';
+import { MUNICIPALITIES as CITY_MUNICIPALITIES, type SeedZone as CitySeedZone } from './zones/common';
+import { PLOVDIV_ZONES } from './zones/plovdiv';
+import { RUSE_ZONES } from './zones/ruse';
+import { SHUMEN_ZONES } from './zones/shumen';
+import { SOFIA_ZONES } from './zones/sofia';
+import { STARA_ZAGORA_ZONES } from './zones/stara-zagora';
+import { VARNA_ZONES } from './zones/varna';
 
 export const DEMO_PASSWORD = 'demo1234';
 
-/** Бургас е основният град и е първи в списъка. Центърът/мащабът е като HOME_CITY в src/lib/constants.ts. */
+/**
+ * Бургас е основният град и е първи в списъка; центърът/мащабът му е като HOME_CITY в src/lib/constants.ts.
+ * Останалите общини са от prisma/zones/common.ts.
+ */
 export const MUNICIPALITIES = [
   { slug: 'burgas', name: 'Бургас', nameEn: 'Burgas', centerLat: 42.4965, centerLng: 27.4765, zoom: 15 },
-  { slug: 'sofia', name: 'София', nameEn: 'Sofia', centerLat: 42.6966, centerLng: 23.3215, zoom: 15 },
-  { slug: 'plovdiv', name: 'Пловдив', nameEn: 'Plovdiv', centerLat: 42.144, centerLng: 24.749, zoom: 15 },
-  { slug: 'varna', name: 'Варна', nameEn: 'Varna', centerLat: 43.205, centerLng: 27.91, zoom: 15 },
+  ...CITY_MUNICIPALITIES.filter((m) => m.slug !== 'burgas'),
 ] as const;
 
 const range = (from: string, to: string) => [{ from, to }] as ZoneSchedule['weekly']['mon'];
-
-/** Сини зони: пон–пет 08:30–19:30, събота 10:00–18:00, неделя безплатно. */
-const BLUE: ZoneSchedule = {
-  timeZone: 'Europe/Sofia',
-  weekly: {
-    mon: range('08:30', '19:30'), tue: range('08:30', '19:30'), wed: range('08:30', '19:30'),
-    thu: range('08:30', '19:30'), fri: range('08:30', '19:30'), sat: range('10:00', '18:00'), sun: [],
-  },
-  freeOnPublicHolidays: true,
-  extraFreeDates: [],
-};
-
-/** Зелени и жълти зони: пон–пет 08:30–18:30, събота и неделя безплатно. */
-const GREEN: ZoneSchedule = {
-  timeZone: 'Europe/Sofia',
-  weekly: {
-    mon: range('08:30', '18:30'), tue: range('08:30', '18:30'), wed: range('08:30', '18:30'),
-    thu: range('08:30', '18:30'), fri: range('08:30', '18:30'), sat: [], sun: [],
-  },
-  freeOnPublicHolidays: true,
-  extraFreeDates: [],
-};
 
 /** Бургас — официално работно време (ОП „Транспорт“, ред „към 07.05.2024“). Само работни дни; празниците са безплатни. */
 const BLUE_BURGAS: ZoneSchedule = {
@@ -65,18 +56,7 @@ const GREEN_BURGAS: ZoneSchedule = {
   ],
 };
 
-export interface SeedZone {
-  municipality: (typeof MUNICIPALITIES)[number]['slug'];
-  name: string;
-  nameEn: string;
-  color: 'blue' | 'green' | 'yellow';
-  priceCentsPerHour: number;
-  stepMinutes: number;
-  maxMinutes: number;
-  sms: string | null;
-  direct: boolean;
-  schedule: ZoneSchedule;
-  ring: Position[];
+export interface SeedZone extends CitySeedZone {
   /** 'OFFICIAL' = сверено с официален източник; иначе примерни данни. */
   dataStatus: 'OFFICIAL' | 'DEMO';
   district?: string;
@@ -84,70 +64,6 @@ export interface SeedZone {
   shortName?: string;
   shortNameEn?: string;
 }
-
-const close = (pts: Position[]): Position[] => [...pts, pts[0]];
-
-const DEMO_ZONES: Omit<SeedZone, 'dataStatus'>[] = [
-  // Истинските подзони 1–5 на Синята зона в София. Контурите са от публичната ArcGIS карта
-  // на Sofia Traffic (акаунт SofiaTraffik) „Зони за платено паркиране в София“ (слой BlueZone, данни от 2014 г.):
-  // https://www.arcgis.com/home/item.html?id=b9250350ba9044b3b0b376d01d620db2
-  // Цената, часовете и SMS номерът са примерни, както при останалите демо зони.
-  {
-    municipality: 'sofia', name: 'Синя зона – Подзона 1', nameEn: 'Blue zone – Subzone 1', color: 'blue',
-    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
-    ring: [[23.315692, 42.698866], [23.321774, 42.697804], [23.323903, 42.697553], [23.324244, 42.697203], [23.325852, 42.696496], [23.323669, 42.694436], [23.323445, 42.694568], [23.319205, 42.695097], [23.315261, 42.694753], [23.315225, 42.697289], [23.315692, 42.698866]],
-  },
-  {
-    municipality: 'sofia', name: 'Синя зона – Подзона 2', nameEn: 'Blue zone – Subzone 2', color: 'blue',
-    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
-    ring: [[23.319205, 42.695097], [23.320813, 42.694918], [23.318028, 42.686255], [23.313986, 42.689491], [23.315261, 42.694753], [23.319205, 42.695097]],
-  },
-  {
-    municipality: 'sofia', name: 'Синя зона – Подзона 3', nameEn: 'Blue zone – Subzone 3', color: 'blue',
-    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
-    ring: [[23.322106, 42.694753], [23.322852, 42.693677], [23.324693, 42.691643], [23.328925, 42.688137], [23.328278, 42.687609], [23.321163, 42.685839], [23.318028, 42.686255], [23.320813, 42.694918], [23.322106, 42.694753]],
-  },
-  {
-    municipality: 'sofia', name: 'Синя зона – Подзона 4', nameEn: 'Blue zone – Subzone 4', color: 'blue',
-    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
-    ring: [[23.325879, 42.69649], [23.334332, 42.693175], [23.334009, 42.692304], [23.328925, 42.688137], [23.324693, 42.691643], [23.322852, 42.693677], [23.322106, 42.694753], [23.323445, 42.694568], [23.323669, 42.694436], [23.325879, 42.69649]],
-  },
-  {
-    municipality: 'sofia', name: 'Синя зона – Подзона 5', nameEn: 'Blue zone – Subzone 5', color: 'blue',
-    priceCentsPerHour: 200, stepMinutes: 30, maxMinutes: 120, sms: '1901', direct: true, schedule: BLUE,
-    ring: [[23.334701, 42.698675], [23.335231, 42.696925], [23.335509, 42.696866], [23.335635, 42.696668], [23.335518, 42.69649], [23.335231, 42.696424], [23.334332, 42.693175], [23.325852, 42.696496], [23.324244, 42.697203], [23.323903, 42.697553], [23.334701, 42.698675]],
-  },
-  {
-    municipality: 'sofia', name: 'Зелена зона – Оборище', nameEn: 'Green zone – Oborishte', color: 'green',
-    priceCentsPerHour: 100, stepMinutes: 30, maxMinutes: 240, sms: '1902', direct: true, schedule: GREEN,
-    ring: close([[23.333, 42.701], [23.347, 42.7], [23.354, 42.6935], [23.347, 42.687], [23.335, 42.688], [23.339, 42.695]]),
-  },
-  {
-    municipality: 'sofia', name: 'Зелена зона – Лозенец', nameEn: 'Green zone – Lozenets', color: 'green',
-    priceCentsPerHour: 100, stepMinutes: 30, maxMinutes: 240, sms: '1902', direct: true, schedule: GREEN,
-    ring: close([[23.32, 42.6855], [23.335, 42.688], [23.3385, 42.68], [23.326, 42.6755], [23.315, 42.679]]),
-  },
-  {
-    municipality: 'plovdiv', name: 'Синя зона', nameEn: 'Blue zone', color: 'blue', priceCentsPerHour: 120,
-    stepMinutes: 30, maxMinutes: 120, sms: '1903', direct: true, schedule: BLUE,
-    ring: close([[24.742, 42.15], [24.754, 42.1495], [24.758, 42.144], [24.754, 42.139], [24.744, 42.1385], [24.74, 42.144]]),
-  },
-  {
-    municipality: 'plovdiv', name: 'Зелена зона', nameEn: 'Green zone', color: 'green', priceCentsPerHour: 100,
-    stepMinutes: 30, maxMinutes: 240, sms: null, direct: true, schedule: GREEN,
-    ring: close([[24.754, 42.1495], [24.765, 42.15], [24.769, 42.144], [24.764, 42.139], [24.754, 42.139], [24.758, 42.144]]),
-  },
-  {
-    municipality: 'varna', name: 'Синя зона', nameEn: 'Blue zone', color: 'blue', priceCentsPerHour: 120,
-    stepMinutes: 30, maxMinutes: 120, sms: '1905', direct: true, schedule: BLUE,
-    ring: close([[27.904, 43.2085], [27.917, 43.209], [27.921, 43.204], [27.915, 43.1995], [27.904, 43.2], [27.901, 43.2045]]),
-  },
-  {
-    municipality: 'varna', name: 'Зелена зона', nameEn: 'Green zone', color: 'green', priceCentsPerHour: 100,
-    stepMinutes: 60, maxMinutes: 240, sms: '1906', direct: false, schedule: GREEN,
-    ring: close([[27.892, 43.208], [27.904, 43.2085], [27.901, 43.2045], [27.904, 43.2], [27.893, 43.1995], [27.889, 43.204]]),
-  },
-];
 
 /** Формата на prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones). */
 interface BurgasZonesFile {
@@ -177,7 +93,7 @@ const burgasFile = loadBurgasFile();
 export const BURGAS_DEMO_POINT: Position | null = burgasFile?.demoPoint ?? null;
 
 /** 14-те платени зони на Бургас: официални цена (1,00 €/ч), часове и SMS (1356 синя, 1357 зелена). */
-export const BURGAS_ZONES: SeedZone[] = (burgasFile?.zones ?? []).map((z) => ({
+const BURGAS_OFFICIAL_ZONES: SeedZone[] = (burgasFile?.zones ?? []).map((z) => ({
   municipality: 'burgas',
   name: z.name,
   nameEn: z.nameEn,
@@ -197,9 +113,24 @@ export const BURGAS_ZONES: SeedZone[] = (burgasFile?.zones ?? []).map((z) => ({
   shortNameEn: z.shortNameEn,
 }));
 
+/** Зоните на Бургас: официалните от JSON, а без него — резервните от prisma/zones/burgas.ts като DEMO. */
+export const BURGAS_ZONES: SeedZone[] =
+  BURGAS_OFFICIAL_ZONES.length > 0
+    ? BURGAS_OFFICIAL_ZONES
+    : BURGAS_FALLBACK_ZONES.map((z): SeedZone => ({ ...z, dataStatus: 'DEMO' }));
+
+const demo = (zones: CitySeedZone[]) => zones.map((z): SeedZone => ({ ...z, dataStatus: 'DEMO' }));
+
+/** Всички зони: първо Бургас (там са и демо паркиранията), после другите градове. */
 export const ZONES: SeedZone[] = [
   ...BURGAS_ZONES,
-  ...DEMO_ZONES.map((z): SeedZone => ({ ...z, dataStatus: 'DEMO' })),
+  ...demo(SOFIA_ZONES),
+  ...demo(PLOVDIV_ZONES),
+  ...demo(VARNA_ZONES),
+  ...demo(STARA_ZAGORA_ZONES),
+  ...demo(RUSE_ZONES),
+  ...demo(SHUMEN_ZONES),
+  ...demo(BLAGOEVGRAD_ZONES),
 ];
 
 /** Официални празници по Кодекса на труда (вкл. отместените, когато се падат в почивен ден). */

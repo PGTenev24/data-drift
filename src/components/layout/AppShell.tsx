@@ -4,10 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import type { ReactNode } from 'react';
+import { clearPrivateCaches } from '@/client/offline';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey } from '@/i18n';
 import type { SessionUser } from '@/types/domain';
+
+/** Само това, което шапката показва. Имейл и id не стигат до браузъра (и до офлайн кеша). */
+export type ShellUser = Pick<SessionUser, 'name' | 'role'>;
 
 interface NavItem {
   href: string;
@@ -22,7 +26,7 @@ const MAIN: NavItem[] = [
   { href: '/settings', label: 'nav.settings', icon: 'settings' },
 ];
 
-function roleItems(user: SessionUser | null): NavItem[] {
+function roleItems(user: ShellUser | null): NavItem[] {
   const items: NavItem[] = [];
   if (user?.role === 'admin') items.push({ href: '/admin', label: 'nav.admin', icon: 'chart' });
   if (user?.role === 'admin' || user?.role === 'inspector') {
@@ -42,7 +46,7 @@ function Logo() {
   );
 }
 
-export function AppShell({ user, children }: { user: SessionUser | null; children: ReactNode }) {
+export function AppShell({ user, children }: { user: ShellUser | null; children: ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const extra = roleItems(user);
@@ -100,7 +104,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
                 <span className="hidden max-w-48 truncate text-lg text-muted md:inline">{user.name}</span>
                 <button
                   type="button"
-                  onClick={() => signOut({ redirectTo: '/' })}
+                  onClick={() => void clearPrivateCaches().finally(() => signOut({ redirectTo: '/' }))}
                   className="flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
                 >
                   <Icon name="logout" size={20} />

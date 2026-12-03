@@ -2,7 +2,7 @@ export const bg = {
   app: {
     name: 'ПаркирайБГ',
     tagline: 'Платено паркиране във всеки град — с едно докосване',
-    demoBanner: 'ДЕМО версия: примерни зони и цени, плащанията не са истински.',
+    demoBanner: 'ДЕМО версия: зоните и цените са по данни на общините, но плащанията не са истински.',
   },
   nav: {
     main: 'Основна навигация',
@@ -241,6 +241,7 @@ export const bg = {
     paidUntil: 'Платено до {time}',
     expiredAt: 'Изтече в {time}',
     extend: 'Удължи с {duration}',
+    extendSection: 'Удължаване на паркирането',
     extendFor: 'Удължи с {duration} · {amount}',
     extending: 'Удължаване…',
     extended: 'Удължено до {time}',
@@ -452,6 +453,7 @@ export const bg = {
     municipality: 'Община',
     source: 'Източник на границата',
     takenOn: 'Взета на {date}; данните са от {year} г.',
+    takenOnUndated: 'Взета на {date}; източникът не посочва дата.',
     kindPublic: 'Публичен източник',
     kindInvented: 'ДЕМО — примерна граница, не е истинска',
     kindAdmin: 'Добавена от администратор, не е сверена',
@@ -463,7 +465,7 @@ export const bg = {
     notesTitle: 'Правила и бележки',
     verifiedOn: 'Сверено на {date}; официален ред към {asOf}.',
     osmNote: 'Границите на зоните в Бургас са начертани по данни от OpenStreetMap — © OpenStreetMap contributors, лиценз ODbL (opendatacommons.org/licenses/odbl).',
-    priceNote: 'Цени, работно време и SMS номера са ДЕМО — ориентировъчни, освен ако не са сверени с официалния източник.',
+    priceNote: 'Границите са ориентировъчни. Извън Бургас цените, часовете и SMS номерата са от сайтовете на общините към 3 декември 2026 г., но са ДЕМО (не са сверени ред по ред) и може да са се променили — проверявай табелите на място.',
     openSource: 'Отвори източника',
     basemapTitle: 'Основа на картата',
     basemapText: 'Картата е направена с ArcGIS Maps SDK for JavaScript на Esri. Основата ѝ е „World Street Map“ на Esri (с ArcGIS ключ — стилът „arcgis/streets“) с данни на сътрудниците на OpenStreetMap. Авторството („Powered by Esri“, източниците и © OpenStreetMap contributors) е долу на картата.',
