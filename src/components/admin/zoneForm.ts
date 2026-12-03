@@ -33,6 +33,11 @@ export interface ZoneForm {
   days: Record<Weekday, DayForm>;
   holidaysFree: boolean;
   extraFreeDates: IsoDate[];
+  /**
+   * Сезонните графици на зоната (напр. лятото на Зелената зона в Бургас). Формата не ги редактира, но ги
+   * пази: иначе всеки запис би изтрил лятното работно време и би свалил официална зона до ДЕМО.
+   */
+  seasons?: ZoneSchedule['seasons'];
   polygon: ZoneGeometry | null;
 }
 
@@ -92,6 +97,7 @@ export function formFromZone(z: ZoneDTO): ZoneForm {
     days: daysFrom(z.schedule.weekly),
     holidaysFree: z.schedule.freeOnPublicHolidays,
     extraFreeDates: z.schedule.extraFreeDates,
+    ...(z.schedule.seasons?.length ? { seasons: z.schedule.seasons } : {}),
     polygon: z.polygon,
   };
 }
@@ -117,7 +123,13 @@ function buildSchedule(f: ZoneForm): ZoneSchedule {
       return [d, ranges];
     }),
   ) as ZoneSchedule['weekly'];
-  return { timeZone: 'Europe/Sofia', weekly, freeOnPublicHolidays: f.holidaysFree, extraFreeDates: f.extraFreeDates };
+  return {
+    timeZone: 'Europe/Sofia',
+    weekly,
+    freeOnPublicHolidays: f.holidaysFree,
+    extraFreeDates: f.extraFreeDates,
+    ...(f.seasons?.length ? { seasons: f.seasons } : {}),
+  };
 }
 
 /** Данните за API-то. Без начертана зона полигонът е празен (проверката го отхвърля). */
