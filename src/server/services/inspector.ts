@@ -1,6 +1,6 @@
 import 'server-only';
 import { INSPECTOR_EXPIRED_WINDOW_MINUTES } from '@/lib/constants';
-import { formatPlate, isValidBgPlate, isValidForeignPlate, normalizePlate } from '@/lib/plate';
+import { checkAnyPlate, formatPlate } from '@/lib/plate';
 import type { InspectorCheckResult, InspectorVerdict, PaymentMethod, SessionUser } from '@/types/domain';
 import { prisma } from '../db';
 import { iso, sessionInclude, toZoneSummary, type SessionFull } from '../dto';
@@ -22,10 +22,8 @@ export async function checkPlateForInspector(
   user: SessionUser,
   input: { plate: string; zoneId?: string },
 ): Promise<InspectorCheckResult> {
-  const plate = normalizePlate(input.plate);
-  if (!isValidBgPlate(plate) && !isValidForeignPlate(plate)) {
-    throw apiError('INVALID_PLATE', { plate: 'fields.invalidPlate' });
-  }
+  const { ok, plate } = checkAnyPlate(input.plate);
+  if (!ok) throw apiError('INVALID_PLATE', { plate: 'fields.invalidPlate' });
 
   const now = new Date();
   const scope = {

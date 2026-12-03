@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BG_REGION_CODES,
+  checkAnyPlate,
   checkPlate,
   formatPlate,
   isValidBgPlate,
@@ -86,5 +87,21 @@ describe('checkPlate', () => {
     expect(checkPlate('!!', true).ok).toBe(false);
     expect(checkPlate('', true).ok).toBe(false);
     expect(checkPlate('A', true).ok).toBe(false);
+  });
+});
+
+// Контрольорът приема и български, и чужди номера.
+describe('checkAnyPlate', () => {
+  it('accepts a Bulgarian plate written in Cyrillic', () => {
+    expect(checkAnyPlate('св 1234 ав')).toEqual({ ok: true, plate: 'CB1234AB' });
+  });
+
+  it('accepts a foreign plate', () => {
+    expect(checkAnyPlate('de 123 45')).toEqual({ ok: true, plate: 'DE12345' });
+  });
+
+  it('rejects garbage', () => {
+    expect(checkAnyPlate('!!').ok).toBe(false);
+    expect(checkAnyPlate('').ok).toBe(false);
   });
 });

@@ -238,7 +238,7 @@ export interface CreateSessionResponse {
   next: PaymentNextStep;
 }
 
-/** GET /api/sessions/active — влязъл. Всички ACTIVE (+ PENDING < 30 мин) сесии на потребителя, сортирани по endAt. */
+/** GET /api/sessions/active — влязъл. Всички ACTIVE (+ PENDING < PENDING_TTL_MINUTES) сесии на потребителя, сортирани по endAt. */
 export interface ActiveSessionsResponse {
   sessions: SessionDTO[];
   serverNow: string;
@@ -265,10 +265,9 @@ export interface SessionResponse {
   session: SessionDTO;
 }
 
-/** POST /api/sessions/:id/extend — влязъл, само своя. method по подразбиране = session.method. */
+/** POST /api/sessions/:id/extend — влязъл, само своя. Начинът на плащане е винаги този на паркирането. */
 export interface ExtendSessionRequest {
   minutes: number;
-  method?: PaymentMethod;
   idempotencyKey: string;
 }
 export type ExtendSessionResponse = CreateSessionResponse;

@@ -64,7 +64,7 @@ async function checkAttribution(page: Page, scroll: boolean) {
   await expectFullyVisible(esri, 'Атрибуцията на Esri', scroll);
 
   const osm = page.locator('.map-osm-credit a[href="https://www.openstreetmap.org/copyright"]').first();
-  await expect(osm).toHaveText('© OpenStreetMap contributors', scroll);
+  await expect(osm).toHaveText('© OpenStreetMap contributors');
   await expectFullyVisible(osm, '© OpenStreetMap contributors', scroll);
 }
 

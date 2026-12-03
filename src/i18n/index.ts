@@ -21,9 +21,22 @@ function lookup(messages: Messages, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
+/**
+ * Единствено и множествено число: текст „{n} зона|{n} зони“ дава първата форма за 1 и втората
+ * за всичко друго. Формата се избира с Intl.PluralRules по {n}; българският и английският имат
+ * точно две форми (one и other). Без {n} се ползва множественото число.
+ */
+function pickPluralForm(locale: Locale, text: string, vars?: Vars): string {
+  if (!text.includes('|')) return text;
+  const [one, other] = text.split('|');
+  const n = vars?.n;
+  return typeof n === 'number' && new Intl.PluralRules(locale).select(n) === 'one' ? one : other;
+}
+
 /** Превод с {променливи}. Непознат ключ → самият ключ (вижда се веднага при разработка). */
 export function translate(locale: Locale, key: MessageKey | string, vars?: Vars): string {
-  const text = lookup(DICTIONARIES[locale], key) ?? lookup(DICTIONARIES.bg, key) ?? key;
+  const raw = lookup(DICTIONARIES[locale], key) ?? lookup(DICTIONARIES.bg, key) ?? key;
+  const text = pickPluralForm(locale, raw, vars);
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
 }

@@ -9,7 +9,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey, TFunction } from '@/i18n';
-import { checkPlate, formatPlate, normalizePlate } from '@/lib/plate';
+import { checkAnyPlate, formatPlate, normalizePlate } from '@/lib/plate';
 import { formatTime } from '@/lib/time';
 import type { InspectorCheckResult, Locale } from '@/types/domain';
 import { ResultCard } from './ResultCard';
@@ -34,7 +34,7 @@ export function InspectorClient() {
 
   /** Проверява номер; след отговор полето се изчиства и фокусът се връща в него. */
   async function run(raw: string) {
-    const check = checkPlate(raw);
+    const check = checkAnyPlate(raw);
     if (!check.ok) {
       setFieldError(t('fields.invalidPlate'));
       focusInput();

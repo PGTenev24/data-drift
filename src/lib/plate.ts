@@ -47,6 +47,15 @@ export function checkPlate(input: string, isForeign = false): PlateCheck {
   return { ok, plate };
 }
 
+/**
+ * Проверка за контрольора: приема и български, и чужд номер, защото шофьорите могат да
+ * добавят и двата вида. Същото правило ползват екранът и сървърът.
+ */
+export function checkAnyPlate(input: string): PlateCheck {
+  const plate = normalizePlate(input);
+  return { ok: isValidBgPlate(plate) || isValidForeignPlate(plate), plate };
+}
+
 /** „CB1234AB“ → „CB 1234 AB“. Чужди или непознати номера се връщат както са. */
 export function formatPlate(plate: string): string {
   const parts = parseBgPlate(plate);

@@ -137,7 +137,13 @@ export const vehicleUpdateSchema = vehicleCreateSchema.partial();
 /* ───────────── Паркиране ───────────── */
 
 const method = z.enum(['SMS', 'CARD'], e('invalidChoice'));
-const idempotencyKey = z.string().min(8, e('required')).max(100, e('tooLong'));
+// Ключът за повторна заявка: само букви, цифри и тирета (както crypto.randomUUID()).
+// Без „:“ не може да съвпадне с ключовете, които сървърът сам прави („<ключ>:start“).
+const idempotencyKey = z
+  .string()
+  .min(8, e('required'))
+  .max(100, e('tooLong'))
+  .regex(/^[A-Za-z0-9-]+$/, e('invalidChoice'));
 
 export const latLngSchema = z.object({
   lat: z.number().min(-90).max(90),
@@ -160,9 +166,9 @@ export const createSessionSchema = z.object({
   idempotencyKey,
 });
 
+/** Удължаване: без избор на начин на плащане — винаги е този на самото паркиране. */
 export const extendSessionSchema = z.object({
   minutes: z.number().int(e('invalidNumber')).positive(e('invalidNumber')),
-  method: method.optional(),
   idempotencyKey,
 });
 

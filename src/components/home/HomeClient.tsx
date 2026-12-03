@@ -16,8 +16,8 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { useLiveZones } from '@/hooks/useLiveZones';
 import { useZones } from '@/hooks/useZones';
 import { useI18n } from '@/i18n/client';
-import { HOME_CITY, DEMO_LOCATION } from '@/lib/constants';
-import { findZoneAt, labelPoint } from '@/lib/geo';
+import { HOME_CITY, DEMO_LOCATION, GPS_TOLERANCE_METERS } from '@/lib/constants';
+import { findZoneNear, labelPoint } from '@/lib/geo';
 import type { LocationSource } from '@/types/geo';
 
 export function HomeClient({ top }: { top?: ReactNode }) {
@@ -80,7 +80,11 @@ export function HomeClient({ top }: { top?: ReactNode }) {
   const position = demo ? demoPoint : geo.point;
   const source: LocationSource = demo ? 'DEMO' : 'GPS';
 
-  const detected = useMemo(() => (zones && position ? findZoneAt(zones, position) : null), [zones, position]);
+  // Същият толеранс като на сървъра: точка на няколко метра извън ръба пак намира зоната.
+  const detected = useMemo(
+    () => (zones && position ? findZoneNear(zones, position, GPS_TOLERANCE_METERS) : null),
+    [zones, position],
+  );
   const manual = useMemo(() => zones?.find((z) => z.id === manualId) ?? null, [zones, manualId]);
   const selected = manual ?? detected;
 

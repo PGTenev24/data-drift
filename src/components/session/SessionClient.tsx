@@ -15,9 +15,8 @@ import { useConfig, useNow } from '@/hooks/useConfig';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey } from '@/i18n';
-import { SMS_UNDO_MS } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
-import { formatMinutes } from '@/lib/session';
+import { formatMinutes, isSmsUndoWindow } from '@/lib/session';
 import { buildSmsBody, buildSmsHref } from '@/lib/sms';
 import { formatDateTime, formatTime } from '@/lib/time';
 import type { DurationOption, PaymentDTO, SessionDTO } from '@/types/domain';
@@ -208,7 +207,7 @@ export function SessionClient({ id }: { id: string }) {
   const name = locale === 'en' && session.zone.nameEn ? session.zone.nameEn : session.zone.name;
   const city = locale === 'en' ? session.zone.municipalityNameEn : session.zone.municipalityName;
   const active = session.status === 'ACTIVE';
-  const smsUndo = session.method === 'SMS' && active && now.getTime() - new Date(session.startAt).getTime() < SMS_UNDO_MS;
+  const smsUndo = active && isSmsUndoWindow(session.method, session.startAt, now);
   const extendOption = options?.find((o) => o.minutes === extendMinutes) ?? null;
 
   return (
