@@ -3,18 +3,18 @@ import type { LegalContent } from './types';
 export const legalEn: LegalContent = {
   title: 'Legal information',
   intro:
-    'ParkiraiBG is a demonstration app. This page explains briefly and plainly who owns what, what data we keep, what we store in your browser and the terms of use.',
-  updated: 'Last updated: 1 December 2026.',
+    'Parkni is a demonstration app. This page explains briefly and plainly who owns what, what data we keep, what we store in your browser and the terms of use.',
+  updated: 'Last updated: 3 December 2026.',
   tocLabel: 'Contents',
   sections: [
     {
       id: 'copyright',
       title: 'Copyright',
       blocks: [
-        { type: 'p', text: '© 2026 ПаркирайБГ. All rights reserved.' },
+        { type: 'p', text: '© 2026 Parkni. All rights reserved.' },
         {
           type: 'p',
-          text: 'This covers our code, design, texts and logo. Map data belongs to its owners (Esri and OpenStreetMap contributors) and is used under their licenses and terms. Zone boundaries taken from public sources belong to their publishers; see [Data sources](/sources).',
+          text: 'This covers our code, design, texts and logo. Map data belongs to its owners (OpenStreetMap contributors, OpenMapTiles and OpenFreeMap) and is used under their licenses and terms. Zone boundaries taken from public sources belong to their publishers; see [Data sources](/sources).',
         },
         {
           type: 'p',
@@ -30,19 +30,19 @@ export const legalEn: LegalContent = {
         {
           type: 'ul',
           items: [
-            'The maps are built with Esri\'s ArcGIS Maps SDK for JavaScript (`@arcgis/core`, Esri license — [terms](https://www.esri.com/en-us/legal/terms/full-master-agreement)). The basemap is Esri "World Street Map" (with an ArcGIS key: the "arcgis/streets" style). It is used under the Esri terms with attribution as required by the [Esri attribution rules](https://developers.arcgis.com/documentation/esri-and-data-attribution/). The attribution ("Powered by Esri" and the sources) is shown at the bottom of the map.',
-            'Part of the basemap data is © OpenStreetMap contributors, used under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). See [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).',
+            'The maps are built with [MapLibre GL JS](https://maplibre.org/) (BSD-3-Clause licence); zone drawing in the admin panel uses [terra-draw](https://github.com/JamesLMilner/terra-draw) (MIT licence). The basemap is [OpenFreeMap](https://openfreemap.org/): free vector tiles in the [OpenMapTiles](https://www.openmaptiles.org/) schema, with no key and no account ([terms](https://openfreemap.org/tos/)). The attribution ("OpenFreeMap © OpenMapTiles Data from © OpenStreetMap contributors") is always visible at the bottom left of the map.',
+            'The map data is © OpenStreetMap contributors, used under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/). See [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).',
           ],
         },
         { type: 'h3', text: 'Parking zones' },
         {
           type: 'p',
-          text: 'The Burgas zones (Blue zone – Subzone 1…9 and Green zone – Subzone 1…5) follow the official list of Burgas Municipality – ОП "Транспорт" (prices, hours and SMS numbers verified on 1 December 2026); their boundaries are approximate and were built along the streets from © OpenStreetMap contributors data ([ODbL](https://opendatacommons.org/licenses/odbl/)). The zones in the other seven cities are drawn from public municipal data taken on 1 and 3 December 2026: maps (Sofia, Varna, Plovdiv, Blagoevgrad) or descriptions of the border streets, traced on OpenStreetMap (Stara Zagora, Shumen, Ruse); there, prices, hours and SMS numbers are DEMO. Boundaries are approximate. Details for each zone are on [Data sources](/sources).',
+          text: 'The Burgas zones (Blue zone – Subzone 1…9 and Green zone – Subzone 1…5) follow the official list of Burgas Municipality – ОП "Транспорт" (prices, hours and SMS numbers verified on 3 December 2026); each zone is drawn as a band around the paid streets themselves, using © OpenStreetMap contributors data ([ODbL](https://opendatacommons.org/licenses/odbl/)). The zones in the other seven cities are drawn from public municipal data taken on 1 and 3 December 2026: maps (Sofia, Varna, Plovdiv, Blagoevgrad) or descriptions of the border streets, traced on OpenStreetMap (Stara Zagora, Shumen, Ruse); there, prices, hours and SMS numbers are DEMO. Boundaries are approximate. Details for each zone are on [Data sources](/sources).',
         },
         { type: 'h3', text: 'Open-source software' },
         {
           type: 'p',
-          text: 'The app is built on free software, including: @turf/boolean-point-in-polygon and @turf/helpers (point-in-zone checks), Next.js, React, Prisma, next-auth, zod, bcryptjs, the Stripe SDK and the Inter typeface (SIL Open Font License 1.1). The maps use Esri\'s ArcGIS Maps SDK for JavaScript, which is not free software and is used under the Esri license. The full list of production dependencies with versions and licenses is below and is generated automatically.',
+          text: 'The app is built on free software, including: @turf/boolean-point-in-polygon and @turf/helpers (point-in-zone checks), Next.js, React, Prisma, next-auth, zod, bcryptjs, the Stripe SDK and the Inter typeface (SIL Open Font License 1.1). The maps use MapLibre GL JS (BSD-3-Clause) and terra-draw (MIT), and their basemap is OpenFreeMap with OpenStreetMap data (ODbL). The full list of production dependencies with versions and licenses is below and is generated automatically.',
         },
         { type: 'licenses' },
       ],
@@ -58,7 +58,7 @@ export const legalEn: LegalContent = {
         { type: 'h3', text: 'Controller' },
         {
           type: 'p',
-          text: 'The data controller is ПаркирайБГ (ParkiraiBG), a demonstration project and not a registered commercial service.',
+          text: 'The data controller is Parkni, a demonstration project and not a registered commercial service.',
         },
         { type: 'contact' },
         { type: 'h3', text: 'What we store and why' },
@@ -88,7 +88,7 @@ export const legalEn: LegalContent = {
         {
           type: 'ul',
           items: [
-            '**Esri** receives only the requests the map needs: the tiles (your IP address, the area of the map you are viewing, the page address (referrer) and, if configured, the app\'s API key) and the SDK\'s support files from js.arcgis.com. It receives no GPS position and no account data.',
+            '**OpenFreeMap** (tiles.openfreemap.org) receives only the requests the map needs: the style, tiles, fonts and icons (your IP address, the area of the map you are viewing and the page address (referrer)). The service states that it uses no cookies, registration or keys; we send it no GPS position and no account data. Terms: [openfreemap.org/tos](https://openfreemap.org/tos/).',
             '**Stripe** receives payment data only if card payment is configured. In demonstration mode payments are simulated and nothing is sent anywhere.',
             'Inspectors can see whether a given plate is paid. Municipal admins can see the active parkings in their municipality (plate, zone and times) and summary statistics.',
             'There are no ads, no analytics or tracking tools, and we do not sell data.',
@@ -136,7 +136,7 @@ export const legalEn: LegalContent = {
         {
           type: 'ul',
           items: [
-            'ParkiraiBG is a **demonstration app**. Payments in it are simulated and no real money is taken.',
+            'Parkni is a **demonstration app**. Payments in it are simulated and no real money is taken.',
             'It is **not an official payment intermediary** and **not an official app of any municipality or parking operator**; it is not affiliated with them.',
             'Prices, working hours and zone boundaries are indicative. The municipality and the signs on the street are the final authority. Check the signs before you really park.',
             'We do not guarantee that the app works without interruption or errors. You use it at your own risk.',
