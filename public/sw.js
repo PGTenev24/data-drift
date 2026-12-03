@@ -1,9 +1,15 @@
-/* Service worker: офлайн страница, кеш на статични файлове и публични данни (без плочки на картата). */
-const VERSION = 'v5';
+/* Service worker: офлайн страница, кеш на статични файлове и публични данни (без плочки на картата).
+ * Страниците (HTML) не се кешират никога — съдържат името на влезлия потребител (виж sw-routes.js). */
+importScripts('/sw-routes.js');
+const { strategyFor, cacheKeyFor } = SW_ROUTES;
+
+const VERSION = 'v6';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
-const PAGES_CACHE = `pbg-pages-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
-const ALL_CACHES = [STATIC_CACHE, PAGES_CACHE, API_CACHE];
+// Кешът на страници (pbg-pages-*) вече не се ползва; старите версии се трият при активиране.
+const ALL_CACHES = [STATIC_CACHE, API_CACHE];
+// Горна граница на записите в статичния кеш (без предварително заредените); най-старите се изхвърлят.
+const MAX_STATIC_ENTRIES = 120;
 
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
@@ -14,18 +20,6 @@ const PRECACHE = [
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
 ];
-
-// Само тези публични данни се кешират; всичко друго от /api/ е само през мрежата.
-const PUBLIC_API = ['/api/zones', '/api/municipalities'];
-// Настройките носят часа на сървъра — винаги от мрежата, кешът е само за офлайн.
-const FRESH_API = ['/api/config'];
-// Само публичните страници се пазят за офлайн; личните (история, коли, админ…) — никога.
-const PUBLIC_PAGES = ['/', '/zones', '/login', '/register', '/legal', '/sources'];
-// Картата е ArcGIS Maps SDK for JavaScript. Нищо от Esri НЕ се пази в Cache Storage (условията на Esri:
-// без масово теглене и офлайн пакети): плочки и стилове (services.arcgisonline.com, basemapstyles-api.arcgis.com…),
-// файловете на SDK-то (js.arcgis.com) и шрифтовете (static.arcgis.com). Браузърът ги кешира сам по Cache-Control на Esri.
-const TILE_HOST = 'arcgisonline.com';
-const TILE_HOST_KEYED = 'arcgis.com';
 
 // Инсталиране: записва офлайн страницата и иконите.
 self.addEventListener('install', (event) => {
@@ -47,36 +41,39 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Пази отговора в кеша само ако е успешен (или „непрозрачен“ за плочките).
+// Пази отговора в кеша само ако е успешен.
 async function put(cacheName, request, response) {
-  if (response && (response.ok || response.type === 'opaque')) {
+  if (response && response.ok) {
     const cache = await caches.open(cacheName);
-    await cache.put(request, response.clone());
+    await cache.put(cacheKeyFor(request.url), response.clone());
   }
   return response;
 }
 
-// Първо кеш, при липса — мрежа.
-async function cacheFirst(request, cacheName) {
-  const cached = await caches.match(request, { cacheName });
-  if (cached) return cached;
-  const response = await fetch(request);
-  return put(cacheName, request, response);
+// Изхвърля най-старите записи (редът на cache.keys() е по време на добавяне), без предварително заредените.
+async function trimStatic() {
+  const cache = await caches.open(STATIC_CACHE);
+  const keys = await cache.keys();
+  const pre = new Set(PRECACHE.map((p) => new URL(p, self.location.origin).href));
+  const evictable = keys.filter((k) => !pre.has(k.url));
+  for (const k of evictable.slice(0, Math.max(0, evictable.length - MAX_STATIC_ENTRIES))) await cache.delete(k);
 }
 
-// Първо мрежа; при грешка — кеширана страница или офлайн страницата.
-async function networkFirstPage(request) {
+// Първо кеш, при липса — мрежа (само за файлове с хеш в името).
+async function cacheFirst(request, cacheName) {
+  const cached = await caches.match(cacheKeyFor(request.url), { cacheName });
+  if (cached) return cached;
+  const response = await fetch(request);
+  await put(cacheName, request, response);
+  if (cacheName === STATIC_CACHE) trimStatic().catch(() => {});
+  return response;
+}
+
+// Страница: само мрежа; при липса на връзка — офлайн страницата. Нищо не се кешира.
+async function networkOnlyPage(request) {
   try {
-    const response = await fetch(request);
-    // Само успешни страници; пренасочвания и грешки не се запазват.
-    const path = new URL(request.url).pathname;
-    if (response.ok && response.type === 'basic' && PUBLIC_PAGES.includes(path)) {
-      await put(PAGES_CACHE, request, response);
-    }
-    return response;
+    return await fetch(request);
   } catch {
-    const cached = await caches.match(request, { cacheName: PAGES_CACHE });
-    if (cached) return cached;
     const offline = await caches.match(OFFLINE_URL);
     return offline || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
@@ -88,14 +85,14 @@ async function networkFirstApi(request) {
     const response = await fetch(request);
     return response.ok ? put(API_CACHE, request, response) : response;
   } catch {
-    const cached = await caches.match(request, { cacheName: API_CACHE });
+    const cached = await caches.match(cacheKeyFor(request.url), { cacheName: API_CACHE });
     return cached || new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } });
   }
 }
 
 // Връща кеширания отговор веднага и обновява кеша във фонов режим.
 async function staleWhileRevalidate(request, cacheName) {
-  const cached = await caches.match(request, { cacheName });
+  const cached = await caches.match(cacheKeyFor(request.url), { cacheName });
   const refresh = fetch(request)
     .then((response) => (response.ok ? put(cacheName, request, response) : response))
     .catch(() => null);
@@ -106,30 +103,14 @@ async function staleWhileRevalidate(request, cacheName) {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-
-  // Всичко от Esri (и с ?token=): не се прихваща и не се кешира — браузърът го зарежда директно.
-  if (url.hostname.endsWith(TILE_HOST) || url.hostname.endsWith(TILE_HOST_KEYED)) return;
-
-  // Всичко останало — само от същия адрес.
-  if (url.origin !== self.location.origin) return;
-
-  // API: само публичните данни се кешират, личните са винаги през мрежата.
-  if (url.pathname.startsWith('/api/')) {
-    if (FRESH_API.includes(url.pathname)) event.respondWith(networkFirstApi(request));
-    else if (PUBLIC_API.includes(url.pathname)) event.respondWith(staleWhileRevalidate(request, API_CACHE));
-    return;
-  }
-
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
-    event.respondWith(cacheFirst(request, STATIC_CACHE));
-    return;
-  }
-
-  if (request.mode === 'navigate') {
-    event.respondWith(networkFirstPage(request));
+  const strategy = strategyFor(request.url, request, self.location.origin);
+  // 'bypass' и 'network-only': не се прихваща — браузърът го зарежда директно, нищо не се кешира.
+  if (strategy === 'cache-first') event.respondWith(cacheFirst(request, STATIC_CACHE));
+  else if (strategy === 'network-first-page') event.respondWith(networkOnlyPage(request));
+  else if (strategy === 'network-first-api') event.respondWith(networkFirstApi(request));
+  else if (strategy === 'swr') {
+    const icon = new URL(request.url).pathname.startsWith('/icons/');
+    event.respondWith(staleWhileRevalidate(request, icon ? STATIC_CACHE : API_CACHE));
   }
 });
 

@@ -164,7 +164,7 @@ export const legalEn: LegalContent = {
     { name: 'pbg:notified:…', kind: 'Local storage', purpose: 'Marks which expiry reminders were already shown.', duration: 'until you clear it' },
     { name: 'pbg:installDismissed', kind: 'Local storage', purpose: 'Remembers that you dismissed the install prompt.', duration: 'until you clear it' },
     { name: 'pbg:nowebgl', kind: 'Session storage', purpose: 'Only for a manual check with ?nowebgl=1: shows the map fallback (without WebGL) in this tab.', duration: 'until the tab is closed' },
-    { name: 'pbg-static, pbg-pages, pbg-api', kind: 'Service Worker cache', purpose: 'App files, public pages and public data (zones, municipalities), so the app also works offline. Map tiles are not stored here.', duration: 'until you clear it; pages and data are deleted when you sign out' },
+    { name: 'pbg-static, pbg-api', kind: 'Service Worker cache', purpose: 'App files (scripts, icons, the offline page) and public data (zones, municipalities), so the app also works offline. Pages with personal data, private API responses and map tiles are not stored here.', duration: 'until you clear it; a limited number of files; data is deleted when you sign out' },
   ],
   licenseLabels: {
     direct: 'Direct dependencies',
