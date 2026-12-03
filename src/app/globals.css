@@ -120,7 +120,8 @@ dialog::backdrop {
   visibility: visible !important;
   opacity: 1 !important;
   font-size: 0.75rem;
-  line-height: 1.35;
+  /* 1.5, не по-малко: при по-нисък ред приложният шрифт стърчи с ~2 px извън кутията (scrollHeight > clientHeight). */
+  line-height: 1.5;
   color: #1e293b;
   background: rgb(255 255 255 / 0.92);
 }
