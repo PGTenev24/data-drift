@@ -47,6 +47,8 @@ export type ApiErrorCode =
   | 'INVALID_DURATION' // 400 (не е кратно на стъпката / < стъпка)
   | 'EXCEEDS_MAX_STAY' // 409
   | 'EXCEEDS_PAID_HOURS' // 409 (свършва безплатното време по-рано)
+  | 'FREE_AFTER_PAID_HOURS' // 409 (при удължаване: платеното време вече е свършило → безплатно)
+  | 'CONCURRENT_UPDATE' // 409 (две едновременни промени на едно паркиране; втората да опита пак)
   | 'LOCATION_OUTSIDE_ZONE' // 409 (source=GPS, но точката не е в зоната)
   | 'INVALID_POLYGON' // 400 (админ)
   | 'INVALID_SCHEDULE' // 400 (админ)

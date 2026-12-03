@@ -150,8 +150,13 @@ export interface DurationOption {
   endAt: string;
   /** false + reason, ако опцията не е позволена (показва се сива с обяснение или се скрива). */
   allowed: boolean;
-  /** Защо не е позволена. */
-  reason?: 'EXCEEDS_MAX_STAY' | 'EXCEEDS_PAID_HOURS';
+  /** Защо не е позволена. FREE_AFTER_PAID_HOURS: удължаване, когато платено време не е останало. */
+  reason?: 'EXCEEDS_MAX_STAY' | 'EXCEEDS_PAID_HOURS' | 'FREE_AFTER_PAID_HOURS';
+  /**
+   * Само при удължаване, отрязано до края на платеното време: колко минути реално се добавят и таксуват
+   * (по-малко от `minutes`). Без него се добавят точно `minutes`.
+   */
+  paidMinutes?: number;
 }
 
 export interface Quote {

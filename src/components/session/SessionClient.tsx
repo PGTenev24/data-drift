@@ -16,6 +16,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey } from '@/i18n';
 import { formatMoney } from '@/lib/money';
+import { addedMinutes } from '@/lib/pricing';
 import { formatMinutes, isSmsUndoWindow } from '@/lib/session';
 import { buildSmsBody, buildSmsHref } from '@/lib/sms';
 import { formatDateTime, formatTime } from '@/lib/time';
@@ -69,6 +70,8 @@ export function SessionClient({ id }: { id: string }) {
   const [session, setSession] = useState<SessionDTO | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [options, setOptions] = useState<DurationOption[] | null>(null);
+  /** Час, след който паркирането тук е безплатно, когато за удължаване не остава платено време. */
+  const [freeAfter, setFreeAfter] = useState<string | null>(null);
   const [extendMinutes, setExtendMinutes] = useState<number | null>(null);
   const [busy, setBusy] = useState<'extend' | 'cancel' | null>(null);
   const [error, setError] = useState<ClientError | null>(null);
@@ -104,6 +107,8 @@ export function SessionClient({ id }: { id: string }) {
     void api('POST /api/quote', { body: { zoneId, method, sessionId: id } }).then((res) => {
       if (!alive) return;
       const allowed = res.ok ? res.data.options.filter((o) => o.allowed) : [];
+      const noPaidTime = res.ok && res.data.options.some((o) => o.reason === 'FREE_AFTER_PAID_HOURS');
+      setFreeAfter(noPaidTime && res.ok ? res.data.status.paidUntil : null);
       setOptions(allowed);
       setExtendMinutes((m) => (m && allowed.some((o) => o.minutes === m) ? m : (allowed[0]?.minutes ?? null)));
     });
@@ -314,7 +319,7 @@ export function SessionClient({ id }: { id: string }) {
                   columns={options.length > 2 ? 3 : 2}
                   options={options.map((o) => ({
                     value: o.minutes,
-                    label: `+${formatMinutes(o.minutes, locale)}`,
+                    label: `+${formatMinutes(addedMinutes(o), locale)}`,
                     sub: formatMoney(o.amountCents, locale),
                   }))}
                 />
@@ -323,12 +328,17 @@ export function SessionClient({ id }: { id: string }) {
                 {busy === 'extend'
                   ? t('session.extending')
                   : t('session.extendFor', {
-                      duration: formatMinutes(extendOption.minutes, locale),
+                      duration: formatMinutes(addedMinutes(extendOption), locale),
                       amount: formatMoney(extendOption.amountCents, locale),
                     })}
               </Button>
+              {extendOption.paidMinutes !== undefined ? (
+                <p className="text-lg text-muted">{t('session.extendClipped', { time: formatTime(extendOption.endAt, locale) })}</p>
+              ) : null}
               {session.method === 'CARD' && config?.demoMode ? <DemoChip label={t('park.demoPayment')} className="self-center" /> : null}
             </>
+          ) : freeAfter ? (
+            <Alert>{t('session.freeAfter', { time: formatTime(freeAfter, locale) })}</Alert>
           ) : !session.canExtend ? (
             <Alert>{t('session.maxReached')}</Alert>
           ) : null}

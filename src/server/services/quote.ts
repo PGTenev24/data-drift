@@ -1,5 +1,5 @@
 import 'server-only';
-import { durationOptions, smsOption } from '@/lib/pricing';
+import { addedMinutes, clipExtendToPaidHours, durationOptions, smsOption } from '@/lib/pricing';
 import { isPaidAt } from '@/lib/schedule';
 import { parseScheduleJson } from '@/lib/schemas';
 import type { DurationOption, PaymentMethod, Quote } from '@/types/domain';
@@ -46,10 +46,12 @@ export async function quoteFor(zone: Zone, input: QuoteInput): Promise<QuoteResu
   const start = input.extend && input.extend.from > now ? input.extend.from : now;
   const used = input.extend?.usedMinutes ?? 0;
 
-  const options =
+  const base =
     input.method === 'SMS'
       ? [smsOption({ ...zone, smsMinutesPerMessage: zone.smsMinutesPerMessage ?? 60 }, start, used)]
       : durationOptions(zone, status, start, used);
+  // Удължаване: само платено време — отрязва се в края на платения интервал (и за карта, и за SMS).
+  const options = input.extend ? clipExtendToPaidHours(base, zone.priceCentsPerHour, start, status.paidUntil) : base;
 
   if (input.minutes === undefined) return { status, options, quote: null };
 
@@ -66,7 +68,8 @@ export async function quoteFor(zone: Zone, input: QuoteInput): Promise<QuoteResu
     quote: {
       zoneId: zone.id,
       method: input.method,
-      minutes: option.minutes,
+      // Реално добавените и таксувани минути (при отрязано удължаване — по-малко от избраните).
+      minutes: addedMinutes(option),
       amountCents: option.amountCents,
       currency: 'EUR',
       startAt: start.toISOString(),
