@@ -40,9 +40,18 @@ const isActive = (pathname: string, href: string) =>
 
 function Logo() {
   return (
-    <span aria-hidden className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-xl font-black text-on-primary">
-      P
-    </span>
+    <svg aria-hidden viewBox="0 0 512 512" className="h-11 w-11 shrink-0" focusable="false">
+      <rect width="512" height="512" rx="112" fill="var(--color-primary, #1749c9)" />
+      <path d="M256 456C256 456 128 318 128 226a128 128 0 0 1 256 0c0 92-128 230-128 230Z" fill="#fff" />
+      <path
+        d="M226 300V158h38a38 38 0 0 1 0 76h-38"
+        fill="none"
+        stroke="var(--color-primary, #1749c9)"
+        strokeWidth="34"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

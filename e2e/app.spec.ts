@@ -109,7 +109,7 @@ test('Настройки: голям текст, тъмна тема и англ
 
 test('Приложението може да се инсталира (manifest, иконки, service worker)', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest.name).toBe('ПаркирайБГ');
+  expect(manifest.name).toBe('Паркни');
   expect(manifest.display).toBe('standalone');
   expect(manifest.start_url).toBe('/');
   const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);

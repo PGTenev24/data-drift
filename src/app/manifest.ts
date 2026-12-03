@@ -5,8 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
   const icon = [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }];
   return {
     id: '/',
-    name: 'ПаркирайБГ',
-    short_name: 'ПаркирайБГ',
+    name: 'Паркни',
+    short_name: 'Паркни',
     description: 'Платено паркиране в България — с едно докосване, с карта или SMS.',
     lang: 'bg',
     dir: 'ltr',
