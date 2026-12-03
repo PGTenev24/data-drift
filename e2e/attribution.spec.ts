@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loginAs } from './helpers';
 
-// Задължителната атрибуция (ArcGIS Maps SDK): „Powered by Esri“ + източниците на слоя, плюс връзката
-// „© OpenStreetMap contributors“ — видими, цели (без „…“), в екрана и незакрити на всяка карта.
+// Задължителното авторство (OpenFreeMap): „OpenFreeMap © OpenMapTiles Data from © OpenStreetMap contributors“ с връзки —
+// видимо, цяло (без „…“), в екрана и незакрито от бутони/долна лента на всяка карта (390 и 1920 px).
 
 /** Проверява, че елементът е на екрана, не е орязан и нищо не го закрива. */
 async function expectFullyVisible(el: Locator, label: string, scroll: boolean) {
@@ -57,29 +57,34 @@ async function expectFullyVisible(el: Locator, label: string, scroll: boolean) {
 
 async function checkAttribution(page: Page, scroll: boolean) {
   await page.locator('[data-map-ready="true"]').first().waitFor({ timeout: 30_000 });
-  const esri = page.locator('.esri-attribution').first();
-  await expect(esri).toContainText('Powered by');
-  await expect(esri.locator('a[href*="esri.com"]')).toBeVisible();
-  await expect(esri.locator('.esri-attribution__sources')).toContainText('Esri');
-  await expectFullyVisible(esri, 'Атрибуцията на Esri', scroll);
-
-  const osm = page.locator('.map-osm-credit a[href="https://www.openstreetmap.org/copyright"]').first();
-  await expect(osm).toHaveText('© OpenStreetMap contributors');
-  await expectFullyVisible(osm, '© OpenStreetMap contributors', scroll);
+  const box = page.locator('[data-map-attribution="true"]').first();
+  await expect(box).toContainText('OpenFreeMap');
+  await expect(box).toContainText('OpenMapTiles');
+  await expect(box).toContainText('OpenStreetMap');
+  const ofm = box.getByRole('link', { name: 'OpenFreeMap', exact: true });
+  const omt = box.getByRole('link', { name: '© OpenMapTiles', exact: true });
+  const osm = box.getByRole('link', { name: '© OpenStreetMap contributors', exact: true });
+  await expect(ofm).toHaveAttribute('href', /^https:\/\/openfreemap\.org\/?$/);
+  await expect(omt).toHaveAttribute('href', /^https:\/\/www\.openmaptiles\.org\/?$/);
+  await expect(osm).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+  await expectFullyVisible(box, 'Авторството на картата', scroll);
+  for (const [link, name] of [[ofm, 'OpenFreeMap'], [omt, '© OpenMapTiles'], [osm, '© OpenStreetMap contributors']] as const) {
+    await expectFullyVisible(link, name, scroll);
+  }
 }
 
-test('атрибуцията е видима и незакрита на главната карта', async ({ page }) => {
+test('авторството е видимо и незакрито на главната карта', async ({ page }) => {
   await page.goto('/');
   await checkAttribution(page, false);
-  // Кредитът на OSM и атрибуцията на Esri не се застъпват.
-  const [osm, esri] = await Promise.all([
-    page.locator('.map-osm-credit').first().boundingBox(),
-    page.locator('.esri-attribution').first().boundingBox(),
+  // Не се застъпва с бутоните на картата.
+  const [attr, controls] = await Promise.all([
+    page.locator('[data-map-attribution="true"]').first().boundingBox(),
+    page.getByRole('group', { name: 'Управление на картата' }).boundingBox(),
   ]);
-  expect(osm!.y + osm!.height, 'OSM кредитът застъпва атрибуцията на Esri').toBeLessThanOrEqual(esri!.y + 1);
+  expect(controls!.y + controls!.height, 'бутоните застъпват авторството').toBeLessThanOrEqual(attr!.y + 1);
 });
 
-test('атрибуцията е видима и незакрита в редактора на зони', async ({ page }) => {
+test('авторството е видимо и незакрито в редактора на зони', async ({ page }) => {
   await loginAs(page, 'Администратор (демо)');
   await page.goto('/admin/zones/new');
   await checkAttribution(page, true);

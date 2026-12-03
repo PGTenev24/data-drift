@@ -14,7 +14,7 @@ const ownLanIps = Object.values(os.networkInterfaces())
  * „отгатване“ на типа файл, по-малко изтичане на адреса към външни сайтове и без достъп до
  * камера и микрофон. Без строг script-src: темата се слага с вграден скрипт преди рисуването,
  * а такава политика би искала nonce на всяка страница — рискова промяна точно преди демото.
- * Referrer-Policy пази origin-а, за да работи ограничаването на ArcGIS ключа по адрес.
+ * Referrer-Policy: strict-origin-when-cross-origin изпраща към външни сайтове (напр. плочките на OpenFreeMap) само origin-а.
  */
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },

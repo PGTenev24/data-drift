@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  arcgisToGeoJson,
-  closeRing,
-  geoJsonToArcgis,
-  lngLatToWebMercator,
-  ringSelfIntersects,
-  signedArea,
-  validatePolygon,
-  validateRing,
-  webMercatorToLngLat,
-} from '@/lib/arcgis-geometry';
+import { closeRing, ringSelfIntersects, signedArea, toGeoJsonPolygon, validatePolygon, validateRing } from '@/lib/map-geometry';
 import { geometrySchema } from '@/lib/schemas';
 import type { GeoJsonPolygon, Position } from '@/types/geo';
 
@@ -27,47 +17,22 @@ const square: GeoJsonPolygon = {
   ],
 };
 
-describe('Web Mercator ↔ градуси', () => {
-  it('отива и се връща без загуба (до 1e-9°)', () => {
-    for (const [lng, lat] of [[27.4719, 42.4956], [0, 0], [-122.4, 37.8], [23.32, 42.69]] as Position[]) {
-      const [x, y] = lngLatToWebMercator(lng, lat);
-      const [lng2, lat2] = webMercatorToLngLat(x, y);
-      expect(lng2).toBeCloseTo(lng, 9);
-      expect(lat2).toBeCloseTo(lat, 9);
-    }
-  });
-  it('познати стойности', () => {
-    const [x, y] = lngLatToWebMercator(0, 0);
-    expect(x).toBeCloseTo(0, 6);
-    expect(y).toBeCloseTo(0, 6);
-    expect(lngLatToWebMercator(180, 0)[0]).toBeCloseTo(20037508.34, 1);
-  });
-});
-
-describe('GeoJSON → ArcGIS → GeoJSON', () => {
-  it('ArcGIS пръстенът е по часовника и в WGS84', () => {
-    const a = geoJsonToArcgis(square);
-    expect(a.spatialReference.wkid).toBe(4326);
-    expect(signedArea(a.rings[0] as Position[])).toBeLessThan(0);
-  });
-  it('обратното превръщане дава същия полигон (WGS84)', () => {
-    expect(arcgisToGeoJson(geoJsonToArcgis(square))).toEqual(square);
-  });
-  it('от Web Mercator (както връща SketchViewModel): [lng, lat], 6 знака, затворен, обратно на часовника', () => {
-    const ringMerc = square.coordinates[0]
+describe('toGeoJsonPolygon (от картата/чертането)', () => {
+  it('обратен ред без затваряща точка → затворен, обратно на часовника, 6 знака', () => {
+    const open = square.coordinates[0]
       .slice(0, -1)
-      .reverse() // по часовника, без затваряща точка — както може да дойде от картата
-      .map(([lng, lat]) => lngLatToWebMercator(lng, lat));
-    const g = arcgisToGeoJson({ rings: [ringMerc], spatialReference: { wkid: 102100, latestWkid: 3857 } });
+      .reverse() // по часовника, без затваряща точка — както може да дойде от чертането
+      .map(([lng, lat]) => [lng + 1e-9, lat]);
+    const g = toGeoJsonPolygon([open]);
     const ring = g.coordinates[0];
+    expect(g.type).toBe('Polygon');
     expect(ring[0]).toEqual(ring[ring.length - 1]);
     expect(signedArea(ring)).toBeGreaterThan(0);
-    for (const [lng, lat] of ring) {
-      expect(Number.isInteger(Math.round(lng * 1e6))).toBe(true);
-      expect(lng).toBeGreaterThan(27.46);
-      expect(lat).toBeGreaterThan(42.48);
-    }
     expect(new Set(ring.map((p) => p.join(',')))).toEqual(new Set(square.coordinates[0].map((p) => p.join(','))));
+    expect(validatePolygon(g)).toBeNull();
+  });
+  it('вече правилен полигон не се променя', () => {
+    expect(toGeoJsonPolygon(square.coordinates)).toEqual(square);
   });
   it('дупките се обръщат по часовника в GeoJSON', () => {
     const hole: Position[] = [
@@ -77,12 +42,9 @@ describe('GeoJSON → ArcGIS → GeoJSON', () => {
       [27.474, 42.492],
       [27.472, 42.492],
     ];
-    const g = arcgisToGeoJson(geoJsonToArcgis({ type: 'Polygon', coordinates: [square.coordinates[0], hole] }));
+    const g = toGeoJsonPolygon([[...square.coordinates[0]].reverse(), [...hole].reverse()]);
     expect(signedArea(g.coordinates[0])).toBeGreaterThan(0);
     expect(signedArea(g.coordinates[1])).toBeLessThan(0);
-  });
-  it('непозната проекция → грешка', () => {
-    expect(() => arcgisToGeoJson({ rings: [[[0, 0]]], spatialReference: { wkid: 32635 } })).toThrow();
   });
 });
 

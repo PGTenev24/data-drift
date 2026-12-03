@@ -28,10 +28,6 @@ export const env = {
   get trustProxy() {
     return flag(process.env.TRUST_PROXY) || flag(process.env.VERCEL);
   },
-  /** ArcGIS API ключ за официалния Esri basemap сервис. Празно → публичните плочки (само за разработка и демо). */
-  get arcgisApiKey() {
-    return process.env.ARCGIS_API_KEY?.trim() || null;
-  },
   /** Имейл за контакт по поверителност и правни въпроси (показва се на /legal). Празно → „не е посочен“. */
   get contactEmail() {
     return process.env.CONTACT_EMAIL?.trim() || null;

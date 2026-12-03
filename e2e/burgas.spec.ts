@@ -11,7 +11,7 @@ test('Бургас: демо локация → синя подзона → 1 ч
   await expect(parkLink).toBeVisible();
   await expect(page.getByText('Бургас', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('ДЕМО данни', { exact: true })).toHaveCount(0);
-  // Картата (ArcGIS) е готова. Етикетите („Синя N“) се рисуват от SDK-то върху canvas, затова се проверяват
+  // Картата е готова. Етикетите („Синя N“) се рисуват от MapLibre върху canvas, затова се проверяват
   // през достъпния списък със зони на картата — същите надписи, избор и с клавиатура.
   await page.locator('[data-map-ready="true"]').first().waitFor({ timeout: 30_000 });
   const zoneButtons = page.getByRole('navigation', { name: 'Зони на картата' }).getByRole('button');

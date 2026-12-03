@@ -3,26 +3,32 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { strategyFor, cacheKeyFor } = require('../public/sw-routes.js') as {
+const { strategyFor, cacheKeyFor, isMapHost } = require('../public/sw-routes.js') as {
   strategyFor: (url: string, req: { method?: string; mode?: string }, origin?: string) => string;
   cacheKeyFor: (url: string) => string;
+  isMapHost: (host: string) => boolean;
 };
 
 const O = 'https://parkiraibg.example';
 const get = (path: string, mode = 'cors') => strategyFor(O + path, { method: 'GET', mode }, O);
 
 describe('service worker routes', () => {
-  it('never intercepts Esri/ArcGIS hosts', () => {
-    for (const host of [
-      'services.arcgisonline.com',
-      'server.arcgisonline.com',
-      'basemapstyles-api.arcgis.com',
-      'js.arcgis.com',
-      'static.arcgis.com',
-      'tiles.arcgis.com',
+  it('never intercepts OpenFreeMap (tiles, style, glyphs, sprites)', () => {
+    for (const path of [
+      '/styles/positron',
+      '/planet/20261122_124456_pt/14/9300/6100.pbf',
+      '/fonts/Noto%20Sans%20Bold/0-255.pbf',
+      '/sprites/ofm_f384/ofm.json',
+      '/sprites/ofm_f384/ofm@2x.png',
+      '/natural_earth/ne2sr/3/4/2.png',
     ]) {
-      expect(strategyFor(`https://${host}/x/y.pbf?token=1`, { method: 'GET' }, O)).toBe('bypass');
+      // и със, и без известен собствен произход
+      expect(strategyFor(`https://tiles.openfreemap.org${path}`, { method: 'GET' }, O)).toBe('bypass');
+      expect(strategyFor(`https://tiles.openfreemap.org${path}`, { method: 'GET', mode: 'navigate' })).toBe('bypass');
     }
+    expect(isMapHost('openfreemap.org')).toBe(true);
+    expect(isMapHost('tiles.openfreemap.org')).toBe(true);
+    expect(isMapHost('notopenfreemap.org')).toBe(false);
   });
   it('bypasses other origins and non-GET', () => {
     expect(strategyFor('https://cdn.example.com/a.js', { method: 'GET' }, O)).toBe('bypass');
@@ -47,10 +53,10 @@ describe('service worker routes', () => {
     expect(cacheKeyFor(O + '/icons/icon.svg?v=3')).toBe(O + '/icons/icon.svg');
     expect(cacheKeyFor(O + '/api/zones?a=1')).toBe(O + '/api/zones?a=1');
   });
-  it('sw.js never caches page HTML and is bumped to v6', () => {
+  it('sw.js never caches page HTML and is bumped to v7', () => {
     const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-    expect(sw).toContain("const VERSION = 'v6'");
+    expect(sw).toContain("const VERSION = 'v7'");
     expect(sw).not.toMatch(/PAGES_CACHE/);
-    expect(sw).not.toMatch(/caches\.open\([^)]*arcgis/i);
+    expect(sw).not.toMatch(/caches\.open\([^)]*openfreemap/i);
   });
 });

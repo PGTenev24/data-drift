@@ -3,7 +3,7 @@ import type { FieldErrorCode } from '@/types/api';
 import type { Position, ZoneGeometry } from '@/types/geo';
 import type { ZoneSchedule } from '@/types/schedule';
 import { BG_BOUNDS, STEP_CHOICES, ZONE_COLOR_KEYS } from './constants';
-import { validateRing } from './arcgis-geometry';
+import { validateRing } from './map-geometry';
 import { parseHHMM } from './schedule';
 
 // Съобщението на всяка грешка е код от FieldErrorCode → UI го превежда като fields.<код>.

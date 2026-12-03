@@ -19,6 +19,7 @@ import { reloadZones } from '@/hooks/useZones';
 import { useI18n } from '@/i18n/client';
 import { STEP_CHOICES, ZONE_COLOR_KEYS } from '@/lib/constants';
 import { formatMinutes } from '@/lib/session';
+import { isEditableGeometry } from '@/lib/map-geometry';
 import { statusAfterEdit } from '@/lib/zone-status';
 import type { FieldErrorKey } from '@/types/api';
 import type { ZoneColorKey, ZoneDTO } from '@/types/domain';
@@ -255,6 +256,9 @@ function ZoneFormView({
           ) : (
             <>
               <p className="text-lg text-muted">{t('admin.form.drawHint')}</p>
+              {form.polygon && !isEditableGeometry(form.polygon) ? (
+                <p className="text-lg">{t('admin.form.readOnlyBoundary')}</p>
+              ) : null}
               <div className="flex flex-wrap items-center gap-4">
                 <Button variant={form.polygon ? 'secondary' : 'primary'} icon="pencil" onClick={() => setDrawKey((k) => k + 1)}>
                   {form.polygon ? t('admin.form.redraw') : t('admin.form.draw')}

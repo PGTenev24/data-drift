@@ -5,17 +5,18 @@ const SW_ROUTES = (() => {
   const PUBLIC_API = ['/api/zones', '/api/municipalities'];
   // Настройките носят часа на сървъра — винаги от мрежата, кешът е само за офлайн.
   const FRESH_API = ['/api/config'];
-  // Нищо от Esri НЕ се прихваща и не се кешира (условия на Esri): плочки, стилове, SDK, шрифтове.
-  const ESRI_HOST_SUFFIXES = ['arcgisonline.com', 'arcgis.com'];
+  // Нищо от картата (OpenFreeMap: tiles.openfreemap.org — плочки, стил, шрифтове, спрайтове) НЕ се прихваща и не се
+  // кешира: заявките отиват направо в мрежата, браузърът ги кешира по заглавките на сървъра.
+  const MAP_HOST_SUFFIXES = ['openfreemap.org'];
 
-  function isEsriHost(hostname) {
+  function isMapHost(hostname) {
     const h = String(hostname).toLowerCase();
-    return ESRI_HOST_SUFFIXES.some((s) => h === s || h.endsWith('.' + s));
+    return MAP_HOST_SUFFIXES.some((s) => h === s || h.endsWith('.' + s));
   }
 
   /**
    * Как да се обработи заявката:
-   *  'bypass'             – не се прихваща (Esri, друг произход, не-GET, неизвестни ресурси)
+   *  'bypass'             – не се прихваща (картата — OpenFreeMap, друг произход, не-GET, неизвестни ресурси)
    *  'network-only'       – същият произход, но личен API → никога кеш (не се прихваща)
    *  'cache-first'        – /_next/static/ (имената са с хеш на съдържанието)
    *  'swr'                – /icons/ и публичните API (stale-while-revalidate)
@@ -28,7 +29,7 @@ const SW_ROUTES = (() => {
     const u = typeof url === 'string' ? new URL(url) : url;
     if (request && request.method && request.method !== 'GET') return 'bypass';
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'bypass';
-    if (isEsriHost(u.hostname)) return 'bypass';
+    if (isMapHost(u.hostname)) return 'bypass';
     if (selfOrigin && u.origin !== selfOrigin) return 'bypass';
     const p = u.pathname;
     if (p.startsWith('/api/')) {
@@ -49,7 +50,7 @@ const SW_ROUTES = (() => {
     return u.href;
   }
 
-  return { strategyFor, cacheKeyFor, isEsriHost, PUBLIC_API, FRESH_API };
+  return { strategyFor, cacheKeyFor, isMapHost, PUBLIC_API, FRESH_API };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = SW_ROUTES;

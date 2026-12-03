@@ -104,73 +104,53 @@ dialog::backdrop {
   background: rgb(15 23 42 / 0.55);
 }
 
-/* Картата (ArcGIS Maps SDK for JavaScript). Стиловете на SDK-то идват от light/main.css; тук са само поправките. */
-.arcgis-map {
+/* Картата (MapLibre GL JS). Стиловете на библиотеката се зареждат заедно с нея (само на страниците с карта). */
+.pbg-map {
   background: var(--surface-2);
   font-family: var(--font-sans);
 }
-.arcgis-map .esri-view-surface:focus-visible::after,
-.arcgis-map .esri-view-surface--inset-outline:focus::after {
+.pbg-map .maplibregl-canvas:focus-visible {
   outline: 3px solid var(--primary, #1749c9);
+  outline-offset: -3px;
+}
+.pbg-map .maplibregl-popup-content {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
 }
 
-/* Задължителната атрибуция на Esri: винаги видима, с пренасяне на редове, без орязване с „…“. */
-.arcgis-map .esri-attribution {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  font-size: 0.75rem;
-  /* 1.5, не по-малко: при по-нисък ред приложният шрифт стърчи с ~2 px извън кутията (scrollHeight > clientHeight). */
-  line-height: 1.5;
-  color: #1e293b;
-  background: rgb(255 255 255 / 0.92);
-}
-.arcgis-map .esri-attribution__sources {
-  white-space: normal !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  max-height: none !important;
-}
-.arcgis-map .esri-attribution a,
-.map-osm-credit a {
-  color: #1d4ed8;
-  text-decoration: underline;
-}
-[data-theme='dark'] .arcgis-map .esri-attribution {
-  color: #e2e8f0;
-  background: rgb(15 23 42 / 0.92);
-}
-[data-theme='dark'] .arcgis-map .esri-attribution a,
-[data-theme='dark'] .map-osm-credit a {
-  color: #93c5fd;
-}
-
-/* Горният десен ъгъл започва над атрибуцията, която на тесен екран е на няколко реда (височината идва от MapView). */
-.arcgis-map .esri-ui-inner-container {
-  bottom: var(--attribution-height, 30px) !important;
-}
-
-/* „© OpenStreetMap contributors“ — над атрибуцията, долу вдясно. */
-.map-osm-credit {
+/* Задължителното авторство: винаги видимо долу вляво, пренася се на втори ред (никога „…“ или орязване). */
+.map-attribution {
+  position: absolute;
+  left: 0.25rem;
+  bottom: 0.25rem;
+  z-index: 10;
+  max-width: calc(100% - 0.5rem);
   padding: 0.125rem 0.5rem;
   border-radius: 0.5rem;
   font-size: 0.75rem;
-  line-height: 1.35;
+  /* 1.5, не по-малко: при по-нисък ред шрифтът стърчи с ~2 px извън кутията (scrollHeight > clientHeight). */
+  line-height: 1.5;
+  color: #1e293b;
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  white-space: normal;
+  overflow: visible;
 }
-[data-theme='dark'] .map-osm-credit {
+.map-attribution a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  /* Връзката не се чупи на два реда — пренася се цяла. */
+  white-space: nowrap;
+}
+[data-theme='dark'] .map-attribution {
+  color: #e2e8f0;
   background: rgb(15 23 42 / 0.92);
 }
-
-/* Големи бутони за приближаване (като останалите бутони в приложението). */
-.arcgis-map .esri-zoom .esri-widget--button,
-.arcgis-map .esri-zoom calcite-button,
-.arcgis-map .esri-zoom button {
-  width: 3.5rem;
-  height: 3.5rem;
-  min-width: 3.5rem;
-  font-size: 1.25rem;
+[data-theme='dark'] .map-attribution a {
+  color: #93c5fd;
 }
 
 /* Зоните като бутони за клавиатура и екранни четци: скрити, докато някой от тях не получи фокус. */

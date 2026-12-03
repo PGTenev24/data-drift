@@ -90,13 +90,46 @@ export function findZoneNear<T extends Locatable>(zones: readonly T[], p: LatLng
   return best;
 }
 
-/** Точка за надписа на зоната — среден център на външния контур. */
+const labelCache = new WeakMap<ZoneGeometry, LatLng>();
+const LABEL_GRID = 40;
+
+/**
+ * Точка за надписа на зоната — винаги ВЪРХУ зоната. Обикновено средният център на външния контур; при зона-ивица
+ * около улици (с дупки — кварталите) той често е в дупка, затова тогава от решетка в обхвата на зоната се взима
+ * точката, която е най-навътре в ивицата (≥ 80 % от най-голямото разстояние до ръба) и най-близо до центъра.
+ */
 export function labelPoint(g: ZoneGeometry): LatLng {
+  const cached = labelCache.get(g);
+  if (cached) return cached;
   const ring = outerRings(g)[0];
   const pts = ring.slice(0, -1);
-  const lng = pts.reduce((s, [x]) => s + x, 0) / pts.length;
-  const lat = pts.reduce((s, [, y]) => s + y, 0) / pts.length;
-  return { lat, lng };
+  const center = {
+    lng: pts.reduce((s, [x]) => s + x, 0) / pts.length,
+    lat: pts.reduce((s, [, y]) => s + y, 0) / pts.length,
+  };
+  let result = center;
+  if (!pointInGeometry(center, g)) {
+    const b = bboxOf(g);
+    const inside: { p: LatLng; edge: number }[] = [];
+    for (let i = 0; i <= LABEL_GRID; i++) {
+      for (let j = 0; j <= LABEL_GRID; j++) {
+        const p = { lng: b.minLng + ((b.maxLng - b.minLng) * i) / LABEL_GRID, lat: b.minLat + ((b.maxLat - b.minLat) * j) / LABEL_GRID };
+        if (pointInGeometry(p, g)) inside.push({ p, edge: distanceToEdgeMeters(p, g) });
+      }
+    }
+    const maxEdge = Math.max(0, ...inside.map((c) => c.edge));
+    let bestD = Infinity;
+    for (const c of inside) {
+      if (c.edge < maxEdge * 0.8) continue;
+      const d = (c.p.lng - center.lng) ** 2 + (c.p.lat - center.lat) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        result = c.p;
+      }
+    }
+  }
+  labelCache.set(g, result);
+  return result;
 }
 
 /** Разстояние между две точки в метри (Haversine). */

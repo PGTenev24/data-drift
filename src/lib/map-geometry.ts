@@ -1,40 +1,12 @@
-// Превръщане между геометрията на ArcGIS (полигон с rings) и GeoJSON, който пазим в базата.
-// Чист модул без импорт от SDK-то — тества се във Node.
+// Общи помощници за геометрия на зони — чист модул (без карта), тества се във Node.
+// Картата (MapLibre GL JS) и чертането (terra-draw) работят директно с GeoJSON [lng, lat] в WGS84,
+// така че тук няма проекции: само затваряне/ориентация на пръстени и валидация.
 //
-// Разлики, които трябва да се спазят:
-// - GeoJSON: координати [lng, lat] в WGS84; външният пръстен е обратно на часовника (RFC 7946), дупките — по часовника.
-// - ArcGIS: външният пръстен е ПО часовника, дупките — обратно. Картата работи в Web Mercator (wkid 3857/102100),
-//   а SketchViewModel връща геометрията в нейната проекция.
+// GeoJSON (RFC 7946): външният пръстен е обратно на часовника, дупките — по часовника.
 
-import type { GeoJsonPolygon, LinearRing, Position } from '@/types/geo';
-
-/** Полигон във формата на ArcGIS JSON (както Polygon.toJSON() / fromJSON()). */
-export interface ArcgisPolygonJson {
-  rings: number[][][];
-  spatialReference: { wkid: number; latestWkid?: number };
-}
-
-const EARTH_RADIUS = 6378137;
-const WEB_MERCATOR_WKIDS = new Set([3857, 102100, 102113, 900913]);
-const WGS84_WKID = 4326;
+import type { GeoJsonPolygon, LinearRing, Position, ZoneGeometry } from '@/types/geo';
 
 const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
-const isWebMercator = (sr: ArcgisPolygonJson['spatialReference']) =>
-  WEB_MERCATOR_WKIDS.has(sr.wkid) || (sr.latestWkid !== undefined && WEB_MERCATOR_WKIDS.has(sr.latestWkid));
-
-/** Web Mercator (метри) → [lng, lat] в градуси. */
-export function webMercatorToLngLat(x: number, y: number): Position {
-  const lng = (x / EARTH_RADIUS) * (180 / Math.PI);
-  const lat = (2 * Math.atan(Math.exp(y / EARTH_RADIUS)) - Math.PI / 2) * (180 / Math.PI);
-  return [lng, lat];
-}
-
-/** [lng, lat] в градуси → Web Mercator (метри). */
-export function lngLatToWebMercator(lng: number, lat: number): [number, number] {
-  const x = (lng * Math.PI * EARTH_RADIUS) / 180;
-  const y = Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * EARTH_RADIUS;
-  return [x, y];
-}
 
 /** Ориентирана площ (формула на Гаус). > 0 → обратно на часовника в координати x надясно, y нагоре. */
 export function signedArea(ring: readonly Position[]): number {
@@ -59,31 +31,20 @@ function orient(ring: LinearRing, ccw: boolean): LinearRing {
 }
 
 /**
- * ArcGIS полигон → GeoJSON Polygon ([lng, lat], WGS84, 6 знака, затворени пръстени).
- * Първият пръстен е външният контур, останалите — дупки.
+ * Пръстени от картата/чертането → GeoJSON Polygon ([lng, lat], WGS84, 6 знака, затворени пръстени).
+ * Първият пръстен е външният контур (обратно на часовника), останалите — дупки (по часовника).
  */
-export function arcgisToGeoJson(polygon: ArcgisPolygonJson): GeoJsonPolygon {
-  const mercator = isWebMercator(polygon.spatialReference);
-  if (!mercator && polygon.spatialReference.wkid !== WGS84_WKID) {
-    throw new Error(`Неподдържана проекция: wkid ${polygon.spatialReference.wkid}`);
-  }
-  const rings = polygon.rings.map((ring, i) => {
-    const pts = ring.map(([x, y]) => {
-      const [lng, lat] = mercator ? webMercatorToLngLat(x, y) : [x, y];
-      return [round6(lng), round6(lat)] as Position;
-    });
-    return orient(closeRing(pts), i === 0);
-  });
-  return { type: 'Polygon', coordinates: rings };
-}
-
-/** GeoJSON Polygon → ArcGIS полигон в WGS84 (външният пръстен по часовника, дупките обратно). */
-export function geoJsonToArcgis(polygon: GeoJsonPolygon): ArcgisPolygonJson {
+export function toGeoJsonPolygon(rings: readonly (readonly (readonly number[])[])[]): GeoJsonPolygon {
   return {
-    rings: polygon.coordinates.map((ring, i) => orient(closeRing(ring), i !== 0).map(([lng, lat]) => [lng, lat])),
-    spatialReference: { wkid: WGS84_WKID },
+    type: 'Polygon',
+    coordinates: rings.map((ring, i) =>
+      orient(closeRing(ring.map(([lng, lat]) => [round6(lng), round6(lat)] as Position)), i === 0),
+    ),
   };
 }
+
+/** Чертежът на картата (terra-draw) редактира само прост полигон: един контур, без дупки. */
+export const isEditableGeometry = (g: ZoneGeometry): g is GeoJsonPolygon => g.type === 'Polygon' && g.coordinates.length === 1;
 
 /* ───────────── Валидация ───────────── */
 

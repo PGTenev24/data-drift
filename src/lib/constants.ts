@@ -64,6 +64,3 @@ export const STORAGE = {
 } as const;
 
 export const LANG_COOKIE = 'pbg_lang';
-
-/** Подложката на картата е в src/lib/basemap.ts (един източник, ключът идва от сървъра). */
-export { BASEMAP } from './basemap';

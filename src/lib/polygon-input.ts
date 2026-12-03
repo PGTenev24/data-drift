@@ -1,7 +1,7 @@
 // Ръчно въведена граница на зона (GeoJSON Polygon като текст) — за редактора без карта (няма WebGL2).
 // Чист модул: проверява JSON-а, формата и пръстена със същата валидация като картата и сървъра.
 
-import { validatePolygon, type RingProblem } from '@/lib/arcgis-geometry';
+import { validatePolygon, type RingProblem } from '@/lib/map-geometry';
 import type { GeoJsonPolygon, Position } from '@/types/geo';
 
 export type PolygonInputError = 'badJson' | 'notPolygon' | RingProblem;

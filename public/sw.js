@@ -1,9 +1,9 @@
-/* Service worker: офлайн страница, кеш на статични файлове и публични данни (без плочки на картата).
+/* Service worker: офлайн страница, кеш на статични файлове и публични данни (без плочки на картата — те не се прихващат).
  * Страниците (HTML) не се кешират никога — съдържат името на влезлия потребител (виж sw-routes.js). */
 importScripts('/sw-routes.js');
 const { strategyFor, cacheKeyFor } = SW_ROUTES;
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
 // Кешът на страници (pbg-pages-*) вече не се ползва; старите версии се трият при активиране.

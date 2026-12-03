@@ -121,7 +121,7 @@ test('Приложението може да се инсталира (manifest, 
   }
 });
 
-test('Админ: граница на нова зона се чертае на картата (ArcGIS SketchViewModel)', async ({ page }, info) => {
+test('Админ: граница на нова зона се чертае на картата (terra-draw)', async ({ page }, info) => {
   const errors = collectConsoleErrors(page);
   await loginAs(page, 'Администратор (демо)');
   await page.goto('/admin/zones/new');

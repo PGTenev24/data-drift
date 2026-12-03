@@ -1,23 +1,21 @@
 'use client';
 
-// Редактор на зона: чертане и редакция на полигон със SketchViewModel на ArcGIS Maps SDK for JavaScript.
-// В базата остава GeoJSON Polygon ([lng, lat], WGS84) — превръщането е в src/lib/arcgis-geometry.ts.
+// Редактор на зона: чертане и редакция на полигон с terra-draw (+ адаптер за MapLibre GL JS) върху същата карта
+// като основната (OpenFreeMap „Positron“). В базата остава GeoJSON Polygon ([lng, lat], WGS84): terra-draw също
+// работи с GeoJSON, затова няма превръщане на проекции — src/lib/map-geometry.ts само затваря/ориентира пръстена.
 
-import EsriMap from '@arcgis/core/Map.js';
-import Graphic from '@arcgis/core/Graphic.js';
-import Polygon from '@arcgis/core/geometry/Polygon.js';
-import * as webMercatorUtils from '@arcgis/core/geometry/support/webMercatorUtils.js';
-import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer.js';
-import SimpleFillSymbol from '@arcgis/core/symbols/SimpleFillSymbol.js';
-import EsriMapView from '@arcgis/core/views/MapView.js';
-import SketchViewModel from '@arcgis/core/widgets/Sketch/SketchViewModel.js';
 import { useEffect, useRef, useState } from 'react';
-import { useI18n } from '@/i18n/client';
+import { TerraDraw, TerraDrawPolygonMode, TerraDrawSelectMode, type GeoJSONStoreFeatures } from 'terra-draw';
+import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
+import type { GeoJSONSource } from 'maplibre-gl';
+import { MapAttribution, MapControls } from '@/components/map/MapControls';
+import { createMap, MapLibreMap } from '@/components/map/maplibre';
 import { useResolvedTheme } from '@/hooks/useTheme';
-import { useBasemap } from '@/components/map/BasemapProvider';
-import { applyBasemapTheme, createBasemap, createOsmCredit, setArcgisLocale } from '@/components/map/arcgis';
-import { arcgisToGeoJson, geoJsonToArcgis, type ArcgisPolygonJson } from '@/lib/arcgis-geometry';
+import { useI18n } from '@/i18n/client';
 import { ZONE_COLORS } from '@/lib/constants';
+import { bboxOf } from '@/lib/geo';
+import { isEditableGeometry, toGeoJsonPolygon } from '@/lib/map-geometry';
+import { borderColor, LAYER, ZONES_SOURCE, zonesFeatureCollection } from '@/lib/map-style';
 import type { ZoneColorKey, ZoneDTO } from '@/types/domain';
 import type { GeoJsonPolygon, LatLng, ZoneGeometry } from '@/types/geo';
 
@@ -32,222 +30,233 @@ export interface ZoneDrawMapProps {
   drawKey: number;
   onChange: (polygon: GeoJsonPolygon) => void;
   ariaLabel: string;
-  /** Картата не може да тръгне (SDK-то гръмна, view.when() отказа, загубен WebGL контекст) → текстово поле. */
+  /** Картата не може да тръгне (грешка при създаването, загубен WebGL контекст) → текстово поле. */
   onUnavailable?: () => void;
 }
 
-const keyOf = (g: GeoJsonPolygon) => JSON.stringify(g.coordinates);
+const keyOf = (g: ZoneGeometry) => JSON.stringify(g.coordinates);
 
-function hexWithAlpha(hex: string, alpha: number): [number, number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255, alpha];
-}
+const CURRENT_SOURCE = 'current-zone';
+const CURRENT_FILL = 'current-zone-fill';
+const CURRENT_LINE = 'current-zone-line';
+const EMPTY_FC = { type: 'FeatureCollection', features: [] };
 
-const editSymbol = (color: ZoneColorKey) =>
-  new SimpleFillSymbol({
-    color: hexWithAlpha(ZONE_COLORS[color].bg, 0.3),
-    outline: { color: ZONE_COLORS[color].bg, width: 3 },
-  });
 
-/** GeoJSON → полигон в проекцията на картата (Web Mercator), за да го редактира SketchViewModel. */
-function toViewPolygon(g: GeoJsonPolygon): Polygon {
-  return webMercatorUtils.geographicToWebMercator(Polygon.fromJSON(geoJsonToArcgis(g))) as Polygon;
-}
+const POLYGON = 'polygon';
+const SELECT = 'select';
 
-export default function ZoneDrawMap({
-  polygon,
-  color,
-  others,
-  center,
-  zoom,
-  drawKey,
-  onChange,
-  ariaLabel,
-  onUnavailable,
-}: ZoneDrawMapProps) {
+const drawStyles = (color: ZoneColorKey) => {
+  const c = ZONE_COLORS[color].bg as `#${string}`;
+  return {
+    polygon: { fillColor: c, fillOpacity: 0.3, outlineColor: c, outlineWidth: 3, closingPointColor: c, closingPointWidth: 8 },
+    select: {
+      selectedPolygonColor: c,
+      selectedPolygonFillOpacity: 0.3,
+      selectedPolygonOutlineColor: c,
+      selectedPolygonOutlineWidth: 3,
+      selectionPointColor: '#ffffff' as const,
+      selectionPointOutlineColor: c,
+      selectionPointWidth: 8,
+      selectionPointOutlineWidth: 3,
+      midPointColor: c,
+      midPointWidth: 6,
+    },
+  };
+};
+
+export default function ZoneDrawMap({ polygon, color, others, center, zoom, drawKey, onChange, ariaLabel, onUnavailable }: ZoneDrawMapProps) {
   const { locale } = useI18n();
-  const basemapConfig = useBasemap();
   const dark = useResolvedTheme() === 'dark';
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const sdk = useRef<{ view: EsriMapView; othersLayer: GraphicsLayer; sketchLayer: GraphicsLayer; svm: SketchViewModel } | null>(
-    null,
-  );
+  const sdk = useRef<{ map: MapLibreMap; draw: TerraDraw } | null>(null);
   /** Последният полигон, изпратен от картата — за да не го рисуваме наново, когато се върне през props. */
   const emitted = useRef<string | null>(null);
-  const latest = useRef({ onChange, onUnavailable, color, polygon, center, zoom });
+  const latest = useRef({ onChange, onUnavailable, color, polygon, center, zoom, others, dark, locale });
   useEffect(() => {
-    latest.current = { onChange, onUnavailable, color, polygon, center, zoom };
+    latest.current = { onChange, onUnavailable, color, polygon, center, zoom, others, dark, locale };
   });
 
-  // Картата и SketchViewModel — веднъж за монтирането (и при смяна на подложката/езика).
+  // Картата и terra-draw — веднъж за монтирането.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    // Картата се създава един такт по-късно: при двойното монтиране в React Strict Mode (при разработка)
-    // първото монтиране се отменя веднага и SDK-то не започва да зарежда подложка, която после да прекъсне.
+    let cancelled = false;
     let dispose: (() => void) | undefined;
-    let stopped = false;
     const unavailable = () => {
-      if (!stopped) latest.current.onUnavailable?.();
+      if (!cancelled) latest.current.onUnavailable?.();
     };
-    const timer = window.setTimeout(() => {
-      try {
-        dispose = createMap(container);
-      } catch {
-        unavailable();
-      }
-    }, 0);
     const onContextLost = () => unavailable();
     container.addEventListener('webglcontextlost', onContextLost, true);
+
+    const l = latest.current;
+    createMap(
+      {
+        container,
+        locale: l.locale,
+        mode: 'others',
+        selectedId: null,
+        dark: l.dark,
+        zones: zonesFeatureCollection(l.others, l.locale, false),
+        center: l.center,
+        zoom: l.zoom,
+        ariaLabel,
+      },
+      () => cancelled,
+    )
+      .then((created) => {
+        if (!created) return;
+        const { map } = created;
+        const start = () => {
+          if (cancelled) return map.remove();
+          // Граница, която terra-draw не може да редактира (ивици около улиците с дупки, MultiPolygon) — плътно,
+          // само за гледане; „Начертай наново“ я заменя. Слоевете са под тези на terra-draw.
+          const c = ZONE_COLORS[latest.current.color].bg;
+          map.addSource(CURRENT_SOURCE, { type: 'geojson', data: EMPTY_FC as never });
+          map.addLayer({ id: CURRENT_FILL, type: 'fill', source: CURRENT_SOURCE, paint: { 'fill-color': c, 'fill-opacity': 0.35 } });
+          map.addLayer({ id: CURRENT_LINE, type: 'line', source: CURRENT_SOURCE, paint: { 'line-color': c, 'line-width': 2 } });
+          const styles = drawStyles(latest.current.color);
+          const draw = new TerraDraw({
+            adapter: new TerraDrawMapLibreGLAdapter({ map }),
+            modes: [
+              new TerraDrawPolygonMode({ styles: styles.polygon, pointerDistance: 24, keyEvents: { cancel: 'Escape', finish: 'Enter' } }),
+              new TerraDrawSelectMode({
+                styles: styles.select,
+                pointerDistance: 24,
+                allowManualDeselection: false,
+                // Само местене на върховете (без цял полигон, въртене и мащабиране); без клавиши за триене на целия полигон.
+                keyEvents: { deselect: null, delete: null, rotate: null, scale: null },
+                flags: {
+                  polygon: {
+                    feature: {
+                      draggable: false,
+                      rotateable: false,
+                      scaleable: false,
+                      coordinates: { midpoints: true, draggable: true, deletable: true },
+                    },
+                  },
+                },
+              }),
+            ],
+          });
+          draw.start();
+          sdk.current = { map, draw };
+
+          const emitFrom = (id: string | number) => {
+            const f = draw.getSnapshot().find((s) => s.id === id);
+            if (!f || f.geometry.type !== 'Polygon') return;
+            const g = toGeoJsonPolygon(f.geometry.coordinates);
+            emitted.current = keyOf(g);
+            latest.current.onChange(g);
+          };
+          // Завършен нов полигон → изпраща се и веднага става за редакция; всяка следваща редакция (връх, среда) — също.
+          draw.on('finish', (id, ctx) => {
+            if (ctx.action === 'draw') {
+              for (const f of draw.getSnapshot()) if (f.id !== id) draw.removeFeatures([f.id as string]);
+              emitFrom(id);
+              draw.setMode(SELECT);
+              draw.selectFeature(id);
+            } else {
+              emitFrom(id);
+            }
+          });
+
+          dispose = () => {
+            sdk.current = null;
+            try {
+              draw.stop();
+            } catch {
+              /* вече е спрян */
+            }
+            map.remove();
+          };
+          setReady(true);
+        };
+        if (map.loaded()) start();
+        else map.once('load', start);
+      })
+      .catch(unavailable);
+
     return () => {
-      stopped = true;
-      window.clearTimeout(timer);
+      cancelled = true;
       container.removeEventListener('webglcontextlost', onContextLost, true);
+      setReady(false);
       try {
         dispose?.();
       } catch {
         /* унищожаването на развалена карта не бива да чупи страницата */
       }
     };
-
-    function createMap(container: HTMLDivElement) {
-      setArcgisLocale(locale);
-      const othersLayer = new GraphicsLayer({ id: 'others' });
-      const sketchLayer = new GraphicsLayer({ id: 'sketch' });
-      const map = new EsriMap({ basemap: createBasemap(basemapConfig, locale), layers: [othersLayer, sketchLayer] });
-      const start = latest.current;
-      const view = new EsriMapView({
-        container,
-        map,
-        center: [start.center.lng, start.center.lat],
-        zoom: start.zoom,
-        constraints: { maxZoom: basemapConfig.maxZoom, minZoom: 5, rotationEnabled: false },
-        popupEnabled: false,
-      });
-      view.ui.add(createOsmCredit(), 'bottom-right');
-
-      const svm = new SketchViewModel({
-        view,
-        layer: sketchLayer,
-        polygonSymbol: editSymbol(start.color),
-        // Само местене на върховете (без въртене и мащабиране) — както преди.
-        defaultUpdateOptions: { tool: 'reshape', enableRotation: false, enableScaling: false, toggleToolOnClick: false },
-        updateOnGraphicClick: true,
-      });
-
-      const emit = (geometry: unknown) => {
-        if (!(geometry instanceof Polygon)) return;
-        const g = arcgisToGeoJson(geometry.toJSON() as ArcgisPolygonJson);
-        emitted.current = keyOf(g);
-        latest.current.onChange(g);
-      };
-
-      // Нов полигон: при завършване се изпраща и веднага става за редакция.
-      const createHandle = svm.on('create', (event) => {
-        if (event.state !== 'complete' || !event.graphic) return;
-        for (const g of sketchLayer.graphics.toArray()) if (g !== event.graphic) sketchLayer.remove(g);
-        emit(event.graphic.geometry);
-        void svm.update(event.graphic);
-      });
-      // Редакция: след всяко пускане на връх, добавяне/махане на връх или край на редакцията.
-      const updateHandle = svm.on('update', (event) => {
-        const type = event.toolEventInfo?.type;
-        const done = event.state === 'complete' || (type && /-stop$|^vertex-(add|remove)$/.test(type));
-        if (done && event.graphics[0]) emit(event.graphics[0].geometry);
-      });
-
-      sdk.current = { view, othersLayer, sketchLayer, svm };
-      let alive = true;
-      void view.when(
-        () => alive && setReady(true),
-        () => alive && unavailable(),
-      );
-      return () => {
-        alive = false;
-        setReady(false);
-        createHandle.remove();
-        updateHandle.remove();
-        sdk.current = null;
-        svm.destroy();
-        view.destroy();
-      };
-    }
-  }, [basemapConfig, locale]);
-
-  // Тъмна/светла тема на плочките.
-  useEffect(() => {
-    const view = sdk.current?.view;
-    if (view?.map?.basemap) applyBasemapTheme(view.map.basemap, dark);
-  }, [dark, ready]);
+    // Само при монтиране; останалото се обновява от ефектите по-долу.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Другите зони — бледо, с пунктир, не се избират.
   useEffect(() => {
     const s = sdk.current;
-    if (!s) return;
-    s.othersLayer.removeAll();
-    for (const z of others) {
-      const c = ZONE_COLORS[z.color];
-      const parts = z.polygon.type === 'Polygon' ? [z.polygon.coordinates] : z.polygon.coordinates;
-      for (const coordinates of parts) {
-        s.othersLayer.add(
-          new Graphic({
-            geometry: Polygon.fromJSON(geoJsonToArcgis({ type: 'Polygon', coordinates })),
-            symbol: new SimpleFillSymbol({
-              color: hexWithAlpha(c.bg, 0.1),
-              outline: { color: hexWithAlpha(dark ? c.darkBorder : c.bg, 0.6), width: 1.5, style: 'dash' },
-            }),
-          }),
-        );
-      }
-    }
-  }, [others, dark, ready]);
+    if (!s || !ready) return;
+    (s.map.getSource(ZONES_SOURCE) as GeoJSONSource | undefined)?.setData(zonesFeatureCollection(others, locale, false) as never);
+  }, [others, locale, ready]);
+  useEffect(() => {
+    const s = sdk.current;
+    if (!s || !ready) return;
+    s.map.setPaintProperty(LAYER.line, 'line-color', borderColor(dark) as never);
+  }, [dark, ready]);
 
   // Полигон, който идва отвън (зареден от сървъра) → рисува се и става за редакция; собствените ни промени — не.
+  // Ивична зона (с дупки) или MultiPolygon → показва се плътно, само за гледане.
   const firstPolygon = useRef(true);
   useEffect(() => {
     const s = sdk.current;
-    if (!s || !ready || !polygon || polygon.type !== 'Polygon' || !polygon.coordinates.length) return;
+    if (!s || !ready || !polygon || !polygon.coordinates.length) return;
     if (keyOf(polygon) === emitted.current) return;
-    s.svm.cancel();
-    s.sketchLayer.removeAll();
-    const geometry = toViewPolygon(polygon);
-    const graphic = new Graphic({ geometry, symbol: editSymbol(latest.current.color) });
-    s.sketchLayer.add(graphic);
+    s.draw.clear();
+    s.draw.setMode(SELECT);
     emitted.current = keyOf(polygon);
-    void s.svm.update(graphic);
+    const current = s.map.getSource(CURRENT_SOURCE) as GeoJSONSource | undefined;
+    let shown = false;
+    if (isEditableGeometry(polygon)) {
+      const feature: GeoJSONStoreFeatures = { type: 'Feature', geometry: polygon, properties: { mode: POLYGON } };
+      const [result] = s.draw.addFeatures([feature]);
+      if (result?.valid) {
+        s.draw.selectFeature(s.draw.getSnapshot()[0].id as string);
+        shown = true;
+      }
+    }
+    current?.setData((shown ? EMPTY_FC : { type: 'Feature', properties: {}, geometry: polygon }) as never);
     // Първият път картата се нагласява около зоната.
-    if (firstPolygon.current && geometry.extent) {
+    if (firstPolygon.current) {
       firstPolygon.current = false;
-      void s.view.goTo(geometry.extent.clone().expand(1.4), { animate: false }).catch(() => undefined);
+      const b = bboxOf(polygon);
+      s.map.fitBounds([[b.minLng, b.minLat], [b.maxLng, b.maxLat]], { padding: 48, duration: 0, maxZoom: 18 });
     }
   }, [polygon, ready]);
 
   // Цветът на зоната.
   useEffect(() => {
     const s = sdk.current;
-    if (!s) return;
-    s.svm.polygonSymbol = editSymbol(color);
-    for (const g of s.sketchLayer.graphics.toArray()) g.symbol = editSymbol(color);
+    if (!s || !ready) return;
+    const styles = drawStyles(color);
+    s.draw.updateModeOptions<typeof TerraDrawPolygonMode>(POLYGON, { styles: styles.polygon });
+    s.draw.updateModeOptions<typeof TerraDrawSelectMode>(SELECT, { styles: styles.select });
+    s.map.setPaintProperty(CURRENT_FILL, 'fill-color', ZONE_COLORS[color].bg);
+    s.map.setPaintProperty(CURRENT_LINE, 'line-color', ZONE_COLORS[color].bg);
   }, [color, ready]);
 
   // Ново чертане („Начертай“ / „Начертай наново“).
   useEffect(() => {
     const s = sdk.current;
     if (!s || !ready || drawKey === 0) return;
-    s.svm.cancel();
-    s.sketchLayer.removeAll();
-    s.svm.create('polygon', { mode: 'click' });
-    return () => s.svm.cancel();
+    s.draw.clear();
+    (s.map.getSource(CURRENT_SOURCE) as GeoJSONSource | undefined)?.setData(EMPTY_FC as never);
+    s.draw.setMode(POLYGON);
   }, [drawKey, ready]);
 
   return (
-    <div
-      ref={containerRef}
-      className="arcgis-map h-full w-full"
-      role="region"
-      aria-label={ariaLabel}
-      data-map-ready={ready ? 'true' : 'false'}
-    />
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="pbg-map h-full w-full" role="region" aria-label={ariaLabel} data-map-ready={ready ? 'true' : 'false'} />
+      <MapControls onZoomIn={() => sdk.current?.map.zoomIn()} onZoomOut={() => sdk.current?.map.zoomOut()} />
+      <MapAttribution />
+    </div>
   );
 }

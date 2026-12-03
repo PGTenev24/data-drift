@@ -187,6 +187,8 @@ export function HomeClient({ top }: { top?: ReactNode }) {
             ariaLabel={t('map.label')}
             youAreHere={t('map.youAreHere')}
             onSelectZone={(z) => selectZone(z.id)}
+            onLocate={perm === 'insecure' || perm === 'denied' ? undefined : chooseGps}
+            locating={geo.loading && !demo}
             onTilesFailed={() => setTilesFailed(true)}
             fallbackLayout="home"
             onFallback={onNoMap}

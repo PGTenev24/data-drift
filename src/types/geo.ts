@@ -1,6 +1,6 @@
 /**
  * Geo types — минимален локален GeoJSON (RFC 7946), без външни зависимости.
- * ВАЖНО: GeoJSON координатите са [lng, lat] (дължина, ширина). Към ArcGIS се превръщат в src/lib/arcgis-geometry.ts.
+ * ВАЖНО: GeoJSON координатите са [lng, lat] (дължина, ширина). Картата (MapLibre) и чертането (terra-draw) ползват същия формат; помощниците са в src/lib/map-geometry.ts.
  */
 
 /** [lng, lat] — в градуси, WGS84. */

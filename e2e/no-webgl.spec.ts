@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { collectConsoleErrors, loginAs } from './helpers';
 
 // Устройство без WebGL2: getContext('webgl2') връща null (както на стари/блокирани GPU).
-// Приложението не бива да зарежда ArcGIS SDK-то, нито да показва английския текст на Esri, а да работи без карта.
+// Приложението не бива да зарежда картата (нито OpenFreeMap), а да работи със съобщение и списък със зони — без картинка.
 test.describe('без WebGL2', () => {
   test.beforeEach(async ({ context }) => {
     await context.addInitScript(() => {
@@ -15,11 +15,11 @@ test.describe('без WebGL2', () => {
     });
   });
 
-  /** SDK-то не се тегли изобщо (нито нашите части с него, нито CDN-ът на Esri). */
+  /** Нищо от OpenFreeMap не се тегли (нито стил, нито плочки) и библиотеката на картата не се зарежда. */
   function watchSdk(page: Page) {
     const sdk: string[] = [];
     page.on('request', (r) => {
-      if (/js\.arcgis\.com|basemapstyles-api|\/MapServer\/tile\//.test(r.url())) sdk.push(r.url());
+      if (/openfreemap\.org/.test(r.url())) sdk.push(r.url());
     });
     return sdk;
   }
@@ -29,16 +29,15 @@ test.describe('без WebGL2', () => {
     const sdk = watchSdk(page);
     await loginAs(page, 'Шофьор');
 
-    // Съобщение вместо карта; без текста на Esri; списъкът със зони е отворен.
+    // Съобщение вместо карта; без английски текст на библиотеката; списъкът със зони е отворен.
     await expect(page.getByText('Картата не може да се покаже на това устройство. Избери зона от списъка.')).toBeVisible();
     await expect(page.getByText(/Unable to display map|WebGL2 support is required/)).toHaveCount(0);
     await expect(page.locator('[data-map-ready]')).toHaveCount(0);
     await expect(page.getByLabel('Търсене на зона')).toBeVisible();
     await expect(page.getByRole('button', { name: /Зелена 1/ }).first()).toBeVisible();
-    // Пълна атрибуция под статичната картинка.
+    // Без картинка и без карта.
     const fallback = page.locator('[data-map-fallback="true"]');
-    await expect(fallback.getByRole('link', { name: 'Powered by Esri' })).toBeVisible();
-    await expect(fallback.getByRole('link', { name: '© OpenStreetMap contributors' })).toBeVisible();
+    await expect(fallback.locator('canvas, img, svg[role="group"]')).toHaveCount(0);
 
     // Избор от списъка работи без карта.
     await page.getByLabel('Търсене на зона').fill('Зелена 1');
@@ -70,7 +69,7 @@ test.describe('без WebGL2', () => {
     await page.getByRole('button', { name: 'Да, прекрати' }).click();
     await expect(page.getByText('Прекратено')).toBeVisible();
 
-    expect(sdk, 'ArcGIS SDK/плочки не бива да се теглят без WebGL2').toEqual([]);
+    expect(sdk, 'OpenFreeMap не бива да се вика без WebGL2').toEqual([]);
     expect(errors).toEqual([]);
   });
 
