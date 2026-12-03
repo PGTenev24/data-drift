@@ -48,13 +48,21 @@ const SOFIA_BLUE: ZoneSource = {
   dataDate: '2014',
   dataStatus: 'DEMO',
   boundary: {
-    bg: 'Границата е от публичната ArcGIS карта (данни от 2014 г.). Цената, часовете и SMS номерът са примерни.',
-    en: 'The boundary is from the public ArcGIS map (data from 2014). Price, hours and SMS number are examples.',
+    bg: 'Границата е от публичната ArcGIS карта (данни от 2014 г.). Цената, часовете и престоят са по страницата на ЦГМ; SMS 1302 е потвърден.',
+    en: 'The boundary is from the public ArcGIS map (data from 2014). Price, hours and stay follow the ЦГМ page; SMS 1302 is confirmed.',
   },
-  links: [],
+  links: [
+    { label: { bg: 'Почасово платено паркиране (sofiatraffic.bg)', en: 'Hourly paid parking (sofiatraffic.bg)' }, url: 'https://www.sofiatraffic.bg/bg/info-center/pochasovo-plateno-parkirane' },
+    { label: { bg: 'Столична община: новата тарифа (14.11.2025)', en: 'Sofia Municipality: the new tariff (14.11.2025)' }, url: 'https://www.sofia.bg/en/w/6884559' },
+  ],
   verifiedAt: null,
   officialAsOf: null,
-  notes: [],
+  notes: [
+    {
+      bg: 'Проверено на 3.12.2026: общината обяви 2 €/ч (синя) и 1 €/ч (зелена) от 5.01.2026, но решението е оспорено в съда, а ЦГМ още показва старите правила — в приложението са старите. Непотвърдено.',
+      en: 'Checked on 3.12.2026: the municipality announced 2 €/h (blue) and 1 €/h (green) from 5.01.2026, but the decision is disputed in court and ЦГМ still shows the old rules — the app keeps the old ones. Unconfirmed.',
+    },
+  ],
 };
 
 const INVENTED: ZoneSource = {
@@ -82,8 +90,14 @@ const ADMIN: ZoneSource = {
 };
 
 const BURGAS_BOUNDARY = {
-  bg: 'Приблизителна граница по улиците от официалния списък на подзоната, начертана по данни от OpenStreetMap (© OpenStreetMap contributors, ODbL). Не е официалният кадастрален контур.',
-  en: 'Approximate boundary drawn along the streets of the official subzone list, using OpenStreetMap data (© OpenStreetMap contributors, ODbL). It is not the official cadastral outline.',
+  bg: 'Ивица около самите платени улици (±11 м от оста) по официалния списък на граничните улици на подзоната; улиците са от OpenStreetMap (© OpenStreetMap contributors, ODbL), вътрешните улици са включени по извод. Не е официалният кадастрален контур — на място важат пътните знаци.',
+  en: 'A band around the paid streets themselves (±11 m from the centreline), following the official list of the subzone’s bordering streets; streets from OpenStreetMap (© OpenStreetMap contributors, ODbL), inner streets included by inference. It is not the official cadastral outline — on site, the road signs apply.',
+};
+
+/** Зона в Бургас, която не е сверена изцяло (DEMO): защо и къде да се провери. */
+const BURGAS_DEMO_BOUNDARY = {
+  bg: 'ДЕМО данни: зоната не е сверена изцяло с официалния източник (липсваща или двусмислена улица, неуточнено правило или промяна от администратор). Какво точно липсва — docs/ZONES-REVIEW.md и docs/BUGS.md.',
+  en: 'DEMO data: the zone is not fully checked against the official source (a missing or ambiguous street, an unclear rule or an administrator edit). What exactly is missing — docs/ZONES-REVIEW.md and docs/BUGS.md.',
 };
 
 const BURGAS_COMMON: Omit<ZoneSource, 'links' | 'notes'> = {
@@ -95,7 +109,7 @@ const BURGAS_COMMON: Omit<ZoneSource, 'links' | 'notes'> = {
   dataDate: '2024-05-07',
   dataStatus: 'OFFICIAL',
   boundary: BURGAS_BOUNDARY,
-  verifiedAt: '2026-12-01',
+  verifiedAt: '2026-12-03',
   officialAsOf: '2024-05-07',
 };
 
@@ -162,6 +176,9 @@ const SOFIA_GREEN: ZoneSource = {
   },
 };
 
+/** Официалните страници на градовете (проверени на 3.12.2026 г.) — връзки и бележки към публичния източник на границата. */
+const withOfficial = (src: ZoneSource, links: ZoneSource['links'], notes: ZoneSource['notes']): ZoneSource => ({ ...src, links, notes });
+
 
 /** Публичен източник, взет на 3 декември 2026 г. (всички градове без Синята зона на София). */
 const taken = (name: string, nameEn: string, url: string, dataDate: string | null): ZoneSource => ({
@@ -182,15 +199,36 @@ const taken = (name: string, nameEn: string, url: string, dataDate: string | nul
 const OSM_NOTE = 'улиците по OpenStreetMap (ODbL)';
 const OSM_NOTE_EN = 'streets from OpenStreetMap (ODbL)';
 
-const PLOVDIV = taken(
+const PLOVDIV = withOfficial(
+  taken(
   `Официалната карта „Синя зона - Пловдив“ (Google My Maps, по една линия за всяка платена улица) — очертание около улиците`,
   'Official map "Blue zone - Plovdiv" (Google My Maps, one line per paid street) — outline around those streets',
   'https://www.google.com/maps/d/viewer?mid=16e4B9UhqSnH0MsJB3I5CJeWcPhY', null,
+  ),
+  [{ label: { bg: 'SMS паркиране (plovdiv.bg)', en: 'SMS parking (plovdiv.bg)' }, url: 'https://www.plovdiv.bg/sms-parking/' }],
+  [
+    {
+      bg: 'Проверено на 3.12.2026: официално са потвърдени само SMS 1332 (1 SMS = 1 ч) и съботата 08:30–18:30. Цената, часовете в делник и престоят не са на официална страница.',
+      en: 'Checked on 3.12.2026: only SMS 1332 (1 SMS = 1 h) and Saturday 08:30–18:30 are confirmed officially. Price, weekday hours and maximum stay are not on an official page.',
+    },
+  ],
 );
-const VARNA = taken(
+const VARNA = withOfficial(
+  taken(
   'Картата на ОП „Общински паркинги и синя зона“ (Google My Maps)',
   'Map of the municipal enterprise "Municipal car parks and blue zone" (Google My Maps)',
   'https://www.google.com/maps/d/viewer?mid=15B2h73OOUJlnBFYwkCF53fGCKmtPQP0', null,
+  ),
+  [
+    { label: { bg: 'Общински паркинги и синя зона – Варна', en: 'Municipal car parks and blue zone – Varna' }, url: 'https://varnaparking.bg/' },
+    { label: { bg: 'Зелена зона (visit.varna.bg)', en: 'Green zone (visit.varna.bg)' }, url: 'https://visit.varna.bg/en/zelena-zona.html' },
+  ],
+  [
+    {
+      bg: 'Проверено на 3.12.2026: синя 0,51 €/ч, всеки ден 09:00–20:00, до 3 ч, SMS 1352; зелена 0,51 €/ч, пон–пет 09:00–19:00, до 5 ч, SMS 1353; празниците са безплатни. Границите не са сверени улица по улица.',
+      en: 'Checked on 3.12.2026: blue 0.51 €/h, daily 09:00–20:00, up to 3 h, SMS 1352; green 0.51 €/h, Mon–Fri 09:00–19:00, up to 5 h, SMS 1353; free on public holidays. Boundaries not checked street by street.',
+    },
+  ],
 );
 const STARA_ZAGORA = taken(
   `Заповед № 10-00-1416/02.07.2014 на кмета (границите на „Зелена зона“); ${OSM_NOTE}`,
@@ -274,9 +312,17 @@ export function sourceForZone(zone: { municipalitySlug: string; name: string; da
     return { ...ADMIN, kind: 'official', boundary: null, dataStatus: 'OFFICIAL' };
   }
   if (known.kind === 'official') {
+    // Източникът и датата на проверка се показват, но без „официално“, „сверено“, бележки и връзки към правилата:
+    // зоната не е сверена изцяло (липсва улица/правило или администратор я е променил).
     return {
       ...ADMIN,
-      boundary: known.boundary,
+      kind: 'public',
+      name: known.name,
+      nameEn: known.nameEn,
+      url: known.url,
+      takenAt: known.verifiedAt,
+      dataDate: known.officialAsOf,
+      boundary: BURGAS_DEMO_BOUNDARY,
       dataStatus: 'DEMO',
     };
   }
@@ -286,15 +332,27 @@ export function sourceForZone(zone: { municipalitySlug: string; name: string; da
 /** Основата на картата — показва се на /sources. */
 export const BASEMAP_SOURCES = [
   {
-    name: 'Esri World Street Map',
-    url: 'https://www.arcgis.com/home/item.html?id=3b93337983e9436f8db950e38a8629af',
-    terms: 'https://www.esri.com/en-us/legal/terms/full-master-agreement',
-    attribution: 'https://developers.arcgis.com/documentation/esri-and-data-attribution/',
+    name: 'OpenFreeMap (векторни плочки, схема OpenMapTiles)',
+    url: 'https://openfreemap.org/',
+    terms: 'https://openfreemap.org/tos/',
+    attribution: 'https://openfreemap.org/',
   },
   {
-    name: 'OpenStreetMap contributors (ODbL)',
+    name: 'OpenStreetMap contributors (ODbL 1.0)',
     url: 'https://www.openstreetmap.org/copyright',
     terms: 'https://opendatacommons.org/licenses/odbl/',
     attribution: 'https://www.openstreetmap.org/copyright',
+  },
+  {
+    name: 'OpenMapTiles (схема на плочките)',
+    url: 'https://www.openmaptiles.org/',
+    terms: 'https://github.com/openmaptiles/openmaptiles/blob/master/LICENSE.md',
+    attribution: 'https://www.openmaptiles.org/',
+  },
+  {
+    name: 'MapLibre GL JS (BSD-3-Clause) и terra-draw (MIT)',
+    url: 'https://maplibre.org/',
+    terms: 'https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt',
+    attribution: 'https://github.com/JamesLMilner/terra-draw/blob/main/LICENSE',
   },
 ] as const;

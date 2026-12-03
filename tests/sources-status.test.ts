@@ -12,7 +12,7 @@ describe('sourceForZone', () => {
     expect(s.links.length).toBeGreaterThan(0);
     expect(s.verifiedAt).not.toBeNull();
   });
-  it('DEMO зона със същото име → никога официална', () => {
+  it('DEMO зона със същото име → никога официална, но с източник и дата на проверка', () => {
     const s = burgas('DEMO');
     expect(s.kind).not.toBe('official');
     expect(s.dataStatus).toBe('DEMO');
@@ -20,7 +20,9 @@ describe('sourceForZone', () => {
     expect(s.officialAsOf).toBeNull();
     expect(s.links).toEqual([]);
     expect(s.notes).toEqual([]);
-    expect(s.url).toBeNull();
+    expect(s.url).toMatch(/^https:\/\/www\.transportburgas\.bg\//);
+    expect(s.takenAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(s.boundary?.bg).toContain('ДЕМО');
   });
   it('нова DEMO зона с чуждо име → DEMO', () => {
     const s = burgas('DEMO', 'Нова зона');

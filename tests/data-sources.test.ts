@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zoneSource } from '@/lib/data-sources';
+import { sourceForZone, zoneSource } from '@/lib/data-sources';
 import { ZONES } from '../prisma/seed-data';
 import { SOFIA_ZONES } from '../prisma/zones/sofia';
 
@@ -19,10 +19,11 @@ describe('zoneSource', () => {
     // 14 официални зони в Бургас (prisma/data/burgas-zones.json) + 71 демо зони в другите седем града.
     expect(ZONES.length).toBe(85);
     for (const z of ZONES) {
-      const s = zoneSource(z.municipality, z.name);
-      const kind = z.municipality === 'burgas' ? 'official' : 'public';
-      expect(s.kind, `${z.municipality} / ${z.name}`).toBe(kind);
+      expect(zoneSource(z.municipality, z.name).kind, `${z.municipality} / ${z.name}`).toBe(z.municipality === 'burgas' ? 'official' : 'public');
+      // На /sources статусът е този от базата (за Бургас — от генератора, по зона).
+      const s = sourceForZone({ municipalitySlug: z.municipality, name: z.name, dataStatus: z.dataStatus });
       expect(s.dataStatus, `${z.municipality} / ${z.name}`).toBe(z.dataStatus);
+      expect(s.kind, `${z.municipality} / ${z.name}`).toBe(z.dataStatus === 'OFFICIAL' ? 'official' : 'public');
       expect(s.url, z.name).toMatch(/^https:\/\//);
     }
   });
@@ -53,7 +54,7 @@ describe('zoneSource', () => {
       const s = zoneSource('burgas', n);
       expect(s.kind).toBe('official');
       expect(s.dataStatus).toBe('OFFICIAL');
-      expect(s.verifiedAt).toBe('2026-12-01');
+      expect(s.verifiedAt).toBe('2026-12-03');
       expect(s.officialAsOf).toBe('2024-05-07');
       expect(s.links.length).toBeGreaterThan(0);
       expect(s.links.every((l) => l.url.startsWith('https://www.transportburgas.bg/'))).toBe(true);
