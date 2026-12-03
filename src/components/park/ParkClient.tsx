@@ -104,7 +104,9 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
 
   const vehicle = vehicles?.find((v) => v.id === vehicleId) ?? null;
   const option = options?.find((o) => o.minutes === minutes) ?? null;
-  const existing = vehicle ? sessions?.find((s) => s.vehicle.id === vehicle.id && s.status === 'ACTIVE') : undefined;
+  // Докато тече плащането, собственото ново паркиране (след refresh() и преди пренасочването) не е „вече паркирана“.
+  const existing =
+    vehicle && !paying ? sessions?.find((s) => s.vehicle.id === vehicle.id && s.status === 'ACTIVE') : undefined;
   const hiddenByPaidHours = options?.some((o) => !o.allowed && o.reason === 'EXCEEDS_PAID_HOURS');
 
   async function pay() {

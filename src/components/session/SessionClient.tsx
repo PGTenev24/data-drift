@@ -188,6 +188,9 @@ export function SessionClient({ id }: { id: string }) {
   async function cancel() {
     if (!session) return;
     setBusy('cancel');
+    // Старото „Удължено до …“ / „Плащането мина!“ не бива да стои над „Прекратено“.
+    setNotice(null);
+    setError(null);
     const res = await api('POST /api/sessions/:id/cancel', { params: { id: session.id } });
     setBusy(null);
     setConfirmCancel(false);
