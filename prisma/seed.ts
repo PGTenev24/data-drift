@@ -8,7 +8,7 @@ import { PrismaClient } from '../src/generated/prisma/client';
 import { bboxOf } from '../src/lib/geo';
 import { priceFor } from '../src/lib/pricing';
 import { sofiaParts, sofiaToUtc, addDays } from '../src/lib/time';
-import { BURGAS_ZONES, DEMO_PASSWORD, HOLIDAYS, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
+import { BURGAS_ZONES, DEMO_PASSWORD, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
 
 function createClient() {
   const url = process.env.DATABASE_URL;
@@ -92,7 +92,7 @@ async function main() {
     }
   }
 
-  await prisma.holiday.createMany({ data: HOLIDAYS.map((h) => ({ ...h, municipalityId: null })) });
+  // Официалните празници се изчисляват в src/lib/holidays.ts — таблицата Holiday остава за допълнителни почивни дни.
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const user = await prisma.user.create({
