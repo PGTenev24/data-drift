@@ -61,9 +61,14 @@ export async function api<K extends ApiRouteKey>(
   return { ok: false, status: res.status, error: err ?? { code: 'INTERNAL', messageKey: 'errors.INTERNAL' } };
 }
 
-/** UUID за idempotencyKey (randomUUID липсва по HTTP на някои телефони). */
+/**
+ * UUID за idempotencyKey (randomUUID липсва по HTTP на някои телефони).
+ * Вика се и при сървърното рендиране (useRef(newKey())), където няма `window` — там проверката
+ * за сигурен контекст се пропуска, а не хвърля ReferenceError.
+ */
 export function newKey(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto && window.isSecureContext) return crypto.randomUUID();
+  const secure = typeof window === 'undefined' || window.isSecureContext;
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto && secure) return crypto.randomUUID();
   const b = new Uint8Array(16);
   crypto.getRandomValues(b);
   return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
