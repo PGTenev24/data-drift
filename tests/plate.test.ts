@@ -19,6 +19,13 @@ describe('normalizePlate', () => {
     expect(normalizePlate('  св  1234  ав ')).toBe('CB1234AB');
   });
 
+  it('strips typographic dashes and the minus sign (copied text, phone keyboards)', () => {
+    expect(normalizePlate('CB–1234–AB')).toBe('CB1234AB'); // en dash
+    expect(normalizePlate('CB—1234—AB')).toBe('CB1234AB'); // em dash
+    expect(normalizePlate('СВ−1234−АВ')).toBe('CB1234AB'); // minus sign, Cyrillic letters
+    expect(checkPlate('CB–1234–AB').ok).toBe(true);
+  });
+
   it('converts all Cyrillic look-alike letters', () => {
     expect(normalizePlate('АВЕКМНОРСТУХ')).toBe('ABEKMHOPCTYX');
   });

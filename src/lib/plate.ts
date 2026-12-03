@@ -19,7 +19,8 @@ const FOREIGN_PLATE_RE = /^[A-Z0-9]{2,10}$/;
 export function normalizePlate(input: string): string {
   return input
     .toUpperCase()
-    .replace(/[\s\-.·]/g, '')
+    // Разделители: интервал, тире, точка, „·“ и типографските тирета/минус от копиран текст и телефонни клавиатури (– — −).
+    .replace(/[\s\-.·\u2013\u2014\u2212]/g, '')
     .replace(/[АВЕКМНОРСТУХ]/g, (ch) => CYR_TO_LAT[ch] ?? ch);
 }
 
