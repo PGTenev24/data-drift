@@ -57,6 +57,31 @@ async function activeForPlate(userId: string, plate: string, now: Date) {
   });
 }
 
+/** Ключът на заключването „една активна сесия на кола“ (виж ParkingSession.activeKey). */
+export const activeKeyFor = (userId: string, plate: string) => `${userId}:${plate}`;
+
+/**
+ * Освобождава заключването на паркирания на тази кола, които вече не са активни (изтекли по време,
+ * изоставени чакащи плащания). Изтичането се смята при четене, затова заключването се чисти тук —
+ * преди ново паркиране. Активна сесия не се пипа.
+ */
+async function releaseStaleLocks(key: string, now: Date) {
+  await prisma.parkingSession.updateMany({
+    where: {
+      activeKey: key,
+      OR: [
+        { status: { notIn: ['ACTIVE', 'PENDING'] } },
+        { status: 'ACTIVE', endAt: { lte: now } },
+        { status: 'PENDING', createdAt: { lte: new Date(now.getTime() - PENDING_TTL_MINUTES * MINUTE) } },
+      ],
+    },
+    data: { activeKey: null },
+  });
+}
+
+/** Сигнал вътре в транзакцията на удължаването: друга заявка е променила паркирането междувременно. */
+class StaleVersion extends Error {}
+
 function smsStep(zone: { smsNumber: string | null; smsFormat: string | null; dataStatus: string }, plate: string): PaymentNextStep {
   return {
     type: 'OPEN_SMS',
@@ -144,8 +169,10 @@ export async function createSession(
     throw apiError('AMOUNT_TOO_SMALL');
   }
 
-  const endAt = new Date(now.getTime() + minutes * MINUTE);
+  const endAt = new Date(now.getTime() + quote.minutes * MINUTE);
   const isSms = method === 'SMS';
+  const lockKey = activeKeyFor(userId, vehicle.plate);
+  await releaseStaleLocks(lockKey, now);
   const created = await prisma.parkingSession
     .create({
     data: {
@@ -160,13 +187,15 @@ export async function createSession(
       endAt,
       amountCents: quote.amountCents,
       idempotencyKey: input.idempotencyKey,
+      // Уникално: втора едновременна заявка за същата кола (друг ключ, друг раздел) получава P2002.
+      activeKey: lockKey,
       payments: {
         create: {
           kind: 'START',
           provider: isSms ? 'SMS' : env.paymentProvider,
           status: isSms ? 'DECLARED' : 'PENDING',
           amountCents: quote.amountCents,
-          minutes,
+          minutes: quote.minutes,
           idempotencyKey: `${input.idempotencyKey}:start`,
           paidAt: isSms ? now : null,
         },
@@ -174,11 +203,14 @@ export async function createSession(
     },
     include: sessionInclude,
     })
-    .catch((err: unknown) => {
-      // Втора паралелна заявка със същия ключ: първата вече е записала — връщаме нейния резултат.
-      // Само един повторен опит; ако пак има сблъсък, грешката е друга и се връща нагоре.
-      if (isUniqueViolation(err) && attempt === 0) return null;
-      throw err;
+    .catch(async (err: unknown) => {
+      if (!isUniqueViolation(err)) throw err;
+      // Сблъсък на уникално поле. Ако вече има паркиране със същия ключ — това е втора паралелна заявка
+      // със същия ключ: връщаме резултата на първата (един повторен опит). Иначе е заключването на колата:
+      // друга заявка (друг раздел, друг ключ) току-що е паркирала същата кола.
+      const sameKey = await prisma.parkingSession.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
+      if (sameKey && attempt === 0) return null;
+      throw apiError('ACTIVE_SESSION_EXISTS');
     });
   if (!created) return createSession(userId, input, origin, attempt + 1);
   const payment = created.payments[0];
@@ -190,17 +222,25 @@ export async function createSession(
   } catch (err) {
     await prisma.$transaction([
       prisma.payment.update({ where: { id: payment.id }, data: { status: 'FAILED' } }),
-      prisma.parkingSession.update({ where: { id: created.id }, data: { status: 'CANCELLED', cancelledAt: now } }),
+      prisma.parkingSession.update({ where: { id: created.id }, data: { status: 'CANCELLED', cancelledAt: now, activeKey: null } }),
     ]);
     throw err;
   }
 }
 
+/**
+ * Удължава паркирането. Добавя и таксува само платено време (виж clipExtendToPaidHours).
+ * Записът е в транзакция с проверка на версията на паркирането: две едновременни удължавания не могат
+ * да запишат върху едно и също състояние (иначе едното SMS удължаване се губи, а сумата се брои два пъти,
+ * или се отварят две плащания с карта над максималния престой). Губещата заявка опитва наново веднъж —
+ * тогава вижда новото състояние (новия край или чакащото плащане).
+ */
 export async function extendSession(
   userId: string,
   id: string,
   input: ExtendSessionRequest,
   origin: string,
+  attempt = 0,
 ): Promise<CreateSessionResponse> {
   const now = new Date();
   const repeat = await prisma.payment.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
@@ -239,41 +279,45 @@ export async function extendSession(
     throw apiError('AMOUNT_TOO_SMALL');
   }
 
-  if (method === 'SMS') {
-    const [payment] = await prisma.$transaction([
-      prisma.payment.create({
+  const isSms = method === 'SMS';
+  let payment;
+  try {
+    payment = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      // Версията (и при SMS — новият край) се записват само ако никой не е променил паркирането междувременно.
+      const bumped = await tx.parkingSession.updateMany({
+        where: { id: s.id, version: s.version },
+        data: {
+          version: { increment: 1 },
+          ...(isSms ? { endAt: new Date(quote.endAt), amountCents: { increment: quote.amountCents } } : {}),
+        },
+      });
+      if (bumped.count === 0) throw new StaleVersion();
+      return tx.payment.create({
         data: {
           sessionId: s.id,
           kind: 'EXTEND',
-          provider: 'SMS',
-          status: 'DECLARED',
+          provider: isSms ? 'SMS' : env.paymentProvider,
+          status: isSms ? 'DECLARED' : 'PENDING',
           amountCents: quote.amountCents,
-          minutes,
+          minutes: quote.minutes,
           idempotencyKey: input.idempotencyKey,
-          paidAt: now,
+          paidAt: isSms ? now : null,
         },
-      }),
-      prisma.parkingSession.update({
-        where: { id: s.id },
-        data: { endAt: new Date(s.endAt.getTime() + minutes * MINUTE), amountCents: { increment: quote.amountCents } },
-      }),
-    ]);
-    return respond(s.id, payment.id, smsStep(s.zone, s.plate));
+      });
+    });
+  } catch (err) {
+    // Същият ключ от паралелна заявка (P2002) → следващият опит минава през `repeat` и връща същия резултат.
+    // Остаряла версия → следващият опит вижда новото състояние. Повтаряме само веднъж.
+    if ((err instanceof StaleVersion || isUniqueViolation(err)) && attempt === 0) {
+      return extendSession(userId, id, input, origin, attempt + 1);
+    }
+    if (err instanceof StaleVersion) throw apiError('CONCURRENT_UPDATE');
+    throw err;
   }
 
-  const payment = await prisma.payment.create({
-    data: {
-      sessionId: s.id,
-      kind: 'EXTEND',
-      provider: env.paymentProvider,
-      status: 'PENDING',
-      amountCents: quote.amountCents,
-      minutes,
-      idempotencyKey: input.idempotencyKey,
-    },
-  });
+  if (isSms) return respond(s.id, payment.id, smsStep(s.zone, s.plate));
   try {
-    return respond(s.id, payment.id, await cardNextStep(s, payment.id, quote.amountCents, minutes, origin));
+    return respond(s.id, payment.id, await cardNextStep(s, payment.id, quote.amountCents, quote.minutes, origin));
   } catch (err) {
     await prisma.payment.update({ where: { id: payment.id }, data: { status: 'FAILED' } });
     throw err;
@@ -286,6 +330,14 @@ export async function extendSession(
  * Платеното време започва от момента на плащането.
  */
 export async function activatePayment(paymentId: string): Promise<SessionFull> {
+  // Краят на платеното време за удължаване (смята се извън транзакцията — чете празниците).
+  const pre = await prisma.payment.findUnique({ where: { id: paymentId }, include: { session: { include: { zone: true } } } });
+  let paidEnd: Date | null = null;
+  if (pre && pre.kind === 'EXTEND' && pre.status === 'PENDING') {
+    const at = pre.session.endAt > new Date() ? pre.session.endAt : new Date();
+    const st = await zoneStatus(pre.session.zone, at);
+    paidEnd = st.paidNow ? (st.paidUntil ? new Date(st.paidUntil) : null) : at;
+  }
   await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const p = await tx.payment.findUnique({ where: { id: paymentId }, include: { session: true } });
     if (!p) throw apiError('NOT_FOUND');
@@ -311,9 +363,11 @@ export async function activatePayment(paymentId: string): Promise<SessionFull> {
       });
     } else {
       const from = p.session.endAt > now ? p.session.endAt : now;
+      // И при късно потвърдено плащане (Stripe) удължаването не минава края на платеното време.
+      const end = clipToPaidEnd(new Date(from.getTime() + p.minutes * MINUTE), paidEnd);
       await tx.parkingSession.update({
         where: { id: p.sessionId },
-        data: { endAt: new Date(from.getTime() + p.minutes * MINUTE), amountCents: { increment: p.amountCents } },
+        data: { endAt: end > from ? end : from, amountCents: { increment: p.amountCents }, version: { increment: 1 } },
       });
     }
   });
@@ -342,6 +396,7 @@ export async function cancelSession(userId: string, id: string) {
       data: {
         status: 'CANCELLED',
         cancelledAt: now,
+        activeKey: null,
         endAt: status === 'PENDING' || undo ? s.startAt : now,
         ...(undo ? { amountCents: 0 } : {}),
       },
@@ -399,6 +454,9 @@ export async function history(userId: string, limit: number, cursor?: string): P
     },
   };
 }
+
+/** По-ранното от двете: краят на удължаването или краят на платеното време (null = без край). */
+export const clipToPaidEnd = (end: Date, paidEnd: Date | null): Date => (paidEnd && paidEnd < end ? paidEnd : end);
 
 /** Грешка от базата за нарушена уникалност (напр. същият ключ за повторна заявка). */
 function isUniqueViolation(err: unknown): boolean {

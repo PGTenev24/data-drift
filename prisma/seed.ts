@@ -145,6 +145,8 @@ async function main() {
         endAt,
         amountCents: amount,
         idempotencyKey: `seed-session-${n}`,
+        // Активните сега заключват колата (една активна сесия на кола), както при истинско паркиране.
+        activeKey: endAt > now ? `${opts.userId}:${opts.vehicle.plate}` : null,
         createdAt: opts.startAt,
         payments: {
           create: {

@@ -111,6 +111,11 @@ model ParkingSession {
   currency       String    @default("EUR")
   cancelledAt    DateTime?
   idempotencyKey String    @unique
+  /// „userId:plate“, докато паркирането е активно или чака плащане; null след това. Уникално → една кола
+  /// има най-много една активна сесия, и при едновременни заявки (втората получава P2002).
+  activeKey      String?   @unique
+  /// Расте при всяко удължаване: две едновременни удължавания не могат да запишат върху една и съща версия.
+  version        Int       @default(0)
   payments       Payment[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
