@@ -15,13 +15,25 @@ export function stripe(): Stripe {
   return client;
 }
 
-/** Адресът, от който е дошла заявката (работи и през HTTPS тунел). */
-export function requestOrigin(req: Request): string {
+/**
+ * Адресът, към който Stripe връща потребителя (success_url / cancel_url).
+ * - APP_URL е зададен (production) → само той; заглавните редове на заявката не се ползват.
+ * - Иначе (лаптоп, телефон в Wi-Fi, HTTPS тунел) → Host на заявката. x-forwarded-host се приема само зад
+ *   доверен прокси (TRUST_PROXY), иначе клиентът би могъл да подаде чужд адрес. x-forwarded-proto се
+ *   приема само като „http“ или „https“ (тунелът го слага, защото Next вижда вътрешен HTTP).
+ */
+export function originFrom(req: Request, opts: { appUrl: string | null; trustProxy: boolean }): string {
+  if (opts.appUrl) return opts.appUrl;
   const url = new URL(req.url);
-  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? url.host;
-  const proto = req.headers.get('x-forwarded-proto') ?? url.protocol.replace(':', '');
-  return `${proto.split(',')[0].trim()}://${host.split(',')[0].trim()}`;
+  const first = (v: string | null) => v?.split(',')[0].trim() || null;
+  const host = (opts.trustProxy ? first(req.headers.get('x-forwarded-host')) : null) ?? first(req.headers.get('host')) ?? url.host;
+  const fwdProto = first(req.headers.get('x-forwarded-proto'))?.toLowerCase();
+  const proto = fwdProto === 'https' || fwdProto === 'http' ? fwdProto : url.protocol.replace(':', '');
+  return `${proto}://${host}`;
 }
+
+export const requestOrigin = (req: Request): string =>
+  originFrom(req, { appUrl: env.appUrl, trustProxy: env.trustProxy });
 
 /** Stripe Checkout страница за едно плащане. */
 export async function createCheckout(opts: {

@@ -36,6 +36,14 @@ export const env = {
   get contactEmail() {
     return process.env.CONTACT_EMAIL?.trim() || null;
   },
+  /**
+   * Публичният адрес на приложението (напр. https://parkiraibg.example), без наклонена черта накрая.
+   * Зададен → адресите за връщане от Stripe се строят само от него, не от заглавните редове на заявката.
+   */
+  get appUrl() {
+    const raw = process.env.APP_URL?.trim().replace(/\/+$/, '');
+    return raw && /^https?:\/\/[^/\s]+$/i.test(raw) ? raw : null;
+  },
   get paymentProvider(): 'MOCK' | 'STRIPE' {
     return this.demoMode ? 'MOCK' : 'STRIPE';
   },

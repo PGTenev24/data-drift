@@ -129,6 +129,8 @@ export interface MeResponse {
 /** DELETE /api/me — изтрива профила и всички негови данни (GDPR). Тялото потвърждава имейла. → OkResponse */
 export interface DeleteAccountRequest {
   email: string;
+  /** Паролата на профила — само откраднат токен за сесия не стига за необратимо изтриване. */
+  password: string;
 }
 
 /* ═══════════════════════ Коли ═══════════════════════ */
