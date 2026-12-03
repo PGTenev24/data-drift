@@ -64,6 +64,11 @@ export async function updateVehicle(userId: string, id: string, input: UpdateVeh
   const data: { plate?: string; nickname?: string | null; isForeign?: boolean } = {};
   if (input.nickname !== undefined) data.nickname = input.nickname || null;
   if (input.isForeign !== undefined) data.isForeign = isForeign;
+  // Смяна само на „чужд номер“: сегашният номер трябва да е валиден и по новото правило
+  // (иначе чужд „ABC12“ би останал записан като български номер, който не минава проверката).
+  if (input.isForeign !== undefined && input.plate === undefined && isForeign !== v.isForeign) {
+    plateOrThrow(v.plate, isForeign);
+  }
   if (input.plate !== undefined) {
     const plate = plateOrThrow(input.plate, isForeign);
     if (plate !== v.plate) {
