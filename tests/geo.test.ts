@@ -8,6 +8,7 @@ import {
   findZoneNear,
   inBBox,
   isNearOrInside,
+  labelPoint,
   pointInGeometry,
   type Locatable,
 } from '@/lib/geo';
@@ -97,7 +98,7 @@ describe('findZoneAt', () => {
 describe('Демо локация', () => {
   // Изисква prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones).
   const zones = ZONES.map((z) => {
-    const polygon = polygonOf(z.ring);
+    const polygon = z.geometry ?? polygonOf(z.ring);
     return { ...z, polygon, bbox: bboxOf(polygon) };
   });
 
@@ -106,7 +107,9 @@ describe('Демо локация', () => {
     expect(burgas).toHaveLength(14);
     expect(burgas.filter((z) => z.color === 'blue')).toHaveLength(9);
     expect(burgas.filter((z) => z.color === 'green')).toHaveLength(5);
-    expect(burgas.every((z) => z.dataStatus === 'OFFICIAL')).toBe(true);
+    // Статусът е по зона (генераторът): OFFICIAL само ако и правилата, и улиците са сверени.
+    expect(burgas.every((z) => z.dataStatus === 'OFFICIAL' || z.dataStatus === 'DEMO')).toBe(true);
+    expect(burgas.some((z) => z.dataStatus === 'OFFICIAL')).toBe(true);
   });
 
   it('is inside exactly one Blue zone of Burgas', () => {
@@ -201,5 +204,14 @@ describe('findZoneNear', () => {
   it('skips an inactive zone', () => {
     const off: Locatable = { ...zone, isActive: false };
     expect(findZoneNear([off], { lat, lng: 23.01 + 15 * lngPerMeter }, 30)).toBeNull();
+  });
+});
+
+describe('labelPoint', () => {
+  it('надписът на всяка зона е върху самата зона (и при ивици с дупки)', () => {
+    for (const z of ZONES) {
+      const g = z.geometry ?? polygonOf(z.ring);
+      expect(pointInGeometry(labelPoint(g), g), `${z.municipality} / ${z.name}`).toBe(true);
+    }
   });
 });

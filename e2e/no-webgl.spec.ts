@@ -46,14 +46,14 @@ test.describe('без WebGL2', () => {
 
     // „Демо локация“ определя зоната по точка в полигон и я избира.
     await page.getByRole('button', { name: 'Демо локация' }).click();
-    const parkLink = page.getByRole('link', { name: /Паркирай тук · Синя зона – Подзона 5/ });
+    const parkLink = page.getByRole('link', { name: /Паркирай тук · Синя зона – Подзона 1/ });
     await expect(parkLink).toBeVisible();
     await page.screenshot({ path: info.outputPath('no-webgl-home.png'), fullPage: true });
 
     await parkLink.click();
     await expect(page).toHaveURL(/\/park\//);
     await page.getByText('1 ч', { exact: true }).click();
-    await expect(page.getByText(/Ще платиш 1,00\s€ за 1\sч в Синя зона – Подзона 5, Бургас\./)).toBeVisible();
+    await expect(page.getByText(/Ще платиш 1,00\s€ за 1\sч в Синя зона – Подзона 1, Бургас\./)).toBeVisible();
     await page.getByRole('button', { name: 'Плати 1,00 €' }).click();
     await expect(page).toHaveURL(/\/session\/.+paid=1/);
     await expect(page.getByText('Плащането мина!')).toBeVisible();

@@ -1,11 +1,11 @@
 // Демо данни. Инсталацията е демо (isDemo = true, плащането с карта е mock).
-// Бургас: 14-те платени зони са с официални цена, часове и SMS номера (dataStatus = 'OFFICIAL'), от
+// Бургас: 14-те платени подзони (ивици около улиците, dataStatus OFFICIAL/DEMO по зона) — от
 // prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones). Другите градове са в prisma/zones/<град>.ts
 // (границите и тарифите са по данни на общините, но в приложението са DEMO — не са сверени ред по ред).
 // Ако JSON файлът липсва, Бургас пада към prisma/zones/burgas.ts (11 зони, DEMO).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Position } from '../src/types/geo';
+import type { Position, ZoneGeometry } from '../src/types/geo';
 import type { ZoneSchedule } from '../src/types/schedule';
 import { BLAGOEVGRAD_ZONES } from './zones/blagoevgrad';
 import { BURGAS_ZONES as BURGAS_FALLBACK_ZONES } from './zones/burgas';
@@ -63,6 +63,8 @@ export interface SeedZone extends CitySeedZone {
   districtEn?: string;
   shortName?: string;
   shortNameEn?: string;
+  /** Пълната геометрия (напр. ленти около улиците като MultiPolygon). Без нея се ползва ring. */
+  geometry?: ZoneGeometry;
 }
 
 /** Формата на prisma/data/burgas-zones.json (генерира се от scripts/burgas-zones). */
@@ -78,6 +80,11 @@ interface BurgasZonesFile {
     district: string;
     districtEn: string;
     ring: Position[];
+    /** Ивици около улиците (Polygon/MultiPolygon); по-старите файлове нямат това поле. */
+    geometry?: ZoneGeometry;
+    /** OFFICIAL само ако и правилата, и улиците са сверени с официален източник (виж scripts/burgas-zones). */
+    dataStatus?: 'OFFICIAL' | 'DEMO';
+    rules?: { priceCentsPerHour?: number; sms?: { number?: string } };
   }[];
 }
 
@@ -98,15 +105,17 @@ const BURGAS_OFFICIAL_ZONES: SeedZone[] = (burgasFile?.zones ?? []).map((z) => (
   name: z.name,
   nameEn: z.nameEn,
   color: z.color,
-  priceCentsPerHour: 100,
+  priceCentsPerHour: z.rules?.priceCentsPerHour ?? 100,
   // 1 SMS = 1 час. Официален максимум няма — 4 ч е ограничение на приложението (виж /sources).
   stepMinutes: 60,
   maxMinutes: 240,
-  sms: z.color === 'blue' ? '1356' : '1357',
+  sms: z.rules?.sms?.number ?? (z.color === 'blue' ? '1356' : '1357'),
   direct: true,
   schedule: z.color === 'blue' ? BLUE_BURGAS : GREEN_BURGAS,
   ring: z.ring,
-  dataStatus: 'OFFICIAL',
+  geometry: z.geometry,
+  // Статусът е от генератора: без него (стар файл) — DEMO, никога „официално“ по подразбиране.
+  dataStatus: z.dataStatus ?? 'DEMO',
   district: z.district,
   districtEn: z.districtEn,
   shortName: z.shortName,

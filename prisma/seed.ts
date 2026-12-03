@@ -6,6 +6,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { bboxOf } from '../src/lib/geo';
+import type { ZoneGeometry } from '../src/types/geo';
 import { priceFor } from '../src/lib/pricing';
 import { sofiaParts, sofiaToUtc, addDays } from '../src/lib/time';
 import { BURGAS_ZONES, DEMO_PASSWORD, MUNICIPALITIES, OTHER_PLATES, ZONES } from './seed-data';
@@ -59,7 +60,7 @@ async function main() {
   const zoneIds: string[] = [];
   const mainZones: { id: string; price: number; step: number; sms: boolean }[] = [];
   for (const z of ZONES) {
-    const polygon = { type: 'Polygon' as const, coordinates: [z.ring] };
+    const polygon: ZoneGeometry = z.geometry ?? { type: 'Polygon', coordinates: [z.ring] };
     const bbox = bboxOf(polygon);
     const row = await prisma.zone.create({
       data: {
