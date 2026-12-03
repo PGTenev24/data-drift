@@ -4,7 +4,7 @@ export const en: Messages = {
   app: {
     name: 'ParkirayBG',
     tagline: 'Paid parking in every Bulgarian city — in one tap',
-    demoBanner: 'DEMO version: sample zones and prices, payments are not real.',
+    demoBanner: 'DEMO version: zones and prices follow municipal data, but payments are not real.',
   },
   nav: {
     main: 'Main navigation',
@@ -415,15 +415,16 @@ export const en: Messages = {
   },
   sources: {
     title: 'Data sources',
-    subtitle: 'Where the zone boundaries and the map come from. Prices and hours are demo values.',
+    subtitle: 'Where the zone boundaries and the map come from.',
     zonesTitle: 'Zones',
     municipality: 'Municipality',
     source: 'Boundary source',
     takenOn: 'Taken on {date}; the data dates from {year}.',
+    takenOnUndated: 'Taken on {date}; the source gives no date.',
     kindPublic: 'Public source',
     kindInvented: 'DEMO — example boundary, not real',
     kindAdmin: 'Added by an administrator, not verified',
-    priceNote: 'Prices, working hours and SMS numbers are DEMO — indicative unless verified against the official source.',
+    priceNote: 'Boundaries are approximate. Prices, hours and SMS numbers come from the municipal websites as of 3 December 2026 and may have changed — check the signs on site.',
     openSource: 'Open the source',
     basemapTitle: 'Basemap',
     basemapText: 'The map is Esri "World Street Map" with data from OpenStreetMap contributors. The attribution is in the bottom-right corner of the map.',

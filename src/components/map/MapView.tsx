@@ -2,8 +2,8 @@
 
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { useEffect, useMemo, useRef } from 'react';
-import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap, ZoomControl } from 'react-leaflet';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap, useMapEvents, ZoomControl } from 'react-leaflet';
 import { useResolvedTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n/client';
 import { useBasemap } from '@/components/map/BasemapProvider';
@@ -67,6 +67,37 @@ function ResizeWatcher() {
     return () => obs.disconnect();
   }, [map]);
   return null;
+}
+
+/** От този мащаб нагоре (ниво на улица) се показват имената на зоните; по-далеч се виждат само цветовете. */
+export const LABEL_MIN_ZOOM = 15;
+
+/** Текущият мащаб на картата; обновява се след всяко приближаване или отдалечаване. */
+function useZoom() {
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  return zoom;
+}
+
+/** Имената на зоните — само когато картата е достатъчно приближена, за да не закриват града. */
+function ZoneLabels({ labels, onSelectZone }: { labels: { zone: ZoneDTO; at: LatLng; icon: L.DivIcon }[]; onSelectZone?: (zone: ZoneDTO) => void }) {
+  const zoom = useZoom();
+  if (zoom < LABEL_MIN_ZOOM) return null;
+  return (
+    <>
+      {labels.map(({ zone, at, icon }) => (
+        <Marker
+          key={`label-${zone.id}`}
+          position={[at.lat, at.lng]}
+          icon={icon}
+          interactive
+          keyboard={false}
+          eventHandlers={{ click: () => onSelectZone?.(zone) }}
+        />
+      ))}
+    </>
+  );
 }
 
 export default function MapView({
@@ -143,16 +174,7 @@ export default function MapView({
           />
         );
       })}
-      {labels.map(({ zone, at, icon }) => (
-        <Marker
-          key={`label-${zone.id}`}
-          position={[at.lat, at.lng]}
-          icon={icon}
-          interactive
-          keyboard={false}
-          eventHandlers={{ click: () => onSelectZone?.(zone) }}
-        />
-      ))}
+      <ZoneLabels labels={labels} onSelectZone={onSelectZone} />
       {userPoint ? (
         <>
           {userAccuracy && userAccuracy < 500 ? (

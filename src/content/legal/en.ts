@@ -37,7 +37,7 @@ export const legalEn: LegalContent = {
         { type: 'h3', text: 'Parking zones' },
         {
           type: 'p',
-          text: 'The boundaries of "Blue zone – Subzone 1…5" in Sofia were taken on 1 December 2026 from a public ArcGIS map. All other zones are invented example shapes. Details for each zone are on [Data sources](/sources).',
+          text: 'The zones in all eight cities are drawn from public municipal data taken on 1 and 3 December 2026: maps (Sofia, Varna, Plovdiv, Blagoevgrad) or descriptions of the border streets, traced on OpenStreetMap (Burgas, Stara Zagora, Shumen, Ruse). The boundaries are approximate. Details for each zone are on [Data sources](/sources).',
         },
         { type: 'h3', text: 'Open-source software' },
         {

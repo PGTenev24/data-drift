@@ -11,11 +11,11 @@ test('вход → демо локация → паркирай → плати �
 
   // Помнената кола е избрана; избираме 1 час.
   await page.getByText('1 ч', { exact: true }).click();
-  await expect(page.getByText('Ще платиш 2,00 € за 1 ч в Синя зона – Подзона 1, София.')).toBeVisible();
+  await expect(page.getByText('Ще платиш 1,02 € за 1 ч в Синя зона – Подзона 1, София.')).toBeVisible();
   await expect(page.getByText('ДЕМО плащане — не се теглят пари')).toBeVisible();
   await page.screenshot({ path: info.outputPath('1-park.png'), fullPage: true });
 
-  await page.getByRole('button', { name: 'Плати 2,00 €' }).click();
+  await page.getByRole('button', { name: 'Плати 1,02 €' }).click();
   await expect(page).toHaveURL(/\/session\/.+paid=1/);
   await expect(page.getByText('Плащането мина!')).toBeVisible();
   const timer = page.getByRole('timer');
@@ -23,7 +23,7 @@ test('вход → демо локация → паркирай → плати �
   await page.screenshot({ path: info.outputPath('2-session.png'), fullPage: true });
 
   const before = await page.getByText(/^Платено до \d\d:\d\d$/).textContent();
-  await page.getByRole('button', { name: /^Удължи с 30 мин · 1,00 €$/ }).click();
+  await page.getByRole('button', { name: /^Удължи с 30 мин · 0,51 €$/ }).click();
   await expect(page.getByText(/^Удължено до \d\d:\d\d$/)).toBeVisible();
   await expect(timer).toHaveText(/^1:(30:00|29:\d\d)$/);
   const after = await page.getByText(/^Платено до \d\d:\d\d$/).textContent();
@@ -51,12 +51,12 @@ test('SMS зона (Варна, Зелена): линкът е попълнен 
 
   await page.goto(`/park/${green.id}?src=MANUAL`);
   await page.getByText('A 1234 KH').click();
-  await expect(page.getByText(/Ще изпратиш SMS на 1906/)).toBeVisible();
+  await expect(page.getByText(/Ще изпратиш SMS на 1353/)).toBeVisible();
   await page.getByRole('button', { name: 'Изпрати SMS' }).click();
   await expect(page).toHaveURL(/sms=1/);
   await expect(page.getByRole('link', { name: /Отвори SMS приложението/ })).toHaveAttribute(
     'href',
-    'sms:1906?&body=A1234KH',
+    'sms:1353?&body=A1234KH',
   );
   await expect(page.getByText('Платено с SMS (непроверено)')).toBeVisible();
 
