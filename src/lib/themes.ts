@@ -180,6 +180,8 @@ export interface PrefsKeys {
   theme: string;
   textSize: string;
   accent: string;
+  /** Ключ в sessionStorage: началният екран вече е показан в тази сесия → data-splash="seen". */
+  splashSeen?: string;
 }
 
 /**
@@ -197,6 +199,7 @@ export function buildPrefsScript(keys: PrefsKeys): string {
     `var a=r(${JSON.stringify(keys.accent)});if(!C.hasOwnProperty(a))a='${DEFAULT_ACCENT}';` +
     `d.dataset.theme=dark?'dark':'light';d.dataset.accent=a;` +
     `if(r(${JSON.stringify(keys.textSize)})==='large')d.dataset.text='large';` +
+    (keys.splashSeen ? `try{if(sessionStorage.getItem(${JSON.stringify(keys.splashSeen)}))d.dataset.splash='seen'}catch(e){}` : '') +
     // Единственият таг theme-color се създава тук (не от React: React би го дублирал при хидратация, ако съдържанието се различава).
     `try{var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.setAttribute('name','theme-color');document.head.appendChild(m)}m.setAttribute('content',C[a][dark?'dark':'light'])}catch(e){}` +
     `})();`

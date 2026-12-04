@@ -203,6 +203,28 @@ describe('prefs script (runs before first paint)', () => {
     expect(created).toHaveLength(1);
     expect(created[0]).toMatchObject({ name: 'theme-color', content: themeColor('pink', 'light') });
   });
+  it('marks the splash as seen only when sessionStorage says so', () => {
+    const go = (seen: string | null | 'throws') => {
+      const attrs: Record<string, string> = {};
+      const doc = { documentElement: { dataset: attrs }, querySelector: () => ({ setAttribute: () => {} }) };
+      const ss = {
+        getItem: (k: string) => {
+          if (seen === 'throws') throw new Error('denied');
+          return k === 'pbg:splashSeen' ? seen : null;
+        },
+      };
+      new Function('document', 'localStorage', 'window', 'sessionStorage', buildPrefsScript({ ...keys, splashSeen: 'pbg:splashSeen' }))(
+        doc,
+        { getItem: () => null },
+        { matchMedia: () => ({ matches: false }) },
+        ss,
+      );
+      return attrs.splash;
+    };
+    expect(go('1')).toBe('seen');
+    expect(go(null)).toBeUndefined();
+    expect(go('throws')).toBeUndefined();
+  });
   it('covers every accent', () => {
     for (const a of ACCENTS as readonly Accent[]) {
       expect(run({ 'pbg:accent': a, 'pbg:theme': 'dark' }, false).color).toBe(themeColor(a, 'dark'));

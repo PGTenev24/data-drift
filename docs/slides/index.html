@@ -7,276 +7,182 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <!-- Fonts are stored with the deck, so it works without internet at the venue. -->
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<style>
-/* Tokens: light neutrals, one ink, one blue ramp taken from the app (#1749C9), hard shadows. */
-:root {
-  --page: #e2e8f1; --stone: #edf1f7; --paper: #fafbfd;
-  --ink: #0f172a; --muted: #475569;
-  --accent: #1749c9; --hi: #7cb0ff; --accent-dk: #0e2f86;
-  --window: #0a0a0f;
-  --ok: #157f3b; --warn: #a15c07; --bad: #b42318;
-  --shadow: 8px 8px 0 rgba(15, 23, 42, .18);
-  --display: 'Unbounded', 'Arial Black', sans-serif;
-  --body: 'Inter', 'Segoe UI', Arial, sans-serif;
-}
-* { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; background: var(--page); color: var(--ink); font-family: var(--body); overflow: hidden; }
-
-/* Fixed 1280×720 stage, scaled to fit the screen (letterboxed). */
-#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
-#stage { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--stone);
-  transform: scale(var(--s, 1)); flex: none; opacity: 0; transition: opacity .4s; }
-#stage.ready { opacity: 1; }
-.slide { position: absolute; inset: 0; visibility: hidden; background: var(--stone); }
-.slide.on { visibility: visible; }
-
-/* Type scale: kicker, headline, lead. */
-.copy { position: absolute; left: 64px; top: 104px; width: 520px; }
-.kicker { font: 700 16px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-dk); margin-bottom: 18px; }
-.headline { font: 700 46px/1.08 var(--display); text-wrap: balance; letter-spacing: -.01em; }
-.lead { font: 400 26px/1.38 var(--body); color: var(--muted); margin-top: 22px; max-width: 24ch; text-wrap: balance; }
-.note { position: absolute; left: 64px; bottom: 40px; font: 500 18px/1.3 var(--body); color: var(--muted); }
-
-/* Framed "window into the product" on the right. */
-.window { position: absolute; right: 64px; top: 84px; width: 600px; height: 552px; border: 4px solid var(--ink);
-  border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; background: var(--paper); }
-.window.dark { background: var(--window); }
-.window canvas { display: block; width: 100%; height: 100%; }
-
-.chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 3px solid var(--ink);
-  border-radius: 12px; background: var(--paper); box-shadow: 4px 4px 0 rgba(15, 23, 42, .18); font: 700 20px/1.1 var(--body); }
-.chip.blue { background: var(--accent); color: #fff; }
-.dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid var(--ink); }
-
-/* Progress dashes, bottom right. */
-#progress { position: absolute; right: 40px; bottom: 26px; display: flex; gap: 6px; z-index: 50; }
-#progress i { width: 22px; height: 5px; border-radius: 3px; background: rgba(15, 23, 42, .18); }
-#progress i.on { background: var(--accent); }
-
-/* Standby and title share the city canvas behind the copy. */
-.bg-canvas { position: absolute; inset: 0; width: 1280px; height: 720px; }
-.start-chip { position: absolute; left: 64px; bottom: 56px; }
-.brand { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 14px; font: 700 28px/1 var(--display); }
-.brand img { width: 48px; height: 48px; }
-.title-big { font: 700 104px/1 var(--display); letter-spacing: -.02em; color: var(--ink); }
-
-/* Team cards. */
-.cards { position: absolute; left: 64px; right: 64px; top: 300px; display: grid; grid-template-columns: 1.15fr 1.15fr .8fr; gap: 28px; }
-.card { background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; }
-.card h3 { font: 700 26px/1.15 var(--display); }
-.card .role { font: 700 16px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 14px 0 12px; }
-.card p { font: 400 20px/1.4 var(--body); color: var(--muted); }
-
-/* City tiles (the problem slide). */
-.cities { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 22px; height: 100%; }
-.city { border: 3px solid var(--ink); border-radius: 14px; padding: 16px 18px; background: #fff; }
-.city h4 { font: 700 22px/1 var(--display); margin-bottom: 12px; }
-.zone-row { display: flex; align-items: center; gap: 10px; font: 700 19px/1.2 var(--body); margin-top: 10px; }
-.zone-det { font: 500 18px/1.25 var(--body); color: var(--muted); margin: 2px 0 0 24px; }
-
-/* Status card over the zone-detection map. */
-.status { position: absolute; left: 22px; bottom: 22px; right: 22px; padding: 16px 20px; border: 3px solid var(--ink);
-  border-radius: 14px; background: var(--paper); font: 700 24px/1.2 var(--body); box-shadow: 4px 4px 0 rgba(15, 23, 42, .18); }
-.status small { display: block; font: 500 17px/1.3 var(--body); color: var(--muted); margin-top: 4px; }
-
-/* Phone mock for the payment flow. */
-.phone { position: absolute; right: 150px; top: 54px; width: 340px; height: 612px; background: var(--window); border: 4px solid var(--ink);
-  border-radius: 42px; box-shadow: var(--shadow); padding: 14px; }
-.screen { position: absolute; inset: 14px; border-radius: 30px; background: #f6f7f9; overflow: hidden; padding: 26px 22px; opacity: 0; }
-.screen.show { opacity: 1; }
-.app-bar { display: flex; align-items: center; gap: 10px; font: 700 18px/1 var(--body); margin-bottom: 22px; }
-.app-bar img { width: 30px; height: 30px; }
-.badge { display: inline-flex; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 18px/1 var(--body); }
-.big-btn { margin-top: 18px; padding: 18px; border-radius: 18px; background: var(--accent); color: #fff; font: 700 20px/1 var(--body); text-align: center; }
-.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-.opt { padding: 16px 0; text-align: center; border: 2px solid #cbd5e1; border-radius: 14px; font: 700 18px/1 var(--body); background: #fff; }
-.opt.sel { border: 3px solid var(--accent); color: var(--accent); }
-.mini-map { height: 220px; border-radius: 18px; background: #dfe7f2; position: relative; overflow: hidden; }
-.mini-zone { position: absolute; left: 40px; top: 46px; width: 200px; height: 130px; border-radius: 20px; background: rgba(23, 73, 201, .28); border: 3px solid var(--accent); }
-.mini-pin { position: absolute; left: 132px; top: 98px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 8px rgba(23, 73, 201, .25); }
-.ring-wrap { position: relative; width: 250px; height: 250px; margin: 30px auto 10px; }
-.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring-text { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font: 700 44px/1 var(--body); font-variant-numeric: tabular-nums; }
-.ring-text small { display: block; font: 500 16px/1.2 var(--body); color: var(--muted); margin-bottom: 6px; }
-.paid-until { text-align: center; font: 500 18px/1.3 var(--body); color: var(--muted); }
-.extend-btn { margin-top: 14px; padding: 16px; border-radius: 16px; border: 3px solid var(--accent); color: var(--accent); text-align: center; font: 700 19px/1 var(--body); background: #fff; }
-
-/* Inspector check. */
-.inspect { padding: 30px; height: 100%; display: flex; flex-direction: column; gap: 16px; }
-.plate-in { display: flex; align-items: center; gap: 12px; height: 74px; padding: 0 20px; border: 3px solid var(--ink); border-radius: 14px; background: #fff;
-  font: 700 34px/1 var(--body); letter-spacing: .04em; }
-.plate-in .caret { width: 3px; height: 38px; background: var(--accent); animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.normal { font: 500 19px/1.3 var(--body); color: var(--muted); min-height: 26px; }
-.normal b { color: var(--accent); }
-.verdict { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 14px; border: 3px solid var(--ink); color: #fff; opacity: 0; }
-.verdict .pl { font: 700 22px/1 var(--body); background: #fff; color: var(--ink); padding: 8px 10px; border-radius: 8px; letter-spacing: .04em;
-  white-space: nowrap; flex: none; }   /* a plate never breaks over two lines */
-.verdict b { font: 700 22px/1.15 var(--body); }
-.verdict small { display: block; font: 500 17px/1.25 var(--body); opacity: .95; margin-top: 3px; }
-.v-ok { background: var(--ok); } .v-warn { background: var(--warn); } .v-bad { background: var(--bad); }
-
-/* Tech stack columns. */
-.cols { position: absolute; left: 64px; right: 64px; top: 268px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 28px; }
-.col h3 { font: 700 18px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-dk); margin-bottom: 16px; }
-.col .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.col .chip { font-size: 18px; padding: 8px 12px; }
-.col p { font: 400 21px/1.42 var(--body); color: var(--muted); }
-
-/* Demo hand-off. */
-.p-sign { position: absolute; right: 150px; top: 120px; width: 380px; height: 380px; border-radius: 48px; background: var(--accent); border: 6px solid var(--ink);
-  box-shadow: var(--shadow); display: grid; place-items: center; font: 700 300px/1 var(--display); color: #fff; }
-.accounts { position: absolute; left: 64px; top: 430px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-
-/* Under the hood: payment flow + race. */
-.flow { position: absolute; left: 64px; right: 64px; top: 330px; height: 300px; }
-.box { position: absolute; top: 40px; width: 210px; padding: 16px; border: 4px solid var(--ink); border-radius: 14px; background: var(--paper);
-  box-shadow: 4px 4px 0 rgba(15, 23, 42, .18); font: 700 19px/1.25 var(--body); text-align: center; }
-.box small { display: block; font: 500 15px/1.3 var(--body); color: var(--muted); margin-top: 6px; }
-.arrow { position: absolute; top: 92px; height: 4px; background: var(--ink); }
-/* Two tokens on two rows under the boxes; the script slides them from box to box. */
-.token { position: absolute; left: 0; top: 168px; padding: 8px 12px; border-radius: 10px; border: 3px solid var(--ink); background: var(--hi); font: 700 16px/1 var(--body); opacity: 0; }
-#tokB { top: 220px; }
-.race-log { position: absolute; left: 0; top: 280px; font: 500 19px/1.35 var(--body); color: var(--muted); }
-.race-log b { color: var(--ok); }
-
-/* Themed transition helpers: GPS "ping" ring and the clock-sweep layer. */
-.ping-ring { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 6px solid var(--accent); z-index: 40; pointer-events: none; }
-
-@media (prefers-reduced-motion: reduce) { .plate-in .caret { animation: none; } }
-</style>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/slides.css">
 </head>
 <body>
-<div id="viewport"><div id="stage">
+<!-- Keys: → / Space next, ← back, Home / End, F fullscreen. Each slide has a hash (#s0 … #s10). -->
+<div id="viewport"><main id="stage">
 
-  <!-- 0 · Standby: a city map breathes while people sit down. -->
-  <section class="slide" data-id="standby">
-    <canvas class="bg-canvas" id="city0" width="1280" height="720"></canvas>
+  <!-- 0 · Standby: the real Sofia zones breathe while people sit down. -->
+  <section class="slide" data-id="standby" aria-label="Начален екран">
+    <canvas class="map-bg" id="map-standby"></canvas>
     <div class="brand"><img src="assets/icon.svg" alt=""> ParkIt</div>
-    <div class="chip blue start-chip">Натисни → за начало</div>
+    <div class="chip accent corner-chip">Натисни → за начало</div>
   </section>
 
-  <!-- 1 · Title. -->
-  <section class="slide" data-id="title">
-    <canvas class="bg-canvas" id="city1" width="1280" height="720"></canvas>
-    <div class="copy" style="top:150px;width:900px">
+  <!-- 1 · Title. The logo drops like the app's own splash screen. -->
+  <section class="slide" data-id="title" aria-label="Заглавие">
+    <canvas class="map-bg" id="map-title"></canvas>
+    <div class="map-fade"></div>
+    <div class="copy title-copy">
       <div class="kicker">Турнир „Джон Атанасов“ 2026 · Софтуерни приложения</div>
-      <div class="title-big">ParkIt</div>
-      <div class="lead" style="max-width:30ch">Плащаш паркирането в три докосвания — във всеки град.</div>
+      <div class="title-row">
+        <svg class="logo-anim" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="112" fill="#1749C9"/>
+          <ellipse id="logo-shadow" cx="256" cy="470" rx="56" ry="12" fill="#fff" opacity=".35"/>
+          <g id="logo-pin">
+            <path d="M256 456C256 456 128 318 128 226a128 128 0 0 1 256 0c0 92-128 230-128 230Z" fill="#fff"/>
+            <path id="logo-p" d="M226 300V158h38a38 38 0 0 1 0 76h-38" fill="none" stroke="#1749C9" stroke-width="34"
+              stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+          </g>
+        </svg>
+        <h1 class="title-big">ParkIt</h1>
+      </div>
+      <p class="lead">Намира платената зона. Плащаш в три докосвания.</p>
     </div>
-    <div class="chip start-chip">Отбор Data Drift</div>
+    <div class="chip corner-chip">Отбор Data Drift</div>
   </section>
 
-  <!-- 2 · Team. -->
-  <section class="slide" data-id="team">
-    <div class="copy" style="width:1100px"><div class="kicker">Екипът</div><div class="headline">Двама автори, едно приложение.</div></div>
+  <!-- 2 · Team: who built what (from the git history). -->
+  <section class="slide" data-id="team" aria-label="Екипът">
+    <div class="copy wide"><div class="kicker">Екипът</div><h2 class="headline">Двама автори, едно приложение.</h2></div>
     <div class="cards">
-      <div class="card"><h3>Вилиан Иванов Иванов</h3><div class="role">Автор</div><p>Изгради приложението: карта и зони, плащане с карта и SMS, таймер, админ панел, контрольор, тестове.</p></div>
-      <div class="card"><h3>Пресиян Галинов Тенев</h3><div class="role">Автор</div><p>Преглед на кода и сигурността, поправки, тестове и документация.</p></div>
-      <div class="card"><h3>Росица Бундева</h3><div class="role">Ръководител</div></div>
+      <article class="card"><h3>Вилиан Иванов Иванов</h3><div class="role">Автор</div>
+        <p>Приложението: картата и зоните на Бургас, плащането, таймерът, контрольорът, админ панелът и тестовете.</p></article>
+      <article class="card"><h3>Пресиян Галинов Тенев</h3><div class="role">Автор</div>
+        <p>Сигурност и поправки, зоните на София от отворените данни, началният екран и презентацията.</p></article>
+      <article class="card"><h3>Росица Бундева</h3><div class="role">Ръководител</div></article>
     </div>
   </section>
 
-  <!-- 3 · Idea 1/4: the problem. Values are the demo's own (prisma/seed-data.ts). -->
-  <section class="slide" data-id="idea1">
-    <div class="copy"><div class="kicker">Идеята · 1/4</div><div class="headline">Във всеки град се плаща различно.</div>
-      <div class="lead">В&nbsp;чужд град шофьорът гадае.</div></div>
+  <!-- 3 · Problem. Values are the app's own data (prisma/zones/*.ts, prisma/data/burgas-zones.json). -->
+  <section class="slide" data-id="problem" aria-label="Проблемът">
+    <div class="copy"><div class="kicker">Проблемът</div><h2 class="headline">Всеки град плаща по свой начин.</h2>
+      <p class="lead">Друг SMS номер, друга цена, друго работно време. В&nbsp;чужд град шофьорът гадае.</p></div>
     <div class="window"><div class="cities">
-      <div class="city"><h4>София</h4>
-        <div class="zone-row"><i class="dot" style="background:#1d4ed8"></i>Синя</div><div class="zone-det">2,00 €/ч, SMS 1901</div>
-        <div class="zone-row"><i class="dot" style="background:#15803d"></i>Зелена</div><div class="zone-det">1,00 €/ч, SMS 1902</div></div>
-      <div class="city"><h4>Пловдив</h4>
-        <div class="zone-row"><i class="dot" style="background:#1d4ed8"></i>Синя</div><div class="zone-det">1,20 €/ч, SMS 1903</div>
-        <div class="zone-row"><i class="dot" style="background:#15803d"></i>Зелена</div><div class="zone-det">1,00 €/ч, без SMS</div></div>
-      <div class="city"><h4>Варна</h4>
-        <div class="zone-row"><i class="dot" style="background:#1d4ed8"></i>Синя</div><div class="zone-det">1,20 €/ч, SMS 1905</div>
-        <div class="zone-row"><i class="dot" style="background:#15803d"></i>Зелена</div><div class="zone-det">само с SMS 1906</div></div>
       <div class="city"><h4>Бургас</h4>
-        <div class="zone-row"><i class="dot" style="background:#1d4ed8"></i>Синя</div><div class="zone-det">1,20 €/ч, без SMS</div>
-        <div class="zone-row"><i class="dot" style="background:#facc15"></i>Жълта</div><div class="zone-det">1,00 €/ч, SMS 1908</div></div>
+        <div class="zone-row"><i class="dot blue"></i>Синя зона</div><div class="zone-det"><b>1,00 €/ч</b> · SMS 1356</div>
+        <div class="zone-row"><i class="dot green"></i>Зелена зона</div><div class="zone-det"><b>1,00 €/ч</b> · SMS 1357</div></div>
+      <div class="city"><h4>София</h4>
+        <div class="zone-row"><i class="dot blue"></i>Синя зона</div><div class="zone-det"><b>1,02 €/ч</b> · SMS 1302</div>
+        <div class="zone-row"><i class="dot green"></i>Зелена зона</div><div class="zone-det"><b>0,51 €/ч</b> · SMS 1303</div></div>
+      <div class="city"><h4>Варна</h4>
+        <div class="zone-row"><i class="dot blue"></i>Синя зона</div><div class="zone-det"><b>0,51 €/ч</b> · SMS 1352</div>
+        <div class="zone-row"><i class="dot green"></i>Зелена зона</div><div class="zone-det"><b>0,51 €/ч</b> · SMS 1353</div></div>
+      <div class="city"><h4>Пловдив</h4>
+        <div class="zone-row"><i class="dot blue"></i>Синя зона</div><div class="zone-det"><b>1,02 €/ч</b> · SMS 1332</div></div>
     </div></div>
-    <div class="note">Стойностите са примерни — от демо данните на приложението.</div>
+    <p class="note">По данните в приложението: сайтовете на общините, към 3 декември 2026 г.</p>
   </section>
 
-  <!-- 4 · Idea 2/4: zone detection with the same 30 m tolerance as the server. -->
-  <section class="slide" data-id="idea2">
-    <div class="copy"><div class="kicker">Идеята · 2/4</div><div class="headline">Телефонът знае в коя зона си.</div>
-      <div class="lead">Намира зоната и до 30&nbsp;м от ръба.</div></div>
-    <div class="window"><canvas id="geo" width="600" height="552"></canvas>
-      <div class="status" id="geo-status">В Синя зона<small>Точката е вътре в зоната.</small></div></div>
-    <div class="note">Светлата лента е 30 м около ръба: GPS-ът на телефона не е точен до метър.</div>
+  <!-- 4 · How it works 1/2: the real strips and the same 30 m tolerance as the server (src/lib/geo.ts). -->
+  <section class="slide" data-id="zone" aria-label="Как работи: зоната">
+    <div class="copy"><div class="kicker">Как работи · 1/2</div><h2 class="headline">Телефонът знае в коя зона си.</h2>
+      <p class="lead">Намира зоната и до 30&nbsp;м извън ръба: GPS не е точен до метър.</p></div>
+    <div class="window"><canvas id="map-zone"></canvas>
+      <div class="status" id="zone-status"><span class="tag" id="zone-tag"></span><span id="zone-name">Синя зона – Подзона 4</span>
+        <small id="zone-rule">Вътре в зоната · 1,02 €/ч</small></div></div>
+    <p class="note">Истинските ивици в центъра на София. Светлата лента е 30&nbsp;м около ръба им.</p>
   </section>
 
-  <!-- 5 · Idea 3/4: three taps, then the timer guards you. -->
-  <section class="slide" data-id="idea3">
-    <div class="copy"><div class="kicker">Идеята · 3/4</div><div class="headline">Три докосвания&nbsp;— и таймерът те пази.</div>
-      <div class="lead">Напомня 10 и 5 минути преди края.</div></div>
+  <!-- 5 · How it works 2/2: park → pay → timer → extend. Prices are Синя зона – Подзона 4 in Sofia. -->
+  <section class="slide" data-id="pay" aria-label="Как работи: плащането">
+    <div class="copy"><div class="kicker">Как работи · 2/2</div><h2 class="headline">Три докосвания и таймерът тече.</h2>
+      <p class="lead">Напомня 10 и 5 минути преди края. Удължаваш от телефона.</p></div>
     <div class="phone">
-      <div class="screen show" id="ph1"><div class="app-bar"><img src="assets/icon.svg" alt="">ParkIt</div>
-        <div class="mini-map"><div class="mini-zone"></div><div class="mini-pin"></div></div>
-        <div style="margin-top:18px"><span class="badge">Синя зона · 2,00 €/ч</span></div>
-        <div class="big-btn" id="btn-park">Паркирай тук</div></div>
-      <div class="screen" id="ph2"><div class="app-bar"><img src="assets/icon.svg" alt="">За колко време?</div>
-        <div class="opts"><div class="opt">30 мин</div><div class="opt sel" id="opt-1h">1 ч</div><div class="opt">2 ч</div></div>
-        <div class="paid-until" style="margin-top:22px">CB 1234 AB · Семейна</div>
-        <div class="big-btn" id="btn-pay" style="margin-top:28px">Плати 2,00 €</div></div>
-      <div class="screen" id="ph3"><div class="app-bar"><img src="assets/icon.svg" alt="">Паркирането е активно</div>
-        <div class="ring-wrap"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#dbe3ee" stroke-width="10"/>
-          <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#1749c9" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
-          <div class="ring-text"><div><small>Остават</small><span id="ring-time">1:00:00</span></div></div></div>
-        <div class="paid-until" id="paid-until">Платено за 1 ч</div>
-        <div class="extend-btn" id="extend">+30 мин за 1,00 €</div></div>
+      <div class="screen show" id="ph1">
+        <div class="app-bar"><img src="assets/icon.svg" alt="">ParkIt</div>
+        <canvas class="mini-map" id="map-mini"></canvas>
+        <div class="zone-card"><b><i class="dot blue"></i>Синя зона – Подзона 4</b><span>София · 1,02 €/ч · до 2 ч</span></div>
+        <div class="big-btn" id="btn-park">Паркирай тук</div>
+      </div>
+      <div class="screen" id="ph2">
+        <h5>Колко време</h5>
+        <div class="opts">
+          <div class="opt">30 мин<small>0,51 €</small></div><div class="opt sel" id="opt-1h">1 ч<small>1,02 €</small></div>
+          <div class="opt">1 ч 30 мин<small>1,53 €</small></div><div class="opt">2 ч<small>2,04 €</small></div>
+        </div>
+        <div class="car-row">Кола: CB 1234 AB · Семейна</div>
+        <div class="demo-pay">ДЕМО плащане — не се теглят пари</div>
+        <div class="big-btn" id="btn-pay">Плати 1,02 €</div>
+      </div>
+      <div class="screen" id="ph3">
+        <div class="ok-banner">Плащането мина!</div>
+        <div class="timer-block">
+          <div class="ring-wrap"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#dbe3ee" stroke-width="10"/>
+            <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#1749c9" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+            <div class="ring-text"><div><small>Остават</small><span id="ring-time">1:00:00</span></div></div></div>
+          <div class="paid-until" id="paid-until">Платено до —</div>
+        </div>
+        <div class="extend-btn" id="btn-extend">Удължи с 30 мин · 0,51 €</div>
+      </div>
     </div>
   </section>
 
-  <!-- 6 · Idea 4/4: the inspector's check, with Cyrillic → Latin plate normalisation. -->
-  <section class="slide" data-id="idea4">
-    <div class="copy"><div class="kicker">Идеята · 4/4</div><div class="headline">Контрольорът проверява за секунда.</div>
-      <div class="lead">Пише номера на кирилица или латиница&nbsp;— отговорът е веднага.</div></div>
-    <div class="window"><div class="inspect">
-      <div class="plate-in"><span id="typed"></span><span class="caret"></span></div>
-      <div class="normal" id="normal"></div>
-      <div class="verdict v-ok" id="v1"><span class="pl">CA 7777 BB</span><div><b>ПЛАТЕНО</b><small>с карта</small></div></div>
-      <div class="verdict v-warn" id="v2"><span class="pl">CO 2468 KX</span><div><b>ПЛАТЕНО С SMS</b><small>по данни от шофьора — провери в общината</small></div></div>
-      <div class="verdict v-bad" id="v3"><span class="pl">CB 9999 XX</span><div><b>НЯМА ПЛАЩАНЕ</b></div></div>
-    </div></div>
-    <div class="note">Номерата са от демо данните на приложението.</div>
+  <!-- 6 · Demo hand-off: switch to the browser here (docs/DEMO.md). -->
+  <section class="slide" data-id="demo" aria-label="Демо">
+    <div class="copy demo-copy"><div class="kicker">Демо</div><div class="demo-title">Да<br>паркираме.</div></div>
+    <div class="accounts">
+      <span class="chip"><b>Шофьор</b> user@demo.bg</span>
+      <span class="chip"><b>Контрольор</b> inspector@demo.bg</span>
+      <span class="chip"><b>Администратор</b> admin@demo.bg</span>
+      <span class="chip accent">Парола за всички: demo1234</span>
+    </div>
+    <div class="pin-stage" id="demo-pin"><i class="pin-wave"></i><i class="pin-wave"></i><img src="assets/icon.svg" alt=""></div>
   </section>
 
-  <!-- 7 · Tech stack, with an honest "helped by". -->
-  <section class="slide" data-id="tech">
-    <div class="copy" style="width:1100px"><div class="kicker">Технологии</div><div class="headline">Как е направено.</div></div>
+  <!-- 7 · Data: how the strips are built (the generator's method, on the real Subzone 4). -->
+  <section class="slide" data-id="data" aria-label="Данните">
+    <div class="copy"><div class="kicker">Данните</div><h2 class="headline">Истински зони с източник и дата.</h2></div>
+    <div class="stats">
+      <div class="stat"><b>77</b><span>зони в <strong>8 града</strong></span></div>
+      <div class="stat"><b>9/14</b><span>зони в Бургас са <strong>сверени</strong> с официалния източник</span></div>
+      <div class="stat"><b>38</b><span>подзони на София от <strong>отворените данни</strong> на общината</span></div>
+    </div>
+    <div class="window"><canvas id="map-build"></canvas><div class="caption" id="build-caption"></div></div>
+    <p class="note">Несверените зони носят етикет „ДЕМО данни“.</p>
+  </section>
+
+  <!-- 8 · Tech, tests and an honest "helped by". -->
+  <section class="slide" data-id="tech" aria-label="Как е направено">
+    <div class="copy wide"><div class="kicker">Как е направено</div><h2 class="headline">Проверено при всяка промяна.</h2></div>
     <div class="cols">
       <div class="col"><h3>Изградено с</h3><div class="chips">
-        <span class="chip">Next.js 16</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Prisma 7</span>
-        <span class="chip">PostgreSQL / SQLite</span><span class="chip">Auth.js</span><span class="chip">Leaflet + Esri</span><span class="chip">Tailwind 4</span><span class="chip">zod</span></div></div>
-      <div class="col"><h3>Проверено с</h3><p><b>198</b> unit теста (Vitest) и <b>22</b> e2e теста в Chrome (Playwright), на телефон и на компютър. При всяка промяна: unit на Linux и Windows, e2e на Linux.</p></div>
-      <div class="col"><h3>С помощта на</h3><p><b>Claude Code</b> (Anthropic) — за планиране, код, тестове, преглед на сигурността и документация.</p></div>
+        <span class="chip">Next.js 16</span><span class="chip">React 19</span><span class="chip">TypeScript</span>
+        <span class="chip">Prisma 7</span><span class="chip">SQLite / PostgreSQL</span><span class="chip">Auth.js</span>
+        <span class="chip">MapLibre</span><span class="chip">OpenFreeMap</span><span class="chip">Stripe</span>
+        <span class="chip">zod</span><span class="chip">PWA</span></div></div>
+      <div class="col"><h3>Проверено с</h3>
+        <div class="big-num"><b class="count" data-to="553">553</b><span>unit теста (Vitest)</span></div>
+        <div class="big-num"><b class="count" data-to="27">27</b><span>e2e сценария в Chrome, на телефон и на компютър</span></div>
+        <p>GitHub Actions: unit на Linux и Windows, e2e на Linux.</p></div>
+      <div class="col"><h3>С помощта на</h3>
+        <p><b>Claude Code</b> (Anthropic): планиране, код, тестове и преглед на сигурността.</p>
+        <p>Всяка промяна минава през автоматичните проверки.</p></div>
     </div>
   </section>
 
-  <!-- 8 · Demo hand-off. -->
-  <section class="slide" data-id="demo">
-    <div class="copy" style="top:150px"><div class="kicker">Демо</div><div class="headline" style="font-size:88px">Да паркираме.</div></div>
-    <div class="accounts">
-      <span class="chip blue">Шофьор: user@demo.bg</span>
-      <span class="chip">Админ: admin@demo.bg</span>
-      <span class="chip">Контрольор: inspector@demo.bg</span>
-      <span class="chip">Парола: demo1234</span>
-    </div>
-    <div class="p-sign" id="psign">P</div>
+  <!-- 9 · End: questions, the team, what comes next (README „Какво следва“). -->
+  <section class="slide" data-id="end" aria-label="Въпроси">
+    <div class="copy end-copy"><div class="kicker">ParkIt · Отбор Data Drift</div><div class="demo-title">Въпроси?</div>
+      <p class="end-names"><b>Пресиян Галинов Тенев</b> и <b>Вилиан Иванов Иванов</b><br>Ръководител: Росица Бундева</p></div>
+    <div class="pin-stage" id="end-pin"><i class="pin-wave"></i><i class="pin-wave"></i><img src="assets/icon.svg" alt=""></div>
+    <div class="next-row"><span class="label">Какво следва</span><span class="chip">още градове</span>
+      <span class="chip">връзка с контрола на общините</span><span class="chip">известия при заключен телефон</span></div>
   </section>
 
-  <!-- 9 · Backup: payment that can't go through twice (src/server/services/sessions.ts). -->
-  <section class="slide" data-id="hood">
-    <div class="copy" style="width:1100px"><div class="kicker">Под капака</div><div class="headline">Плащане, което не минава два пъти.</div>
-      <div class="lead" style="max-width:48ch">Двойно натискане или две известия едновременно&nbsp;— минутите се добавят само веднъж.</div></div>
+  <!-- 10 · Backup, only if asked: a payment cannot go through twice (activatePayment in src/server/services/sessions.ts). -->
+  <section class="slide" data-id="hood" aria-label="Под капака">
+    <div class="copy wide"><div class="kicker">Под капака</div><h2 class="headline">Плащане, което не минава два пъти.</h2>
+      <p class="lead" style="max-width:48ch">Двойно натискане или две потвърждения наведнъж: минутите се добавят само веднъж.</p></div>
     <div class="flow">
       <div class="box" style="left:0">Натискаш „Плати“<small>с ключ за повторна заявка</small></div>
       <div class="arrow" style="left:214px;width:66px"></div>
       <div class="box" style="left:284px">Чака плащане<small>до 35 минути</small></div>
       <div class="arrow" style="left:498px;width:66px"></div>
-      <div class="box" style="left:568px" id="confirm-box">Потвърждение<small>само ако още чака</small></div>
+      <div class="box" style="left:568px">Потвърждение<small>само ако още чака</small></div>
       <div class="arrow" style="left:782px;width:66px"></div>
       <div class="box" style="left:852px">Активно<small>минутите — веднъж</small></div>
       <div class="token" id="tokA">известие от Stripe</div>
@@ -285,335 +191,14 @@ html, body { height: 100%; background: var(--page); color: var(--ink); font-fami
     </div>
   </section>
 
-  <div id="progress"></div>
-</div></div>
+  <div id="progress" aria-hidden="true"></div>
+</main></div>
 
 <script src="assets/vendor/gsap.min.js"></script>
-<script>
-/* ---------- Engine settings ---------- */
-const SLOW = 1.5;                                         // scales every finite animation
-const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dur = (s) => (REDUCE ? 0 : s * SLOW);
-const stage = document.getElementById('stage');
-const slides = [...document.querySelectorAll('.slide')];
-let index = 0, step = 0, busy = null, loop = null;
-
-/* Fit the 1280×720 stage into the window (letterboxed). */
-function fit() { stage.style.setProperty('--s', Math.min(innerWidth / 1280, innerHeight / 720)); }
-addEventListener('resize', fit); fit();
-
-/* One requestAnimationFrame loop for the visible slide; killed when the slide leaves. */
-function startLoop(draw) {
-  stopLoop();
-  const t0 = performance.now();
-  const tick = (t) => { draw((t - t0) / 1000); loop = requestAnimationFrame(tick); };
-  loop = requestAnimationFrame(tick);
-}
-function stopLoop() { if (loop) cancelAnimationFrame(loop); loop = null; }
-
-/* ---------- Live visual: the city map (standby + title) ---------- */
-// Streets on a loose grid, zones as rounded blocks, one car circling the bottom block.
-// The car's loop stays in the lower right, so it never passes under the title or the brand.
-// The title slide also drops the top-left zone, because the big title text sits on it.
-const CITY_ZONES = [[140, 120, 300, 200, '#1749c9'], [910, 70, 300, 230, '#15803d'], [520, 420, 340, 200, '#1749c9']];
-const CAR_LOOP = { cx: 690, cy: 520, rx: 215, ry: 125 };   // centred on the bottom zone
-function drawCity(id, { skipTopLeft = false } = {}) {
-  const ctx = document.getElementById(id).getContext('2d');
-  const zones = skipTopLeft ? CITY_ZONES.slice(1) : CITY_ZONES;
-  return (t) => {
-    ctx.fillStyle = '#edf1f7'; ctx.fillRect(0, 0, 1280, 720);
-    ctx.strokeStyle = '#d5dde8'; ctx.lineWidth = 18;
-    for (let x = 60; x < 1280; x += 180) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 40, 720); ctx.stroke(); }
-    for (let y = 70; y < 720; y += 150) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1280, y - 30); ctx.stroke(); }
-    zones.forEach(([x, y, w, h, c], i) => {
-      const pulse = REDUCE ? 0.18 : 0.14 + 0.08 * Math.sin(t * 1.4 + i);
-      ctx.globalAlpha = pulse; ctx.fillStyle = c; roundRect(ctx, x, y, w, h, 28); ctx.fill();
-      ctx.globalAlpha = 0.55; ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1;
-    });
-    const a = REDUCE ? 0 : t * 0.35;
-    const cx = CAR_LOOP.cx + Math.cos(a) * CAR_LOOP.rx, cy = CAR_LOOP.cy + Math.sin(a) * CAR_LOOP.ry;
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(23,73,201,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 18 + (t * 20) % 22, 0, 7); ctx.stroke();
-  };
-}
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-}
-
-/* ---------- Live visual: zone detection (mirrors src/lib/geo.ts) ---------- */
-// 1 px = 1 m. Ray casting for "inside", distance to the nearest edge for the 30 m tolerance.
-const GPS_TOLERANCE_METERS = 30;
-const ZONE = [[110, 120], [440, 90], [500, 300], [330, 400], [90, 330]];
-function inside([x, y], poly) {
-  let hit = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-}
-function edgeDistance([x, y], poly) {
-  let best = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
-    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
-    best = Math.min(best, Math.hypot(ax + t * dx - x, ay + t * dy - y));
-  }
-  return best;
-}
-function drawGeo() {
-  const ctx = document.getElementById('geo').getContext('2d');
-  const status = document.getElementById('geo-status');
-  let last = '';
-  return (t) => {
-    // The dot walks a loop that leaves the zone by ~15 m and then by ~70 m.
-    const a = REDUCE ? 0.6 : t * 0.5;
-    const p = [300 + Math.cos(a) * 205, 245 + Math.sin(a * 2) * 40 + Math.sin(a) * 120];
-    const isIn = inside(p, ZONE), d = edgeDistance(p, ZONE);
-    const near = !isIn && d <= GPS_TOLERANCE_METERS;
-    ctx.fillStyle = '#e8eef6'; ctx.fillRect(0, 0, 600, 552);
-    ctx.strokeStyle = '#d3dce8'; ctx.lineWidth = 14;
-    [[0, 470, 600, 440], [50, 0, 20, 552], [560, 0, 540, 552]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
-    ctx.beginPath(); ZONE.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    // The 30 m band outside the edge. A stroke 2 × 30 px wide is centred on the edge; repainting the inside
-    // with the map colour leaves only its outer 30 px. Round joins give the rounded corners of a true buffer.
-    ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(23,73,201,.16)'; ctx.lineWidth = GPS_TOLERANCE_METERS * 2; ctx.stroke();
-    ctx.fillStyle = '#e8eef6'; ctx.fill();
-    ctx.fillStyle = isIn || near ? 'rgba(23,73,201,.30)' : 'rgba(23,73,201,.12)'; ctx.fill();
-    ctx.strokeStyle = '#1749c9'; ctx.lineWidth = 4; ctx.stroke();
-    // Blue while the app still finds the zone (inside or within the band), red once it does not.
-    ctx.fillStyle = isIn || near ? '#1749c9' : '#b42318'; ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-    const text = isIn ? 'В Синя зона|Точката е вътре в зоната.'
-      : near ? `Синя зона|${Math.round(d)} м извън ръба — в рамките на 30 м, зоната пак се намира.`
-      : `Извън зоната|${Math.round(d)} м от ръба — повече от 30 м.`;
-    if (text !== last) { const [b, s] = text.split('|'); status.innerHTML = `${b}<small>${s}</small>`; last = text; }
-  };
-}
-
-/* ---------- Live visual: the parking timer (real clock) ---------- */
-let paidSeconds = 3600, timerStart = 0;
-function drawTimer() {
-  const ring = document.getElementById('ring'), label = document.getElementById('ring-time');
-  const C = 326.7;
-  return () => {
-    const left = Math.max(0, paidSeconds - (performance.now() - timerStart) / 1000);
-    const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = Math.floor(left % 60);
-    label.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    ring.setAttribute('stroke-dashoffset', String(C * (1 - left / paidSeconds)));
-  };
-}
-
-/* ---------- Live visual: plate typing with Cyrillic → Latin (mirrors src/lib/plate.ts) ---------- */
-// normalizePlate swaps Cyrillic look-alikes for Latin letters; formatPlate shows it as "CA 7777 BB".
-// The typed plates already have their spaces, so upper-casing and swapping is enough here.
-// Swapped letters are bold, so the audience sees what changed.
-const CYR_TO_LAT = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', У: 'Y', Х: 'X' };
-const PLATES = ['са 7777 вв', 'со 2468 кх', 'CB 9999 XX'];   // one per verdict, from the demo data
-function normalLine(raw) {
-  const out = [...raw.toUpperCase()].map((ch) => (CYR_TO_LAT[ch] ? `<b>${CYR_TO_LAT[ch]}</b>` : ch)).join('');
-  return `Записан като: ${out}`;
-}
-/* Show a plate at once (used when stepping back). */
-function setPlate(raw) {
-  document.getElementById('typed').textContent = raw;
-  document.getElementById('normal').innerHTML = normalLine(raw);
-}
-/* Type a plate letter by letter, then show how the app records it. Returns the timeline. */
-function typePlate(raw) {
-  const typed = document.getElementById('typed'), normal = document.getElementById('normal');
-  const tl = gsap.timeline();
-  typed.textContent = ''; normal.innerHTML = '';
-  [...raw].forEach((ch, i) => tl.call(() => { typed.textContent += ch; }, null, dur(0.12) * i));
-  tl.call(() => { normal.innerHTML = normalLine(raw); }, null, dur(0.12) * raw.length + dur(0.2));
-  return tl;
-}
-
-/* ---------- Slide definitions: enter / leave / steps (each step can be undone) ---------- */
-const show = (el, on) => gsap.to(el, { opacity: on ? 1 : 0, y: on ? 0 : 12, duration: dur(0.35), ease: 'power2.out' });
-/* A short tap on a phone button: it dips and comes back, so the audience sees what was pressed. */
-const press = (el) => gsap.timeline()
-  .to(el, { scale: 0.92, duration: dur(0.12), ease: 'power2.out' })
-  .to(el, { scale: 1, duration: dur(0.2), ease: 'power2.out' });
-const DEFS = {
-  standby: { enter: () => startLoop(drawCity('city0')) },
-  title: { enter: () => startLoop(drawCity('city1', { skipTopLeft: true })) },
-  idea2: { enter: () => startLoop(drawGeo()) },
-  idea3: {
-    enter: () => { ['#ph2', '#ph3'].forEach((s) => gsap.set(s, { opacity: 0 })); gsap.set('#ph1', { opacity: 1 }); },
-    steps: [
-      { do: () => gsap.timeline().add(press('#btn-park')).add(show('#ph1', false)).add(show('#ph2', true)),
-        undo: () => gsap.timeline().add(show('#ph2', false)).add(show('#ph1', true)) },
-      { do: () => { paidSeconds = 3600; timerStart = performance.now(); document.getElementById('paid-until').textContent = 'Платено за 1 ч';
-          startLoop(drawTimer());
-          return gsap.timeline().add(press('#opt-1h')).add(press('#btn-pay')).add(show('#ph2', false)).add(show('#ph3', true)); },
-        undo: () => { stopLoop(); return gsap.timeline().add(show('#ph3', false)).add(show('#ph2', true)); } },
-      { do: () => { paidSeconds += 1800; document.getElementById('paid-until').textContent = 'Удължено: общо 1 ч 30 мин';
-          return gsap.fromTo('#extend', { scale: 0.94 }, { scale: 1, duration: dur(0.3), ease: 'back.out(3)' }); },
-        undo: () => { paidSeconds -= 1800; document.getElementById('paid-until').textContent = 'Платено за 1 ч'; return gsap.timeline(); } },
-    ],
-  },
-  // Enter types the first plate; each step shows a verdict, and steps 2 and 3 type the next plate first.
-  idea4: {
-    enter: () => { gsap.set(['#v1', '#v2', '#v3'], { opacity: 0, y: 12 }); return typePlate(PLATES[0]); },
-    steps: [
-      { do: () => show('#v1', true), undo: () => show('#v1', false) },
-      { do: () => typePlate(PLATES[1]).add(show('#v2', true)), undo: () => { setPlate(PLATES[0]); return show('#v2', false); } },
-      { do: () => typePlate(PLATES[2]).add(show('#v3', true)), undo: () => { setPlate(PLATES[1]); return show('#v3', false); } },
-    ],
-  },
-  hood: { enter: () => startRace(), leave: () => gsap.killTweensOf(['#tokA', '#tokB']) },
-};
-
-/* The race (mirrors activatePayment in src/server/services/sessions.ts): two confirmations of one payment
-   arrive. The update runs only "where status is still PENDING", so the first one changes 1 row and the
-   parking becomes active; the second changes 0 rows and adds nothing. Tokens slide under the boxes:
-   both reach "Потвърждение", the first turns green and moves on to "Активно", the second turns grey. */
-const TOKEN = { wait: '#7cb0ff', ok: '#157f3b', stopped: '#cbd5e1', ink: '#0f172a', muted: '#475569' };
-const RACE_LINES = ['<b>Първото потвърждение:</b> записът мина (1 ред) — паркирането става активно.',
-  'Второто: плащането вече не чака (0 реда) — нищо не се добавя.'];
-let raceTl = null;
-function startRace() {
-  const log = document.getElementById('race-log');
-  const tokA = document.getElementById('tokA'), tokB = document.getElementById('tokB');
-  const [, waitBox, confirmBox, activeBox] = document.querySelectorAll('[data-id="hood"] .box');
-  // x that centres a token under a box (layout values, so the stage's scale does not matter).
-  const under = (tok, box) => box.offsetLeft + box.offsetWidth / 2 - tok.offsetWidth / 2;
-  raceTl && raceTl.kill();
-  // Reduced motion: show the end of the race at once. (A timeline made only of zero-length
-  // tweens does not reliably render them, so the end state is set directly.)
-  if (REDUCE) {
-    gsap.set(tokA, { x: under(tokA, activeBox), backgroundColor: TOKEN.ok, color: '#fff', opacity: 1 });
-    gsap.set(tokB, { x: under(tokB, confirmBox), backgroundColor: TOKEN.stopped, color: TOKEN.muted, opacity: 1 });
-    log.innerHTML = RACE_LINES.join('<br>');
-    return null;
-  }
-  raceTl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
-    .call(() => { log.innerHTML = ''; })
-    .set(tokA, { x: under(tokA, waitBox), backgroundColor: TOKEN.wait, color: TOKEN.ink, opacity: 0 })
-    .set(tokB, { x: under(tokB, waitBox), backgroundColor: TOKEN.wait, color: TOKEN.ink, opacity: 0 })
-    .to([tokA, tokB], { opacity: 1, duration: dur(0.3) })
-    .addLabel('go')
-    .to(tokA, { x: under(tokA, confirmBox), duration: dur(0.8), ease: 'power2.inOut' }, 'go')
-    .to(tokB, { x: under(tokB, confirmBox), duration: dur(1.1), ease: 'power2.inOut' }, `go+=${dur(0.15)}`)
-    .to(tokA, { backgroundColor: TOKEN.ok, color: '#fff', duration: dur(0.2) }, `go+=${dur(0.8)}`)
-    .call(() => { log.innerHTML = RACE_LINES[0]; }, null, `go+=${dur(0.8)}`)
-    .to(tokA, { x: under(tokA, activeBox), duration: dur(0.6), ease: 'power2.inOut' }, `go+=${dur(1.05)}`)
-    .to(tokB, { backgroundColor: TOKEN.stopped, color: TOKEN.muted, duration: dur(0.2) }, `go+=${dur(1.25)}`)
-    .call(() => { log.innerHTML += `<br>${RACE_LINES[1]}`; }, null, `go+=${dur(1.25)}`)
-    .to([tokA, tokB], { opacity: 0, duration: dur(0.4) }, `+=${dur(1.6)}`);   // fade out, then run again
-  return null;
-}
-
-/* ---------- Navigation ---------- */
-const ORDER = slides.map((s) => s.dataset.id);
-// Transition per pair, chosen on purpose: the GPS ping, the timer's clock sweep, or a calm pan.
-const TRANSITION = { title: 'ping', team: 'pan', idea1: 'pan', idea2: 'ping', idea3: 'sweep', idea4: 'pan', tech: 'sweep', demo: 'ping', hood: 'pan' };
-const progress = document.getElementById('progress');
-progress.innerHTML = ORDER.map(() => '<i></i>').join('');
-
-function markProgress() {
-  [...progress.children].forEach((d, i) => d.classList.toggle('on', i <= index));
-  history.replaceState(null, '', `#s${index}`);
-}
-
-/* Leave a slide: stop its loop, kill its timelines and run its own cleanup. */
-function leaveSlide(i) {
-  stopLoop();
-  const def = DEFS[ORDER[i]];
-  if (def && def.leave) def.leave();
-  if (ORDER[i] === 'hood' && raceTl) raceTl.kill();
-  gsap.killTweensOf(slides[i].querySelectorAll('*'));
-}
-
-/* Enter a slide: reset to its first state, then run its enter animation. */
-function enterSlide(i) {
-  step = 0;
-  const def = DEFS[ORDER[i]];
-  const tl = def && def.enter ? def.enter() : null;
-  if (tl && tl.then) busy = tl;
-}
-
-/* Themed transitions. Going back always pans the other way. */
-function transition(from, to, kind, dir) {
-  const a = slides[from], b = slides[to];
-  b.classList.add('on');
-  const tl = gsap.timeline({ onComplete: () => { a.classList.remove('on'); gsap.set([a, b], { clearProps: 'all' }); b.classList.add('on'); busy = null; } });
-  if (REDUCE) { tl.set({}, {}); return tl; }
-  if (kind === 'ping') {
-    const x = 640, y = 360;
-    gsap.set(b, { zIndex: 2, clipPath: `circle(0px at ${x}px ${y}px)` });
-    const ring = document.createElement('div'); ring.className = 'ping-ring'; ring.style.left = `${x}px`; ring.style.top = `${y}px`; stage.appendChild(ring);
-    // Grow the ring's box, not its scale, so the 6px border stays a thin line instead of a thick band.
-    tl.to(ring, { width: 1500, height: 1500, marginLeft: -750, marginTop: -750, opacity: 0, duration: dur(0.8), ease: 'power2.out', onComplete: () => ring.remove() }, 0)
-      .to(b, { clipPath: `circle(1500px at ${x}px ${y}px)`, duration: dur(0.9), ease: 'power2.in' }, 0.05);
-  } else if (kind === 'sweep') {
-    const o = { a: 0 };
-    gsap.set(b, { zIndex: 2 });
-    tl.to(o, { a: 360, duration: dur(0.9), ease: 'power1.inOut', onUpdate: () => {
-      const m = `conic-gradient(from 0deg at 640px 360px, #000 ${o.a}deg, transparent ${o.a}deg)`;
-      b.style.webkitMaskImage = m; b.style.maskImage = m; } });
-  } else {
-    gsap.set(b, { x: 1280 * dir, zIndex: 2, boxShadow: '-24px 0 40px rgba(15,23,42,.18)' });
-    tl.to(a, { x: -380 * dir, duration: dur(0.7), ease: 'power3.inOut' }, 0).to(b, { x: 0, duration: dur(0.7), ease: 'power3.inOut' }, 0);
-  }
-  return tl;
-}
-
-function go(to, back = false) {
-  if (to < 0 || to >= slides.length || to === index) return;
-  const from = index;
-  leaveSlide(from);
-  index = to;
-  busy = transition(from, to, back ? 'pan' : TRANSITION[ORDER[to]] || 'pan', back ? -1 : 1);
-  busy.eventCallback('onComplete', ((done) => () => { done(); enterSlide(to); })(busy.eventCallback('onComplete')));
-  markProgress();
-}
-
-/* A press during an animation finishes it first, so the state never tears. */
-function finishBusy() { if (busy && busy.isActive && busy.isActive()) { busy.progress(1); busy = null; return true; } return false; }
-
-function next() {
-  if (finishBusy()) return;
-  const steps = (DEFS[ORDER[index]] || {}).steps || [];
-  if (step < steps.length) { busy = steps[step++].do(); return; }
-  go(index + 1);
-}
-function prev() {
-  if (finishBusy()) return;
-  const steps = (DEFS[ORDER[index]] || {}).steps || [];
-  if (step > 0) { busy = steps[--step].undo(); return; }
-  go(index - 1, true);
-}
-
-addEventListener('keydown', (e) => {
-  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); next(); }
-  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
-  else if (e.key === 'Home') go(0, true);
-  else if (e.key === 'End') go(slides.length - 1);
-  else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
-});
-stage.addEventListener('click', next);
-
-/* Typing #s5 into the address bar (or a link) jumps straight to that slide. */
-addEventListener('hashchange', () => {
-  const m = /^#s(\d+)$/.exec(location.hash);
-  const to = m ? Math.min(Number(m[1]), slides.length - 1) : 0;
-  if (to !== index) { finishBusy(); go(to, to < index); }
-});
-
-/* Start: wait for fonts and the icon, then show the slide named in the hash. */
-const icon = new Image(); icon.src = 'assets/icon.svg';
-Promise.all([document.fonts.ready, icon.decode().catch(() => null)]).then(() => {
-  const m = /^#s(\d+)$/.exec(location.hash);
-  index = m ? Math.min(Number(m[1]), slides.length - 1) : 0;
-  slides[index].classList.add('on');
-  markProgress();
-  enterSlide(index);
-  stage.classList.add('ready');
-});
-</script>
+<script src="assets/map-data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/race.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/engine.js"></script>
 </body>
 </html>

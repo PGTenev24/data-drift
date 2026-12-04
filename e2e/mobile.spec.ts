@@ -268,7 +268,8 @@ async function parkInThreeTaps(page: Page) {
     await expect(page).toHaveURL(/\/park\//);
 
     await tap(page.getByText('1 ч', { exact: true }));
-    const pay = page.getByRole('button', { name: 'Плати 1,00 €' });
+    // „Демо локация“ е в София: Синя зона – Подзона 4, 1,02 €/ч.
+    const pay = page.getByRole('button', { name: 'Плати 1,02 €' });
     await expect(pay).toBeInViewport({ ratio: 1 });
     // Бутонът не е под долната навигация.
     const payBox = (await pay.boundingBox())!;

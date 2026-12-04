@@ -41,15 +41,15 @@ export interface ZoneSource {
 
 const SOFIA_BLUE: ZoneSource = {
   kind: 'public',
-  name: 'Публична ArcGIS карта „Зони за платено паркиране в София“ (слой BlueZone), публикувана от акаунта SofiaTraffik',
-  nameEn: 'Public ArcGIS web map "Paid parking zones in Sofia" (layer BlueZone), published by the account SofiaTraffik',
-  url: 'https://www.arcgis.com/home/item.html?id=b9250350ba9044b3b0b376d01d620db2',
-  takenAt: '2026-12-01',
-  dataDate: '2014',
+  name: 'Отворени данни на Столична община (ОП Софияплан): „Зелена и синя зона за паркиране с техните подзони - 2020 г.“',
+  nameEn: 'Sofia Municipality open data (Sofiaplan): "Green and blue parking zones with their subzones - 2020"',
+  url: 'https://urbandata.sofia.bg/dataset/green-and-blue-parking-zones',
+  takenAt: '2026-12-04',
+  dataDate: '2020',
   dataStatus: 'DEMO',
   boundary: {
-    bg: 'Границата е от публичната ArcGIS карта (данни от 2014 г.). Цената, часовете и престоят са по страницата на ЦГМ; SMS 1302 е потвърден.',
-    en: 'The boundary is from the public ArcGIS map (data from 2014). Price, hours and stay follow the ЦГМ page; SMS 1302 is confirmed.',
+    bg: 'Границата е от отворените данни на общината (слой от 2020 г., действащите подзони 1–35). Цената, часовете и престоят са по страницата на ЦГМ; SMS 1302 е потвърден.',
+    en: 'The boundary is from the municipality\'s open data (2020 layer, the subzones 1–35 in force). Price, hours and stay follow the ЦГМ page; SMS 1302 is confirmed.',
   },
   links: [
     { label: { bg: 'Почасово платено паркиране (sofiatraffic.bg)', en: 'Hourly paid parking (sofiatraffic.bg)' }, url: 'https://www.sofiatraffic.bg/bg/info-center/pochasovo-plateno-parkirane' },
@@ -166,13 +166,9 @@ const burgasZones = (): Record<string, ZoneSource> => {
 
 const SOFIA_GREEN: ZoneSource = {
   ...SOFIA_BLUE,
-  name: 'Публична ArcGIS карта „Зони за платено паркиране в София“ (слоеве GreenZone, ZPP_2017 и ZPP_2018), публикувана от акаунта SofiaTraffik',
-  nameEn: 'Public ArcGIS web map "Paid parking zones in Sofia" (layers GreenZone, ZPP_2017 and ZPP_2018), published by the account SofiaTraffik',
-  takenAt: '2026-12-03',
-  dataDate: '2014–2018',
   boundary: {
-    bg: 'Границата е от публичната ArcGIS карта (данни от 2014–2018 г.). Цената, часовете и SMS номерът са по данни на общината, но не са сверени.',
-    en: 'The boundary is from the public ArcGIS map (data from 2014–2018). Price, hours and SMS number follow the municipality but are not verified.',
+    bg: 'Границата е от отворените данни на общината (слой от 2020 г., действащите подзони 1–35). Цената, часовете и SMS номерът са по данни на общината, но не са сверени.',
+    en: 'The boundary is from the municipality\'s open data (2020 layer, the subzones 1–35 in force). Price, hours and SMS number follow the municipality but are not verified.',
   },
 };
 
@@ -264,8 +260,8 @@ const subzones = (color: 'Синя' | 'Зелена', from: number, to: number) 
  * Подзона с няколко контура се записва като „Подзона N (част K)“ — виж prisma/zones/sofia.ts.
  */
 const SOFIA_GREEN_PARTS: Record<number, number> = {
-  6: 1, 7: 1, 8: 1, 9: 2, 10: 1, 11: 3, 12: 2, 13: 2, 14: 1, 15: 1, 16: 1, 17: 2, 18: 1, 19: 1, 20: 2,
-  21: 1, 22: 1, 23: 1, 24: 2, 25: 1, 26: 4, 27: 1, 28: 1, 29: 1, 30: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1,
+  6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1,
+  21: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 4, 27: 1, 28: 1, 29: 1, 30: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1,
 };
 
 /** Ключовете на всички подзони на София (сини 1–5 и зелени 6–35, с частите им) → източникът им. */

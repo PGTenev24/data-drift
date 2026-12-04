@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { collectConsoleErrors, loginAs } from './helpers';
 
-test('Бургас: демо локация → синя подзона → 1 ч → плащане → успех', async ({ page }, info) => {
+test('Бургас: списък със зони → синя подзона → 1 ч → плащане → успех', async ({ page }, info) => {
   const errors = collectConsoleErrors(page);
   await loginAs(page, 'Шофьор');
 
-  await page.getByRole('button', { name: 'Демо локация' }).click();
-  // Откритата зона е синя подзона на Бургас; няма „ДЕМО данни“ за официалните зони.
+  // „Демо локация“ вече е в София, затова зоната на Бургас се избира от списъка (Бургас е първи и отворен).
+  await page.goto('/zones');
+  await page.getByRole('link', { name: /Синя зона – Подзона 1\b/ }).first().click();
+  // Избраната зона е синя подзона на Бургас; няма „ДЕМО данни“ за официалните зони.
   const parkLink = page.getByRole('link', { name: /Паркирай тук · Синя зона – Подзона \d+/ });
   await expect(parkLink).toBeVisible();
   await expect(page.getByText('Бургас', { exact: true }).first()).toBeVisible();

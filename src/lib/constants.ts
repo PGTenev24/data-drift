@@ -4,10 +4,11 @@ import type { ZoneColorKey } from '@/types/domain';
 export const TIME_ZONE = 'Europe/Sofia' as const;
 
 /**
- * Точка за „Демо локация“ — вътре в „Синя зона – Подзона 1“ (OFFICIAL) в Бургас, на ул. „Васил Левски“.
- * Същата като demoPoint в prisma/data/burgas-zones.json (тестът в tests/geo.test.ts ги сравнява).
+ * Точка за „Демо локация“ — в центъра на София, ул. „Граф Игнатиев“ при пл. „Славейков“, вътре в
+ * „Синя зона – Подзона 4“ (82 m от ръба ѝ — повече от GPS_TOLERANCE_METERS, затова съседна подзона не я „хваща“).
+ * tests/geo.test.ts проверява, че точката е точно в тази една зона.
  */
-export const DEMO_LOCATION: LatLng = { lat: 42.498858, lng: 27.47016 };
+export const DEMO_LOCATION: LatLng = { lat: 42.693, lng: 23.3247 };
 
 /** Основният град: началният изглед на картата — центърът на Бургас с брега и Морската градина. */
 export const HOME_CITY = { slug: 'burgas', center: { lat: 42.4965, lng: 27.4765 } as LatLng, zoom: 15 } as const;
@@ -62,6 +63,8 @@ export const STORAGE = {
   zonesCache: 'pbg:zones',
   notified: (sessionId: string, minutes: number) => `pbg:notified:${sessionId}:${minutes}`,
   installDismissed: 'pbg:installDismissed',
+  /** Началният екран е показан в тази сесия (sessionStorage). */
+  splashSeen: 'pbg:splashSeen',
 } as const;
 
 export const LANG_COOKIE = 'pbg_lang';

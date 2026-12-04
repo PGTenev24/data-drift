@@ -1,8 +1,10 @@
 import '@fontsource-variable/inter';
 import './globals.css';
+import './splash.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
+import { SplashScreen } from '@/components/layout/SplashScreen';
 import { PlatformClient } from '@/components/platform/PlatformClient';
 import { ActiveSessionsProvider } from '@/components/session/ActiveSessions';
 import { I18nProvider } from '@/i18n/client';
@@ -36,8 +38,13 @@ export const viewport: Viewport = {
   // скриптът и настройките сменят според акцента и режима.
 };
 
-// Тема и размер на текста преди първото рисуване — без премигване.
-const prefsScript = buildPrefsScript({ theme: STORAGE.theme, textSize: STORAGE.textSize, accent: STORAGE.accent });
+// Тема, акцент, размер на текста и дали началният екран вече е показан — преди първото рисуване, без премигване.
+const prefsScript = buildPrefsScript({
+  theme: STORAGE.theme,
+  textSize: STORAGE.textSize,
+  accent: STORAGE.accent,
+  splashSeen: STORAGE.splashSeen,
+});
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [{ locale }, user] = await Promise.all([getT(), getSessionUser()]);
@@ -52,6 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <I18nProvider locale={locale}>
+          <SplashScreen />
           <ActiveSessionsProvider enabled={!!user}>
             {/* Към браузъра отиват само име и роля — без имейл и id (страниците се пазят офлайн). */}
             <AppShell user={user ? { name: user.name, role: user.role } : null}>{children}</AppShell>

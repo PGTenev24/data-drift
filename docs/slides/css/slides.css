@@ -1,0 +1,112 @@
+/* ParkIt — defence slides. Per-slide pieces, in slide order. Tokens live in base.css. */
+
+/* ---------- Title: the logo drops like the app's splash (src/app/splash.css), then the name. ---------- */
+.title-copy { top: 150px; width: 640px; }
+.title-row { display: flex; align-items: center; gap: 26px; }
+.logo-anim { width: 112px; height: 112px; flex: none; filter: drop-shadow(0 6px 16px rgba(23, 73, 201, .35)); }
+.title-big { font: 700 104px/1 var(--display); letter-spacing: -.02em; }
+.title-copy .lead { max-width: 22ch; }
+
+/* ---------- Team: one card per person; the supervisor's card is narrower. ---------- */
+.cards { position: absolute; left: 64px; right: 64px; top: 292px; display: grid; grid-template-columns: 1.15fr 1.15fr .75fr; gap: 28px; align-items: start; }
+.card { background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; }
+.card h3 { font: 700 25px/1.15 var(--display); }
+.card .role { font: 700 16px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 14px 0 12px; }
+.card p { font: 400 21px/1.42 var(--body); color: var(--muted); }
+
+/* ---------- Problem: four city tiles with the real SMS numbers and prices. ---------- */
+.cities { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 22px; height: 100%; align-content: start; }
+.city { border: 3px solid var(--ink); border-radius: 14px; padding: 16px 18px; background: #fff; min-height: 236px; }
+.city h4 { font: 700 23px/1 var(--display); margin-bottom: 6px; }
+.zone-row { display: flex; align-items: center; gap: 10px; font: 700 19px/1.2 var(--body); margin-top: 14px; }
+.zone-det { font: 500 18px/1.3 var(--body); color: var(--muted); margin: 3px 0 0 24px; font-variant-numeric: tabular-nums; }
+.zone-det b { color: var(--ink); }
+
+/* ---------- Pay: a phone with three screens (park → pay → timer). Sizes follow the app's mobile layout. ---------- */
+.phone { position: absolute; right: 150px; top: 46px; width: 340px; height: 628px; background: var(--window); border: 4px solid var(--ink);
+  border-radius: 42px; box-shadow: var(--shadow); }
+/* Each screen is a column with its main button pinned to the bottom, as on a real phone. */
+.screen { position: absolute; inset: 14px; border-radius: 30px; background: #f6f7f9; overflow: hidden; padding: 22px 20px; opacity: 0;
+  display: flex; flex-direction: column; }
+.screen.show { opacity: 1; }
+.app-bar { display: flex; align-items: center; gap: 10px; font: 700 18px/1 var(--body); margin-bottom: 16px; }
+.app-bar img { width: 30px; height: 30px; }
+/* 264 × 300 with its border: scenes.js draws the map at 260 × 296, the box inside the border. */
+.mini-map { display: block; flex: none; width: 100%; height: 300px; border-radius: 16px; border: 2px solid #cbd5e1; }
+.zone-card { margin-top: 14px; padding: 14px; border-radius: 14px; background: #fff; border: 2px solid #cbd5e1; }
+.zone-card b { display: flex; align-items: center; gap: 8px; font: 700 18px/1.2 var(--body); }
+.zone-card span { display: block; margin-top: 6px; font: 500 15px/1.3 var(--body); color: var(--muted); }
+.big-btn { margin-top: auto; padding: 17px; border-radius: 16px; background: var(--accent); color: #fff; font: 700 19px/1 var(--body); text-align: center; }
+.screen h5 { font: 700 21px/1.2 var(--body); margin: 6px 0 14px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt { padding: 14px 0; text-align: center; border: 2px solid #cbd5e1; border-radius: 14px; font: 700 18px/1 var(--body); background: #fff; }
+.opt small { display: block; margin-top: 6px; font: 500 14px/1 var(--body); color: var(--muted); }
+.opt.sel { border: 3px solid var(--accent); color: var(--accent); }
+.car-row { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 2px solid #cbd5e1; font: 600 16px/1.3 var(--body); }
+/* The demo note sits right above the pay button, so the free space falls above both. */
+.demo-pay { margin-top: auto; padding: 10px 12px; border-radius: 12px; background: #fef0c7; color: #7a2e0b; font: 600 14px/1.3 var(--body); }
+.demo-pay + .big-btn { margin-top: 12px; }
+.ok-banner { padding: 10px 14px; border-radius: 12px; background: var(--ok); color: #fff; font: 700 18px/1.2 var(--body); }
+/* The ring and "Платено до" are centred in the space between the banner and the extend button. */
+.timer-block { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.ring-wrap { position: relative; width: 248px; height: 248px; margin: 0 auto 12px; }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-text { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font: 700 42px/1 var(--body); font-variant-numeric: tabular-nums; }
+.ring-text small { display: block; font: 500 16px/1.2 var(--body); color: var(--muted); margin-bottom: 6px; }
+.paid-until { text-align: center; font: 500 17px/1.3 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.extend-btn { margin-top: 14px; padding: 15px; border-radius: 16px; border: 3px solid var(--accent); color: var(--accent); text-align: center; font: 700 18px/1 var(--body); background: #fff; }
+
+/* ---------- Demo hand-off: the big line on two lines, the demo accounts, and the logo pin pinging. ---------- */
+.demo-copy { top: 112px; width: 680px; }
+.demo-title { font: 700 88px/1 var(--display); letter-spacing: -.02em; }
+.accounts { position: absolute; left: 64px; top: 372px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.accounts .chip { font-size: 21px; }
+.accounts .chip b { color: var(--accent-dk); }
+/* The waves grow to 1.4× (scenes.js), so the stage sits far enough right to keep them off the title. */
+.pin-stage { position: absolute; right: 100px; top: 150px; width: 420px; height: 420px; display: grid; place-items: center; }
+.pin-stage img { width: 280px; height: 280px; filter: drop-shadow(8px 8px 0 rgba(15, 23, 42, .18)); position: relative; z-index: 2; }
+.pin-wave { position: absolute; left: 50%; top: 50%; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 66px;
+  border: 5px solid var(--accent); opacity: 0; }
+
+/* ---------- Data: the strips being built from the official outline and the streets. ---------- */
+.stats { position: absolute; left: 64px; top: 318px; width: 520px; display: flex; flex-direction: column; gap: 18px; }
+.stat { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: baseline; }
+.stat b { font: 700 40px/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; text-align: right; }
+.stat span { font: 500 20px/1.35 var(--body); color: var(--muted); }
+.stat span strong { color: var(--ink); }
+.caption { position: absolute; left: 20px; right: 20px; bottom: 20px; padding: 12px 16px; border: 3px solid var(--ink); border-radius: 12px;
+  background: var(--paper); box-shadow: var(--shadow-sm); font: 700 19px/1.25 var(--body); }
+
+/* ---------- Tech: three columns (built with / checked by / helped by). ---------- */
+.cols { position: absolute; left: 64px; right: 64px; top: 262px; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 32px; }
+.col h3 { font: 700 18px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-dk); margin-bottom: 16px; }
+.col .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.col .chip { font-size: 18px; padding: 8px 12px; }
+.col p { font: 400 20px/1.42 var(--body); color: var(--muted); }
+.col p + p { margin-top: 12px; }
+.big-num { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.big-num b { font: 700 50px/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.big-num span { font: 600 19px/1.3 var(--body); color: var(--ink); }
+
+/* ---------- End: thanks, questions, what comes next. ---------- */
+.end-copy { top: 150px; width: 700px; }
+.end-copy .demo-title { font-size: 84px; }
+.end-names { margin-top: 26px; font: 500 21px/1.5 var(--body); color: var(--muted); }
+.end-names b { color: var(--ink); }
+.next-row { position: absolute; left: 64px; bottom: 70px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; width: 760px; }
+.next-row .label { font: 700 16px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-dk); margin-right: 6px; }
+.next-row .chip { font-size: 18px; padding: 8px 12px; }
+
+/* ---------- Backup: payment that cannot go through twice (src/server/services/sessions.ts). ---------- */
+.flow { position: absolute; left: 64px; right: 64px; top: 330px; height: 300px; }
+.box { position: absolute; top: 40px; width: 210px; padding: 16px; border: 4px solid var(--ink); border-radius: 14px; background: var(--paper);
+  box-shadow: var(--shadow-sm); font: 700 19px/1.25 var(--body); text-align: center; }
+.box small { display: block; font: 500 15px/1.3 var(--body); color: var(--muted); margin-top: 6px; }
+.arrow { position: absolute; top: 92px; height: 4px; background: var(--ink); }
+/* Two tokens on two rows under the boxes; scenes.js slides them from box to box. */
+.token { position: absolute; left: 0; top: 168px; padding: 8px 12px; border-radius: 10px; border: 3px solid var(--ink); background: var(--hi);
+  font: 700 16px/1 var(--body); opacity: 0; }
+#tokB { top: 220px; }
+.race-log { position: absolute; left: 0; top: 280px; font: 500 19px/1.35 var(--body); color: var(--muted); }
+.race-log b { color: var(--ok); }
+.race-log div + div b { color: var(--ink); }
