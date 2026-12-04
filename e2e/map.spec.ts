@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectConsoleErrors } from './helpers';
+import { collectConsoleErrors, loginAs } from './helpers';
 
 // Основната карта (MapLibre GL JS + OpenFreeMap): рисува се, управлява се само с приближи/отдалечи и „Моето място“,
 // зона се избира с клик по картата; без WebGL2 — съобщение и списък, без картинка.
@@ -106,9 +106,7 @@ test('?nowebgl=1: съобщение и списък със зони, без к�
 
 test('админ: ивична зона (с дупки) се вижда в редактора само за гледане', async ({ page }) => {
   const errors = collectConsoleErrors(page);
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Администратор \(демо\)/ }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await loginAs(page, 'Администратор (демо)');
   await page.goto('/admin/zones');
   await page.getByRole('link', { name: /Синя зона – Подзона 1\b/ }).first().click();
   await page.locator('[data-map-ready="true"]').first().waitFor({ timeout: 30_000 });

@@ -23,8 +23,13 @@ export async function loginAs(page: Page, who: Role) {
     return;
   }
   await page.goto('/login');
-  await page.getByRole('button', { name: new RegExp(who.replace(/[()]/g, '\\$&')) }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  const button = page.getByRole('button', { name: new RegExp(who.replace(/[()]/g, '\\$&')) });
+  // Бутонът е нарисуван от сървъра; натискане преди хидратацията (бавна машина) не прави нищо.
+  // Затова натискаме, докато страницата не напусне /login (повторното натискане след успешен вход не се стига).
+  await expect(async () => {
+    if (/\/login/.test(new URL(page.url()).pathname)) await button.click({ timeout: 2_000 });
+    await expect(page).not.toHaveURL(/\/login/, { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   const session = (await page.context().cookies()).filter(isSessionCookie);
   if (session.length) sessions.set(who, session);
 }
