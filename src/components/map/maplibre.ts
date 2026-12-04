@@ -11,6 +11,7 @@ import {
   localizeLabels,
   MAX_ZOOM,
   MIN_ZOOM,
+  ZONES_SOURCE,
   type BuildStyleOptions,
 } from '@/lib/map-style';
 import type { Locale } from '@/types/domain';
@@ -47,7 +48,10 @@ export interface CreateMapOptions extends Omit<BuildStyleOptions, 'locale'> {
 }
 
 /** Създава картата: само влачене, колелце, щипване и клавиатура — без завъртане и наклон. */
-export async function createMap(o: CreateMapOptions, isCancelled: () => boolean): Promise<{ map: MapLibreMap; baseOk: boolean } | null> {
+export async function createMap(
+  o: CreateMapOptions,
+  isCancelled: () => boolean,
+): Promise<{ map: MapLibreMap; baseOk: boolean; styleReady: Promise<void> } | null> {
   const base = await loadBaseStyle();
   if (isCancelled()) return null;
   const style = buildStyle(base ?? EMPTY_BASE_STYLE, o);
@@ -67,10 +71,25 @@ export async function createMap(o: CreateMapOptions, isCancelled: () => boolean)
     attributionControl: false,
     fadeDuration: 120,
   });
+  // Готова за работа = стилът и нашите слоеве са заредени (style.load). Събитието load чака и всички плочки от мрежата:
+  // на бавен интернет или слаб телефон това са секунди, през които зоните вече могат да се избират.
+  // Чакаме и източника на зоните (GeoJSON, обработва се локално): без него кликът по зона още не намира нищо.
+  const styleReady = new Promise<void>((resolve) => {
+    const zonesReady = () => !map.getSource(ZONES_SOURCE) || map.isSourceLoaded(ZONES_SOURCE);
+    map.once('style.load', () => {
+      if (zonesReady()) return resolve();
+      const onData = () => {
+        if (!zonesReady()) return;
+        map.off('sourcedata', onData);
+        resolve();
+      };
+      map.on('sourcedata', onData);
+    });
+  });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   map.getCanvas().setAttribute('aria-label', o.ariaLabel);
-  return { map, baseOk: !!base };
+  return { map, baseOk: !!base, styleReady };
 }
 
 /** Смяна на езика на надписите на живата карта (без да се пресъздава). */

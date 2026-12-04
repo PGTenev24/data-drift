@@ -141,8 +141,7 @@ function MapViewImpl({
           publish();
           setReady(true);
         };
-        if (map.loaded()) markReady();
-        else map.once('load', markReady);
+        void created.styleReady.then(markReady);
         dispose = () => {
           popup.remove();
           mapRef.current = null;
