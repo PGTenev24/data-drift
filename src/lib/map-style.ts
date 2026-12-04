@@ -26,7 +26,21 @@ export const MIN_ZOOM = 5;
 export const LABEL_MIN_ZOOM = 14;
 
 export const ZONES_SOURCE = 'zones';
+/**
+ * Надписите на зоните са в ОТДЕЛЕН източник: символните слоеве чакат шрифтовете (glyphs) от OpenFreeMap, а докато
+ * не дойдат, целият източник не е „зареден“. С отделен източник полигоните на зоните се рисуват и могат да се избират
+ * веднага, дори когато сървърът за шрифтове е бавен; надписите се появяват, щом шрифтовете пристигнат.
+ */
+export const ZONE_LABELS_SOURCE = 'zone-labels';
 export const USER_SOURCE = 'user';
+
+/** Разделя колекцията на зоните на полигони (ZONES_SOURCE) и точки за надписите (ZONE_LABELS_SOURCE). */
+export function splitZoneFeatures(fc: MapFeatureCollection): { zones: MapFeatureCollection; labels: MapFeatureCollection } {
+  return {
+    zones: { type: 'FeatureCollection', features: fc.features.filter((f) => f.properties.kind === 'zone') },
+    labels: { type: 'FeatureCollection', features: fc.features.filter((f) => f.properties.kind === 'label') },
+  };
+}
 
 /** Идентификатори на нашите слоеве. */
 export const LAYER = {
@@ -198,7 +212,7 @@ export function overlayLayers(selectedId: string | null): LayerSpecification[] {
     {
       id: LAYER.labels,
       type: 'symbol',
-      source: ZONES_SOURCE,
+      source: ZONE_LABELS_SOURCE,
       minzoom: LABEL_MIN_ZOOM,
       filter: f[LAYER.labels],
       layout: text(12),
@@ -207,7 +221,7 @@ export function overlayLayers(selectedId: string | null): LayerSpecification[] {
     {
       id: LAYER.selectedLabel,
       type: 'symbol',
-      source: ZONES_SOURCE,
+      source: ZONE_LABELS_SOURCE,
       filter: f[LAYER.selectedLabel],
       layout: { ...text(14), 'text-allow-overlap': true },
       paint: { ...paint(3), 'text-halo-blur': 0 },
@@ -263,18 +277,20 @@ export function buildStyle(base: StyleSpecification, o: BuildStyleOptions): Styl
   const at = firstSymbol === -1 ? baseLayers.length : firstSymbol;
   const zl = zoneLayers(o.mode, o.selectedId, o.dark);
   const layers = [...baseLayers.slice(0, at), ...zl, ...baseLayers.slice(at), ...(o.mode === 'main' ? overlayLayers(o.selectedId) : [])];
+  const { zones, labels } = splitZoneFeatures(o.zones);
   return {
     ...base,
     sources: {
       ...base.sources,
       [ZONES_SOURCE]: {
         type: 'geojson',
-        data: o.zones as never,
+        data: zones as never,
         // Опростяване според приближението (geojson-vt): по-малко върхове при отдалечаване.
         tolerance: 0.6,
         maxzoom: 17,
         buffer: 32,
       },
+      [ZONE_LABELS_SOURCE]: { type: 'geojson', data: labels as never },
       [USER_SOURCE]: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers,

@@ -115,3 +115,15 @@ test('админ: ивична зона (с дупки) се вижда в ре�
   await expect(page.getByText(/Тази граница е от ивици около улиците/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('бавен сървър за шрифтове: зоните се рисуват и избират, без да чакат надписите', async ({ page }) => {
+  // Шрифтовете на OpenFreeMap „висят“ (никога не отговарят) — както при претоварен сървър или слаб мобилен интернет.
+  await page.route(/tiles\.openfreemap\.org\/fonts\//, () => {});
+  await page.goto('/');
+  await page.locator(`${MAP}`).first().waitFor({ timeout: 15_000 });
+  const green = page.getByRole('navigation', { name: 'Зони на картата' }).getByRole('button', { name: 'Зелена 1', exact: true });
+  await green.focus();
+  await page.keyboard.press('Enter');
+  await expect(green).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('link', { name: /Паркирай тук · Зелена зона – Подзона 1/ })).toBeVisible();
+});

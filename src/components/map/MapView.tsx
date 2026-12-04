@@ -6,11 +6,11 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import { MapAttribution, MapControls } from '@/components/map/MapControls';
-import { applyLabelLocale, createMap, MapLibreMap, Popup, prefersReducedMotion } from '@/components/map/maplibre';
+import { applyLabelLocale, createMap, setZonesData, MapLibreMap, Popup, prefersReducedMotion } from '@/components/map/maplibre';
 import { useResolvedTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n/client';
 import { zoneShortLabel } from '@/components/zone/labels';
-import { borderColor, LABEL_MIN_ZOOM, LAYER, selectionFilters, userFeatureCollection, ZONE_HIT_LAYERS, ZONES_SOURCE, USER_SOURCE, zonesFeatureCollection } from '@/lib/map-style';
+import { borderColor, LABEL_MIN_ZOOM, LAYER, selectionFilters, userFeatureCollection, ZONE_HIT_LAYERS, USER_SOURCE, zonesFeatureCollection } from '@/lib/map-style';
 import { projectZonePoints } from '@/lib/map-points';
 import type { ZoneDTO } from '@/types/domain';
 import type { LatLng } from '@/types/geo';
@@ -169,7 +169,7 @@ function MapViewImpl({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    (map.getSource(ZONES_SOURCE) as GeoJSONSource | undefined)?.setData(zonesFeatureCollection(zones, locale) as never);
+    setZonesData(map, zonesFeatureCollection(zones, locale));
     applyLabelLocale(map, locale);
     const c = containerRef.current;
     if (c) c.dataset.zonePoints = JSON.stringify(projectZonePoints(map, zones));

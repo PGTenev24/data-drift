@@ -3,7 +3,7 @@
 // (през next/dynamic с ssr: false от LazyMap и ZoneEditor) — глобалният пакет остава без нея.
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map as MapLibreMap, setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
+import { Map as MapLibreMap, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import {
   BASEMAP_STYLE_URL,
   buildStyle,
@@ -11,8 +11,11 @@ import {
   localizeLabels,
   MAX_ZOOM,
   MIN_ZOOM,
+  splitZoneFeatures,
+  ZONE_LABELS_SOURCE,
   ZONES_SOURCE,
   type BuildStyleOptions,
+  type MapFeatureCollection,
 } from '@/lib/map-style';
 import type { Locale } from '@/types/domain';
 import type { LatLng } from '@/types/geo';
@@ -90,6 +93,13 @@ export async function createMap(
   map.keyboard.disableRotation();
   map.getCanvas().setAttribute('aria-label', o.ariaLabel);
   return { map, baseOk: !!base, styleReady };
+}
+
+/** Нови данни за зоните: полигоните и надписите отиват в двата им източника. */
+export function setZonesData(map: MapLibreMap, fc: MapFeatureCollection) {
+  const { zones, labels } = splitZoneFeatures(fc);
+  (map.getSource(ZONES_SOURCE) as GeoJSONSource | undefined)?.setData(zones as never);
+  (map.getSource(ZONE_LABELS_SOURCE) as GeoJSONSource | undefined)?.setData(labels as never);
 }
 
 /** Смяна на езика на надписите на живата карта (без да се пресъздава). */
