@@ -13,7 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    orientation: 'portrait',
+    // Без заключване на ориентацията: екраните са адаптивни (проверени и на 1920×1080), а човек с
+    // телефон на стойка или таблет трябва да може да го върти.
+    orientation: 'any',
     theme_color: '#1749c9',
     background_color: '#f6f7f9',
     categories: ['navigation', 'travel', 'utilities'],

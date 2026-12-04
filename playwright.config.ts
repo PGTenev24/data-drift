@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -14,6 +16,9 @@ const env = {
   // Ограниченията за брой заявки ×10 само тук: `--repeat-each=3` прави ~3× повече паркирания и удължавания
   // на един и същ демо шофьор за 10 минути (продукцията ползва множител 1, виж src/server/env.ts).
   RATE_LIMIT_SCALE: '10',
+  // /install не бива да зависи от машината: без APP_URL от .env и без запис от пуснат `npm run qr` (празна папка).
+  APP_URL: '',
+  PARKIT_RECORD_ROOT: path.join(os.tmpdir(), 'parkit-e2e-no-tunnel'),
   NEXT_TELEMETRY_DISABLED: '1',
 };
 

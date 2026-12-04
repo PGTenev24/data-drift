@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: '/icons/apple-touch-icon.png',
     },
     formatDetection: { telephone: false },
+    // По-стари iPhone (преди iOS 16.4) четат само този таг за режим на цял екран; Next 16 слага само mobile-web-app-capable.
+    other: { 'apple-mobile-web-app-capable': 'yes' },
   };
 }
 
