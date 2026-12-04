@@ -55,17 +55,17 @@ export function checkEnvironment() {
   if (/[^\x20-\x7e]/.test(ROOT)) {
     warnings.push(
       `Пътят до проекта съдържа символи извън латиницата:\n    ${ROOT}\n` +
-        '  Ако нещо се счупи при инсталиране — премести проекта в C:\\dev\\parkiraibg (или ~/dev на Linux).',
+        '  Ако нещо се счупи при инсталиране — премести проекта в C:\\dev\\parkit (или ~/dev на Linux).',
     );
   }
   if (/onedrive/i.test(ROOT)) {
     warnings.push(
       'Проектът е в папка на OneDrive. Синхронизацията заключва файлове в node_modules и .next ' +
-        'и билдът се чупи на случаен принцип. Премести го в C:\\dev\\parkiraibg.',
+        'и билдът се чупи на случаен принцип. Премести го в C:\\dev\\parkit.',
     );
   }
   if (IS_WINDOWS && ROOT.length > 120) {
-    warnings.push('Пътят до проекта е много дълъг. Ако има грешки „path too long“ — премести го в C:\\dev\\parkiraibg.');
+    warnings.push('Пътят до проекта е много дълъг. Ако има грешки „path too long“ — премести го в C:\\dev\\parkit.');
   }
 
   return { errors, warnings, npm };

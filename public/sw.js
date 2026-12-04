@@ -3,7 +3,7 @@
 importScripts('/sw-routes.js');
 const { strategyFor, cacheKeyFor } = SW_ROUTES;
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
 // Кешът на страници (pbg-pages-*) вече не се ползва; старите версии се трият при активиране.

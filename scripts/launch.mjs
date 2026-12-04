@@ -1,4 +1,4 @@
-// `npm run launch` (или `node scripts/launch.mjs`, или иконата/клавишът) — Паркни като самостоятелно приложение:
+// `npm run launch` (или `node scripts/launch.mjs`, или иконата/клавишът) — ParkIt като самостоятелно приложение:
 //   1. ако сървърът вече отговаря на http://localhost:3000 — ползва него;
 //   2. иначе пуска `next dev` (същото като `npm run dev`) на заден план — процесът оживява затварянето на
 //      терминала/прозореца; логът е в .next/launch.log, PID-ът в .next/launch.pid (за `npm run stop`);
@@ -28,7 +28,7 @@ const PROFILE_DIR = IS_WINDOWS
 const interactive = process.stdout.isTTY;
 function notify(msg) {
   if (interactive || IS_WINDOWS) return;
-  spawnSync('notify-send', ['-a', 'Паркни', '-i', path.join(ROOT, 'public', 'icons', 'icon-192.png'), 'Паркни', msg], {
+  spawnSync('notify-send', ['-a', 'ParkIt', '-i', path.join(ROOT, 'public', 'icons', 'icon-192.png'), 'ParkIt', msg], {
     stdio: 'ignore',
   });
 }
@@ -155,7 +155,7 @@ function focusExisting() {
 
 function openApp(url) {
   if (appAlreadyOpen()) {
-    log.ok('Прозорецът на Паркни вече е отворен — не отварям втори.');
+    log.ok('Прозорецът на ParkIt вече е отворен — не отварям втори.');
     focusExisting();
     return;
   }

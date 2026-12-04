@@ -2,7 +2,7 @@ import type { Messages } from '../types';
 
 export const en: Messages = {
   app: {
-    name: 'Parkni',
+    name: 'ParkIt',
     tagline: 'Paid parking in every Bulgarian city — in one tap',
     demoBanner: 'DEMO version: zones and prices follow municipal data, but payments are not real.',
   },
@@ -346,7 +346,7 @@ export const en: Messages = {
   install: {
     button: 'Install the app',
     short: 'Install',
-    text: 'Add Parkni to your home screen — it opens like an app and works offline.',
+    text: 'Add ParkIt to your home screen — it opens like an app and works offline.',
     ios: 'On iPhone/iPad: tap “Share”, then “Add to Home Screen”.',
     android: 'On your phone: menu ⋮ → “Install app” / “Add to Home screen”.',
     installed: 'The app is installed.',
@@ -441,7 +441,7 @@ export const en: Messages = {
   },
   footer: {
     label: 'Legal information and sources',
-    copyright: '© 2026 Parkni',
+    copyright: '© 2026 ParkIt',
     legal: 'Legal information',
     sources: 'Data sources',
   },

@@ -9,7 +9,7 @@ const { strategyFor, cacheKeyFor, isMapHost } = require('../public/sw-routes.js'
   isMapHost: (host: string) => boolean;
 };
 
-const O = 'https://parkiraibg.example';
+const O = 'https://parkit.example';
 const get = (path: string, mode = 'cors') => strategyFor(O + path, { method: 'GET', mode }, O);
 
 describe('service worker routes', () => {
@@ -53,9 +53,9 @@ describe('service worker routes', () => {
     expect(cacheKeyFor(O + '/icons/icon.svg?v=3')).toBe(O + '/icons/icon.svg');
     expect(cacheKeyFor(O + '/api/zones?a=1')).toBe(O + '/api/zones?a=1');
   });
-  it('sw.js never caches page HTML and is bumped to v7', () => {
+  it('sw.js never caches page HTML and is bumped to v8 (ParkIt rename)', () => {
     const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-    expect(sw).toContain("const VERSION = 'v7'");
+    expect(sw).toContain("const VERSION = 'v8'");
     expect(sw).not.toMatch(/PAGES_CACHE/);
     expect(sw).not.toMatch(/caches\.open\([^)]*openfreemap/i);
   });

@@ -3,7 +3,7 @@ import type { LegalContent } from './types';
 export const legalEn: LegalContent = {
   title: 'Legal information',
   intro:
-    'Parkni is a demonstration app. This page explains briefly and plainly who owns what, what data we keep, what we store in your browser and the terms of use.',
+    'ParkIt is a demonstration app. This page explains briefly and plainly who owns what, what data we keep, what we store in your browser and the terms of use.',
   updated: 'Last updated: 3 December 2026.',
   tocLabel: 'Contents',
   sections: [
@@ -11,7 +11,7 @@ export const legalEn: LegalContent = {
       id: 'copyright',
       title: 'Copyright',
       blocks: [
-        { type: 'p', text: '© 2026 Parkni. All rights reserved.' },
+        { type: 'p', text: '© 2026 ParkIt. All rights reserved.' },
         {
           type: 'p',
           text: 'This covers our code, design, texts and logo. Map data belongs to its owners (OpenStreetMap contributors, OpenMapTiles and OpenFreeMap) and is used under their licenses and terms. Zone boundaries taken from public sources belong to their publishers; see [Data sources](/sources).',
@@ -58,7 +58,7 @@ export const legalEn: LegalContent = {
         { type: 'h3', text: 'Controller' },
         {
           type: 'p',
-          text: 'The data controller is Parkni, a demonstration project and not a registered commercial service.',
+          text: 'The data controller is ParkIt, a demonstration project and not a registered commercial service.',
         },
         { type: 'contact' },
         { type: 'h3', text: 'What we store and why' },
@@ -136,7 +136,7 @@ export const legalEn: LegalContent = {
         {
           type: 'ul',
           items: [
-            'Parkni is a **demonstration app**. Payments in it are simulated and no real money is taken.',
+            'ParkIt is a **demonstration app**. Payments in it are simulated and no real money is taken.',
             'It is **not an official payment intermediary** and **not an official app of any municipality or parking operator**; it is not affiliated with them.',
             'Prices, working hours and zone boundaries are indicative. The municipality and the signs on the street are the final authority. Check the signs before you really park.',
             'We do not guarantee that the app works without interruption or errors. You use it at your own risk.',

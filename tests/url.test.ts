@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { safeNextPath } from '@/lib/url';
 
-const ORIGIN = 'https://parkiraibg.example';
+const ORIGIN = 'https://parkit.example';
 
 // След вход връщаме само към страница от същия сайт.
 describe('safeNextPath', () => {

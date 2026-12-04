@@ -1,6 +1,6 @@
-# Паркни
+# ParkIt
 
-Паркни е приложение за плащане на платено паркиране в България. Основният град е **Бургас** с 14 истински платени зони (Синя зона – Подзони 1–9, Зелена зона – Подзони 1–5, цена 1,00 €/ч), начертани като ивици около платените улици; 9 са сверени с официалния източник (OFFICIAL), 5 са ДЕМО — подробности в `/sources` и `docs/ZONES-REVIEW.md`; София, Пловдив и Варна са ДЕМО данни. Отваряш го на телефона, то намира зоната ти по GPS, показва цената и плащаш с един бутон (с карта или с SMS). Таймерът показва колко време остава и напомня преди края.
+ParkIt е приложение за плащане на платено паркиране в България. Основният град е **Бургас** с 14 истински платени зони (Синя зона – Подзони 1–9, Зелена зона – Подзони 1–5, цена 1,00 €/ч), начертани като ивици около платените улици; 9 са сверени с официалния източник (OFFICIAL), 5 са ДЕМО — подробности в `/sources` и `docs/ZONES-REVIEW.md`; София, Пловдив и Варна са ДЕМО данни. Отваряш го на телефона, то намира зоната ти по GPS, показва цената и плащаш с един бутон (с карта или с SMS). Таймерът показва колко време остава и напомня преди края.
 
 Основни функции:
 
@@ -58,7 +58,7 @@ npm run demo       # production билд + старт на порт 3000 — з�
 
 ## Пускане като приложение (едно натискане)
 
-Без терминал и без отделен браузър: `npm run launch` пуска сървъра на заден план (ако вече не върви) и отваря Паркни в **самостоятелен прозорец** без адресна лента и табове (Google Chrome, Chromium или Microsoft Edge с `--app`). Не трябват sudo или администратор.
+Без терминал и без отделен браузър: `npm run launch` пуска сървъра на заден план (ако вече не върви) и отваря ParkIt в **самостоятелен прозорец** без адресна лента и табове (Google Chrome, Chromium или Microsoft Edge с `--app`). Не трябват sudo или администратор.
 
 ```bash
 npm run launch     # сървър + прозорец; втори път не дублира нищо (само показва прозореца)
@@ -70,12 +70,12 @@ npm run stop       # спира сървъра, пуснат от launch (про
 - Браузърът е с отделен профил (Linux: `~/.cache/parkiraibg-profile`, Windows: `%LOCALAPPDATA%\parkiraibg-profile`), затова не пречи на обикновения ти Chrome. Флагове: `--ignore-gpu-blocklist --enable-gpu-rasterization --use-gl=angle` (по-гладка карта).
 - Опции: `npm run launch -- --port 3001`, `npm run launch -- --no-browser` (само сървъра).
 
-**Linux — икона в лаунчера.** Файлът `~/.local/share/applications/ParkirayBG.desktop` показва „Паркни“ в лаунчера (wofi и т.н.) с иконата от `public/icons/`. Ако проектът е на друго място, смени пътищата в `Exec=`, `Path=` и `Icon=`:
+**Linux — икона в лаунчера.** Файлът `~/.local/share/applications/ParkirayBG.desktop` показва „ParkIt“ в лаунчера (wofi и т.н.) с иконата от `public/icons/`. Ако проектът е на друго място, смени пътищата в `Exec=`, `Path=` и `Icon=`:
 
 ```ini
 [Desktop Entry]
 Type=Application
-Name=Паркни
+Name=ParkIt
 Exec=node /home/<потребител>/projects/parkiraibg/scripts/launch.mjs
 Path=/home/<потребител>/projects/parkiraibg
 Icon=/home/<потребител>/projects/parkiraibg/public/icons/icon-512.png
@@ -119,7 +119,7 @@ hl.window_rule({
 - **Инсталиране като приложение (PWA):** отвори HTTPS линка (тунела) и натисни „Инсталирай“ (Android/Chrome) или „Сподели“ → „Добави към началния екран“ (iPhone/Safari).
 - **Защитна стена на Windows:** при първото пускане излиза прозорец — разреши **„Частни мрежи“** за Node.js. Ако Wi-Fi мрежата е „Обществена“, телефонът няма да се свърже: смени я на „Частна“ (Настройки → Мрежа и интернет → Wi-Fi → свойства) или ползвай тунела. Ако прозорецът не е излязъл, в PowerShell като администратор:
   ```powershell
-  New-NetFirewallRule -DisplayName "Паркни dev" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+  New-NetFirewallRule -DisplayName "ParkIt dev" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
   ```
 - **Хотспот:** на хакатон Wi-Fi често блокира връзки между устройства. Включи хотспот на телефона, свържи лаптопа към него и пусни `npm run dev:phone` — или просто ползвай тунела, който не зависи от мрежата.
 
@@ -299,7 +299,7 @@ hl.window_rule({
 | `EBUSY` / `EPERM` при инсталиране или `db:reset` (Windows) | Спри `npm run dev`, затвори други терминали в папката, изчакай антивируса; после `npm run clean:all` и `npm run setup` |
 | Телефонът не отваря `http://192.168…` | Защитна стена / „Обществена“ мрежа / Wi-Fi с изолация → хотспот или `npm run tunnel` |
 | Няма GPS, известия или „Инсталирай“ на телефона | Нужен е HTTPS → `npm run tunnel`; иначе бутон „Демо локация“ |
-| `Не намирам cloudflared` | `winget install --id Cloudflare.cloudflared`, затвори и отвори терминала |
+| `Не намирам cloudflared` | `winget install --id Cloudflare.cloudflared`. Скриптът го търси и в `Program Files (x86)\cloudflared` и `%LOCALAPPDATA%\Programs\cloudflared`, така че не е нужен нов терминал; друго място — задай пълния път в `CLOUDFLARED` |
 | `npm run e2e` не намира Chrome | `npm run e2e:install`, после `PW_CHANNEL=chromium` |
 | Кирилицата е „????“ във файл (`.env`, JSON) | Файлът е записан като ANSI. Отвори го във VS Code → „Save with Encoding“ → UTF-8 |
 | `Port 3000 is in use` / вече върви друг `next dev` | Или ползвай вече пуснатия сървър (`dev:phone` и `tunnel` го засичат), или го спри. Windows: `netstat -ano \| findstr :3000`, после `taskkill /PID <номер> /F`. Linux: `lsof -i :3000` или `fuser -k 3000/tcp`. Друг порт: `npm run dev -- --port 3001` |

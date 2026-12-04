@@ -14,7 +14,7 @@ const port = devPort(args);
 const scheme = https ? 'https' : 'http';
 
 const addresses = lanAddresses();
-console.log(`\n${bold('Паркни — dev сървър за телефон')}`);
+console.log(`\n${bold('ParkIt — dev сървър за телефон')}`);
 console.log(`  На този компютър:  ${cyan(`${scheme}://localhost:${port}`)}`);
 if (addresses.length === 0) {
   log.warn('Не намирам локална мрежа. Свържи лаптопа към Wi-Fi/хотспот или ползвай „npm run tunnel“.');
@@ -38,7 +38,7 @@ if (IS_WINDOWS) {
       '  Ако Wi-Fi мрежата е отбелязана като „Обществена“, телефонът няма да се свърже —\n' +
       '  смени я на „Частна“ (Настройки → Мрежа → Wi-Fi → свойства) или ползвай „npm run tunnel“.\n' +
       `  Ако прозорецът не е излязъл, в PowerShell като администратор:\n` +
-      `    New-NetFirewallRule -DisplayName "Паркни dev" -Direction Inbound -Protocol TCP -LocalPort ${port} -Action Allow -Profile Private`,
+      `    New-NetFirewallRule -DisplayName "ParkIt dev" -Direction Inbound -Protocol TCP -LocalPort ${port} -Action Allow -Profile Private`,
   );
 }
 console.log('');
