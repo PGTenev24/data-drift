@@ -40,6 +40,15 @@ export const env = {
     const raw = process.env.APP_URL?.trim().replace(/\/+$/, '');
     return raw && /^https?:\/\/[^/\s]+$/i.test(raw) ? raw : null;
   },
+  /**
+   * Множител на ограниченията за брой заявки (вход, паркирания, удължавания). По подразбиране 1 — продукцията
+   * не се променя. Само e2e сървърът го вдига (playwright.config.ts), за да могат тестовете да се пускат по 3 пъти
+   * подред (`--repeat-each=3`). Приемат се цели числа 1–100; всичко друго → 1.
+   */
+  get rateLimitScale() {
+    const n = Number(process.env.RATE_LIMIT_SCALE);
+    return Number.isInteger(n) && n >= 1 && n <= 100 ? n : 1;
+  },
   get paymentProvider(): 'MOCK' | 'STRIPE' {
     return this.demoMode ? 'MOCK' : 'STRIPE';
   },

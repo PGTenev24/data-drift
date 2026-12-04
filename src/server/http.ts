@@ -138,7 +138,7 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
     return;
   }
   b.count += 1;
-  if (b.count > limit) throw new ApiError('RATE_LIMITED');
+  if (b.count > limit * env.rateLimitScale) throw new ApiError('RATE_LIMITED');
 }
 
 /**

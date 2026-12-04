@@ -11,6 +11,9 @@ const env = {
   AUTH_SECRET: process.env.AUTH_SECRET ?? 'e2e-only-secret-not-for-production-0123456789',
   AUTH_TRUST_HOST: 'true',
   STRIPE_SECRET_KEY: '',
+  // Ограниченията за брой заявки ×10 само тук: `--repeat-each=3` прави ~3× повече паркирания и удължавания
+  // на един и същ демо шофьор за 10 минути (продукцията ползва множител 1, виж src/server/env.ts).
+  RATE_LIMIT_SCALE: '10',
   NEXT_TELEMETRY_DISABLED: '1',
 };
 
