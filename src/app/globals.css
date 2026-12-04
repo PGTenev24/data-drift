@@ -168,8 +168,15 @@ dialog::backdrop {
 .home-root {
   display: flex;
   flex-direction: column;
+  /* Safari < 15.4 няма dvh и би изхвърлил целия ред → първо vh като резерва. */
+  height: calc(100vh - var(--header-h) - var(--nav-h));
   height: calc(100dvh - var(--header-h) - var(--nav-h));
   min-height: 20rem;
+}
+/* Резерва за min-h-dvh / h-dvh на Tailwind (стари браузъри без dvh). */
+.app-root {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 .home-map {
   position: relative;
@@ -238,6 +245,9 @@ html[data-text='large'] .home-map {
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  /* Предпазно: по-дълъг превод се съкращава с „…“, вместо да се реже или да излиза навън (BG/EN се побират на 360 px). */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .app-nav-link {

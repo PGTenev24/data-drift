@@ -37,19 +37,20 @@ export function GpsIntro({
           {t('gps.title')}
         </h2>
         <p>{t('gps.why')}</p>
+        {/* Преди съгласието винаги се вижда какво става с местоположението и къде е политиката за поверителност. */}
+        <p>{t('gps.onDevice')}</p>
+        <Link href="/legal#privacy" className="inline-flex min-h-14 items-center self-start font-semibold text-primary underline underline-offset-2 focus-visible:outline-2">
+          {t('gps.privacyLink')}
+        </Link>
         <Button variant="primary" icon="crosshair" onClick={onAllow}>
           {t('gps.allow')}
         </Button>
         {manual}
-        {/* Подробностите са по желание: на телефона първо се виждат обяснението и двата бутона. */}
+        {/* Второстепенните подробности са по желание, за да остане „Паркирай“ близо на телефона. */}
         <details className="rounded-xl">
           <summary className="flex min-h-14 cursor-pointer items-center font-semibold text-primary">{t('mobile.more')}</summary>
           <div className="flex flex-col gap-3 pt-1">
-            <p>{t('gps.onDevice')}</p>
             <p>{t('gps.sentOnce')}</p>
-            <Link href="/legal#privacy" className="inline-flex min-h-14 items-center self-start font-semibold text-primary underline underline-offset-2 focus-visible:outline-2">
-              {t('gps.privacyLink')}
-            </Link>
             <p className="text-muted">{t('gps.manualNote')}</p>
           </div>
         </details>

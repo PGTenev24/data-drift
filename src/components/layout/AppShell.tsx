@@ -73,7 +73,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
   if (bare) return <main id="main">{children}</main>;
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="app-root flex flex-col">
       <a
         href="#main"
         className="sr-only z-[2000] rounded-xl bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

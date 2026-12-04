@@ -60,7 +60,7 @@ export function PlatformClient() {
   return (
     <div
       role="status"
-      className="no-print fixed inset-x-3 bottom-24 z-[1100] mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 text-lg font-semibold text-text shadow-lg"
+      className="no-print fixed inset-x-3 bottom-[calc(var(--nav-h)+1rem)] z-[1100] mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 text-lg font-semibold text-text shadow-lg"
     >
       <Icon name="offline" className="shrink-0" />
       <span>{t('offline.banner')}</span>
