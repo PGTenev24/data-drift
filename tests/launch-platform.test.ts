@@ -67,3 +67,41 @@ describe('stopPlan', () => {
     expect(stopPlan(10, 'linux')).toEqual({ kind: 'group', pid: -10 });
   });
 });
+
+describe('cloudflared lookup (npm run tunnel / qr)', () => {
+  const { cloudflaredCandidates, findCloudflared, parseTunnelUrl, cloudflaredInstallHint } = lib as unknown as Record<string, (...a: unknown[]) => any>;
+  const winEnv = {
+    'ProgramFiles(x86)': 'C:\\Program Files (x86)',
+    ProgramFiles: 'C:\\Program Files',
+    LOCALAPPDATA: 'C:\\Users\\Иван\\AppData\\Local',
+    Path: 'C:\\Windows\\System32;"C:\\Tools"',
+  };
+  it('win32: CLOUDFLARED first, then PATH, then winget/MSI and portable locations', () => {
+    const list: string[] = cloudflaredCandidates({ platform: 'win32', env: { ...winEnv, CLOUDFLARED: 'D:\\cf\\cloudflared.exe' } });
+    expect(list[0]).toBe('D:\\cf\\cloudflared.exe');
+    expect(list).toContain('C:\\Windows\\System32\\cloudflared.exe');
+    expect(list).toContain('C:\\Tools\\cloudflared.exe');
+    expect(list).toContain('C:\\Program Files (x86)\\cloudflared\\cloudflared.exe');
+    expect(list).toContain('C:\\Users\\Иван\\AppData\\Local\\Programs\\cloudflared\\cloudflared.exe');
+    expect(list).toContain('C:\\Users\\Иван\\AppData\\Local\\Microsoft\\WinGet\\Links\\cloudflared.exe');
+  });
+  it('win32: finds the MSI install even when the open terminal has a stale PATH', () => {
+    const msi = 'C:\\Program Files (x86)\\cloudflared\\cloudflared.exe';
+    expect(findCloudflared({ platform: 'win32', env: winEnv }, (p: string) => p === msi)).toBe(msi);
+    expect(findCloudflared({ platform: 'win32', env: winEnv }, () => false)).toBeNull();
+  });
+  it('linux: PATH and the usual bin folders', () => {
+    const list: string[] = cloudflaredCandidates({ platform: 'linux', env: { PATH: '/home/u/bin:/usr/bin' } });
+    expect(list).toContain('/home/u/bin/cloudflared');
+    expect(list).toContain('/usr/local/bin/cloudflared');
+  });
+  it('parses the quick tunnel address from cloudflared output', () => {
+    const log = '2026-12-04T12:00:00Z INF |  https://quiet-river-1234.trycloudflare.com  |';
+    expect(parseTunnelUrl(log)).toBe('https://quiet-river-1234.trycloudflare.com');
+    expect(parseTunnelUrl('INF Starting tunnel')).toBeNull();
+  });
+  it('install hint names winget on Windows', () => {
+    expect(cloudflaredInstallHint('win32')).toContain('winget install --id Cloudflare.cloudflared');
+    expect(cloudflaredInstallHint('win32')).toContain('CLOUDFLARED');
+  });
+});
