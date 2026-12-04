@@ -4,7 +4,7 @@
 // пътищата са през path.join, инструментите се пускат като `node <bin.js>`.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -271,7 +271,16 @@ export function cloudflaredCandidates({ platform = process.platform, env = proce
   return [...new Set(out)];
 }
 
-export function findCloudflared(opts = {}, exists = existsSync) {
+/** Съществува ли файлът (не папка — напр. CLOUDFLARED=C:\Tools по погрешка се прескача). */
+function isFile(p) {
+  try {
+    return statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
+export function findCloudflared(opts = {}, exists = isFile) {
   return cloudflaredCandidates(opts).find((p) => exists(p)) ?? null;
 }
 
@@ -281,7 +290,7 @@ export function cloudflaredInstallHint(platform = process.platform) {
     return (
       '  Windows (PowerShell/CMD):  winget install --id Cloudflare.cloudflared\n' +
       '  (ако вече е инсталиран: затвори и отвори терминала, или задай пълния път:\n' +
-      '   PowerShell: $env:CLOUDFLARED="C:\\path\\cloudflared.exe"   CMD: set CLOUDFLARED=C:\\path\\cloudflared.exe)'
+      '   до cloudflared.exe — PowerShell: $env:CLOUDFLARED="C:\\path\\cloudflared.exe"   CMD: set CLOUDFLARED=C:\\path\\cloudflared.exe)'
     );
   }
   if (platform === 'darwin') return '  macOS:  brew install cloudflared';

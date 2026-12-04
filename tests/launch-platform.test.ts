@@ -105,3 +105,12 @@ describe('cloudflared lookup (npm run tunnel / qr)', () => {
     expect(cloudflaredInstallHint('win32')).toContain('CLOUDFLARED');
   });
 });
+
+describe('cloudflared lookup skips folders', () => {
+  const { findCloudflared } = lib as unknown as Record<string, (...a: unknown[]) => any>;
+  it('CLOUDFLARED pointing at a folder is ignored instead of failing to spawn', async () => {
+    const { tmpdir } = await import('node:os');
+    // Само папка, без PATH и без познати места за инсталиране на тази система → няма кандидат.
+    expect(findCloudflared({ platform: 'linux', env: { CLOUDFLARED: tmpdir() }, pathDirs: [] })).not.toBe(tmpdir());
+  });
+});
