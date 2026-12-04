@@ -4,20 +4,20 @@ import { ZONES } from '../prisma/seed-data';
 import { SOFIA_ZONES } from '../prisma/zones/sofia';
 
 describe('zoneSource', () => {
-  it('Синя зона – Подзона 1..5 в София е от публичната ArcGIS карта', () => {
+  it('Синя зона – Подзона 1..5 в София е от отворените данни на общината (Софияплан, 2020)', () => {
     for (let i = 1; i <= 5; i++) {
       const s = zoneSource('sofia', `Синя зона – Подзона ${i}`);
       expect(s.kind).toBe('public');
-      expect(s.takenAt).toBe('2026-12-01');
-      expect(s.url).toContain('b9250350ba9044b3b0b376d01d620db2');
+      expect(s.takenAt).toBe('2026-12-04');
+      expect(s.url).toContain('urbandata.sofia.bg/dataset/green-and-blue-parking-zones');
     }
   });
 
   // Всяка зона в демо данните (всички осем града) трябва да има публичен източник с адрес —
   // ако някой преименува зона в prisma/zones/, без да обнови data-sources.ts, тестът пада.
   it('всяка зона във всички градове има източник: Бургас — официален, останалите — публичен', () => {
-    // 14 официални зони в Бургас (prisma/data/burgas-zones.json) + 71 демо зони в другите седем града.
-    expect(ZONES.length).toBe(85);
+    // 14 официални зони в Бургас (prisma/data/burgas-zones.json) + 63 демо зони в другите седем града.
+    expect(ZONES.length).toBe(77);
     for (const z of ZONES) {
       expect(zoneSource(z.municipality, z.name).kind, `${z.municipality} / ${z.name}`).toBe(z.municipality === 'burgas' ? 'official' : 'public');
       // На /sources статусът е този от базата (за Бургас — от генератора, по зона).
@@ -31,17 +31,17 @@ describe('zoneSource', () => {
   // Всяка подзона в демо данните за София трябва да е свързана с публичния източник —
   // иначе страницата „Източници на данни“ би я показала като добавена от администратор.
   it('всички подзони на София (сини и зелени) имат публичен източник', () => {
-    expect(SOFIA_ZONES.length).toBe(46);
+    expect(SOFIA_ZONES.length).toBe(38);
     for (const z of SOFIA_ZONES) {
       const s = zoneSource('sofia', z.name);
       expect(s.kind, z.name).toBe('public');
-      expect(s.url).toContain('b9250350ba9044b3b0b376d01d620db2');
+      expect(s.url).toContain('urbandata.sofia.bg/dataset/green-and-blue-parking-zones');
     }
-    expect(zoneSource('sofia', 'Зелена зона – Подзона 26 (част 4)').dataDate).toBe('2014–2018');
+    expect(zoneSource('sofia', 'Зелена зона – Подзона 26 (част 4)').dataDate).toBe('2020');
   });
 
   it('същото име в друга община не наследява източника на София', () => {
-    expect(zoneSource('varna', 'Синя зона – Подзона 1').url).not.toContain('b9250350ba9044b3b0b376d01d620db2');
+    expect(zoneSource('varna', 'Синя зона – Подзона 1').url).not.toContain('urbandata.sofia.bg');
     expect(zoneSource('ruse', 'Синя зона – Подзона 1').kind).toBe('admin');
   });
 

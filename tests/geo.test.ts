@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BURGAS_DEMO_POINT, ZONES } from '../prisma/seed-data';
-import { DEMO_LOCATION } from '@/lib/constants';
+import { ZONES } from '../prisma/seed-data';
+import { DEMO_LOCATION, GPS_TOLERANCE_METERS } from '@/lib/constants';
 import {
   bboxOf,
   distanceMeters,
@@ -112,22 +112,17 @@ describe('Демо локация', () => {
     expect(burgas.some((z) => z.dataStatus === 'OFFICIAL')).toBe(true);
   });
 
-  it('is inside exactly one Blue zone of Burgas', () => {
+  it('is inside exactly one zone: Blue Subzone 4 in Sofia', () => {
     const inside = zones.filter((z) => pointInGeometry(DEMO_LOCATION, z.polygon));
     expect(inside).toHaveLength(1);
-    expect(inside[0].municipality).toBe('burgas');
-    expect(inside[0].color).toBe('blue');
+    expect(inside[0].municipality).toBe('sofia');
+    expect(inside[0].name).toBe('Синя зона – Подзона 4');
   });
 
-  it('findZoneAt gives the same zone', () => {
-    const found = findZoneAt(zones, DEMO_LOCATION);
-    expect(found?.municipality).toBe('burgas');
-    expect(found?.color).toBe('blue');
-  });
-
-  it('is the demo point from the geometry file', () => {
-    expect(BURGAS_DEMO_POINT).not.toBeNull();
-    expect(DEMO_LOCATION).toEqual({ lat: BURGAS_DEMO_POINT![1], lng: BURGAS_DEMO_POINT![0] });
+  it('findZoneAt and findZoneNear (with the GPS tolerance) give the same zone', () => {
+    expect(findZoneAt(zones, DEMO_LOCATION)?.name).toBe('Синя зона – Подзона 4');
+    // Толерансът не бива да „дърпа“ съседна подзона: точката е далеч от ръба.
+    expect(findZoneNear(zones, DEMO_LOCATION, GPS_TOLERANCE_METERS)?.name).toBe('Синя зона – Подзона 4');
   });
 });
 

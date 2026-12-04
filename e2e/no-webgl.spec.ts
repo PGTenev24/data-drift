@@ -46,15 +46,15 @@ test.describe('без WebGL2', () => {
 
     // „Демо локация“ определя зоната по точка в полигон и я избира.
     await page.getByRole('button', { name: 'Демо локация' }).click();
-    const parkLink = page.getByRole('link', { name: /Паркирай тук · Синя зона – Подзона 1/ });
+    const parkLink = page.getByRole('link', { name: /Паркирай тук · Синя зона – Подзона 4/ });
     await expect(parkLink).toBeVisible();
     await page.screenshot({ path: info.outputPath('no-webgl-home.png'), fullPage: true });
 
     await parkLink.click();
     await expect(page).toHaveURL(/\/park\//);
     await page.getByText('1 ч', { exact: true }).click();
-    await expect(page.getByText(/Ще платиш 1,00\s€ за 1\sч в Синя зона – Подзона 1, Бургас\./)).toBeVisible();
-    await page.getByRole('button', { name: 'Плати 1,00 €' }).click();
+    await expect(page.getByText(/Ще платиш 1,02\s€ за 1\sч в Синя зона – Подзона 4, София\./)).toBeVisible();
+    await page.getByRole('button', { name: 'Плати 1,02 €' }).click();
     await expect(page).toHaveURL(/\/session\/.+paid=1/);
     await expect(page.getByText('Плащането мина!')).toBeVisible();
     const timer = page.getByRole('timer');
@@ -62,7 +62,8 @@ test.describe('без WebGL2', () => {
 
     await page.getByRole('button', { name: /^Удължи с .+ · \d,\d\d\s€$/ }).click();
     await expect(page.getByText(/^Удължено до \d\d:\d\d$/)).toBeVisible();
-    await expect(timer).toHaveText(/^(1:[5]\d:\d\d|2:00:00)$/);
+    // Стъпката в София е 30 мин → таймерът минава към 1 ч 30 мин.
+    await expect(timer).toHaveText(/^(1:2\d:\d\d|1:30:00)$/);
 
     // Прекратяване, за да е чисто за другите тестове.
     await page.getByRole('button', { name: 'Прекрати' }).click();

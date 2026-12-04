@@ -130,10 +130,31 @@ export const BURGAS_ZONES: SeedZone[] =
 
 const demo = (zones: CitySeedZone[]) => zones.map((z): SeedZone => ({ ...z, dataStatus: 'DEMO' }));
 
+/** Формата на prisma/data/sofia-zones.json (генерира се от .docs-build/sofia-strips.mjs). */
+interface SofiaZonesFile {
+  zones: { name: string; geometry: ZoneGeometry }[];
+}
+
+/**
+ * Ивиците около улиците за подзоните на София (както в Бургас), по име на зона. Без файла остават
+ * запълнените контури от prisma/zones/sofia.ts.
+ */
+function loadSofiaGeometry(): Map<string, ZoneGeometry> {
+  const file = path.join(process.cwd(), 'prisma', 'data', 'sofia-zones.json');
+  if (!existsSync(file)) return new Map();
+  const data = JSON.parse(readFileSync(file, 'utf8')) as SofiaZonesFile;
+  return new Map(data.zones.map((z) => [z.name, z.geometry]));
+}
+
+const sofiaGeometry = loadSofiaGeometry();
+
+/** Зоните на София: контурът (ring) е от отворените данни, а геометрията — ивици около улиците вътре в него. */
+const SOFIA_SEED_ZONES: SeedZone[] = demo(SOFIA_ZONES).map((z) => ({ ...z, geometry: sofiaGeometry.get(z.name) }));
+
 /** Всички зони: първо Бургас (там са и демо паркиранията), после другите градове. */
 export const ZONES: SeedZone[] = [
   ...BURGAS_ZONES,
-  ...demo(SOFIA_ZONES),
+  ...SOFIA_SEED_ZONES,
   ...demo(PLOVDIV_ZONES),
   ...demo(VARNA_ZONES),
   ...demo(STARA_ZAGORA_ZONES),
