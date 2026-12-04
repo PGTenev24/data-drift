@@ -11,7 +11,7 @@ const dur = (s) => (REDUCE ? 0 : s * SLOW);
 /** Where the GPS "ping" starts on each slide that enters with one: the dot, the map window, the logo pin. */
 const PING_AT = { title: [640, 390], zone: [916, 360], demo: [970, 360] };
 /** The transition into each slide, picked per pair: the GPS ping, the timer's clock sweep, or a calm pan. */
-const TRANSITION = { title: 'ping', team: 'pan', problem: 'pan', zone: 'ping', pay: 'sweep', demo: 'ping', data: 'pan',
+const TRANSITION = { title: 'ping', team: 'pan', problem: 'pan', zone: 'ping', pay: 'sweep', phone: 'pan', demo: 'ping', data: 'pan',
   tech: 'pan', end: 'sweep', hood: 'pan' };
 
 const stage = document.getElementById('stage');

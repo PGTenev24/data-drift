@@ -163,6 +163,69 @@ const PAY_STEPS = [
   },
 ];
 
+/* ---------- On the phone: one screen in every theme ---------- */
+
+/**
+ * The app's own colour tokens (tokens() in src/lib/themes.ts): the light and dark base, then what each accent
+ * changes. High contrast replaces the whole palette. Zone colours (the blue dot) never change with the theme.
+ */
+const THEME_BASE = {
+  light: { bg: '#f6f7f9', surface: '#ffffff', text: '#0f172a', muted: '#475569', border: '#cbd5e1', p: '#1749c9', onp: '#ffffff' },
+  dark: { bg: '#0b1220', surface: '#141d30', text: '#f1f5f9', muted: '#a9b4c6', border: '#334155', p: '#7cb0ff', onp: '#0b1220' },
+};
+const THEME_ACCENT = {
+  blue: { light: {}, dark: {} },
+  green: { light: { p: '#166534' }, dark: { p: '#4ade80' } },
+  purple: { light: { p: '#6d28d9' }, dark: { p: '#c4b5fd' } },
+  orange: { light: { p: '#9a3412' }, dark: { p: '#fdba74' } },
+  pink: { light: { p: '#be185d' }, dark: { p: '#f9a8d4' } },
+  contrast: {
+    light: { bg: '#ffffff', surface: '#ffffff', text: '#000000', muted: '#1a1a1a', border: '#000000', p: '#000000', onp: '#ffffff' },
+    dark: { bg: '#000000', surface: '#000000', text: '#ffffff', muted: '#e6e6e6', border: '#ffffff', p: '#ffeb3b', onp: '#000000' },
+  },
+};
+/** Each swatch shows its accent's light primary; high contrast shows black and yellow. */
+const SWATCH = { blue: '#1749c9', green: '#166534', purple: '#6d28d9', orange: '#9a3412', pink: '#be185d',
+  contrast: 'linear-gradient(135deg, #000 50%, #ffeb3b 50%)' };
+
+/** Paints the phone in one theme and rings its swatch. */
+function setTheme(accent, mode) {
+  const t = { ...THEME_BASE[mode], ...THEME_ACCENT[accent][mode] };
+  const phone = document.getElementById('theme-phone');
+  Object.entries(t).forEach(([k, v]) => phone.style.setProperty(`--t-${k}`, v));
+  document.querySelectorAll('.swatches i').forEach((el) => el.classList.toggle('on', el.dataset.a === accent));
+  document.getElementById('theme-mode').textContent = mode === 'dark' ? 'Тъмна' : 'Светла';
+}
+
+/** Colours the swatches once and starts the phone in the default theme (blue, light). */
+function phonePrep() {
+  document.querySelectorAll('.swatches i').forEach((el) => el.style.setProperty('--sw', SWATCH[el.dataset.a]));
+  setTheme('blue', 'light');
+  return entrance(stagger('[data-id="phone"] .feat'));
+}
+
+/** Plays a list of themes one after another; finishing the step early (a key press) lands on the last one. */
+function themeTour(list, gap) {
+  const tl = gsap.timeline();
+  list.forEach(([a, m], i) => tl.call(() => setTheme(a, m), null, i * dur(gap)));
+  return tl;
+}
+
+const PHONE_STEPS = [
+  { // 1 · the five colours, ending on pink
+    do: () => themeTour([['green', 'light'], ['purple', 'light'], ['orange', 'light'], ['pink', 'light']], 0.5),
+    undo: () => { setTheme('blue', 'light'); return null; },
+  },
+  { // 2 · the same colour in dark mode
+    do: () => { setTheme('pink', 'dark'); return null; },
+    undo: () => { setTheme('pink', 'light'); return null; },
+  },
+  { // 3 · high contrast for low vision: yellow on black
+    do: () => { setTheme('contrast', 'dark'); return null; },
+    undo: () => { setTheme('pink', 'dark'); return null; },
+  },
+];
+
 /* ---------- Data: the strips are built in four phases ---------- */
 
 const BUILD_CAPTIONS = [
@@ -214,6 +277,7 @@ const DEFS = {
   problem: { prep: () => entrance(stagger('[data-id="problem"] .city')) },
   zone: { prep: () => startLoop(zoneScene(), { ambient: true }) },
   pay: { prep: payPrep, steps: PAY_STEPS },
+  phone: { prep: phonePrep, steps: PHONE_STEPS },
   demo: { prep: () => pinWaves('#demo-pin') },
   data: { prep: () => entrance(stagger('[data-id="data"] .stat'), buildScene()) },
   tech: { prep: () => entrance(stagger('[data-id="tech"] .col'), countUp()) },

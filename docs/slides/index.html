@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/slides.css">
 </head>
 <body>
-<!-- Keys: → / Space next, ← back, Home / End, F fullscreen. Each slide has a hash (#s0 … #s10). -->
+<!-- Keys: → / Space next, ← back, Home / End, F fullscreen. Each slide has a hash (#s0 … #s11). -->
 <div id="viewport"><main id="stage">
 
   <!-- 0 · Standby: the real Sofia zones breathe while people sit down. -->
@@ -49,7 +49,7 @@
     <div class="copy wide"><div class="kicker">Екипът</div><h2 class="headline">Двама автори, едно приложение.</h2></div>
     <div class="cards">
       <article class="card"><h3>Вилиан Иванов Иванов</h3><div class="role">Автор</div>
-        <p>Приложението: картата и зоните на Бургас, плащането, таймерът, контрольорът, админ панелът и тестовете.</p></article>
+        <p>Приложението: картата и зоните на Бургас, плащането, таймерът, контрольорът, админ панелът, мобилният изглед, темите и тестовете.</p></article>
       <article class="card"><h3>Пресиян Галинов Тенев</h3><div class="role">Автор</div>
         <p>Сигурност и поправки, зоните на София от отворените данни, началният екран и презентацията.</p></article>
       <article class="card"><h3>Росица Бундева</h3><div class="role">Ръководител</div></article>
@@ -121,7 +121,54 @@
     </div>
   </section>
 
-  <!-- 6 · Demo hand-off: switch to the browser here (docs/DEMO.md). -->
+  <!-- 6 · On the phone: install with a QR code (npm run qr, /install), colour themes (src/lib/themes.ts) and the
+       mobile layout (bottom nav, sticky pay bar). The phone's colours are the app's real tokens; steps change them. -->
+  <section class="slide" data-id="phone" aria-label="На телефона">
+    <div class="copy"><div class="kicker">На телефона</div><h2 class="headline">Като истинско приложение.</h2></div>
+    <div class="feats">
+      <div class="feat">
+        <svg class="feat-ico" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4">
+          <rect x="5" y="5" width="14" height="14" rx="2"/><rect x="29" y="5" width="14" height="14" rx="2"/><rect x="5" y="29" width="14" height="14" rx="2"/></g>
+          <g fill="currentColor"><rect x="29" y="29" width="6" height="6"/><rect x="37" y="37" width="6" height="6"/><rect x="37" y="29" width="6" height="4"/><rect x="29" y="38" width="5" height="5"/></g></svg>
+        <div><h3>Инсталираш го с QR код</h3><p><code>npm run qr</code> дава HTTPS адрес. <code>/install</code> го показва на цял екран. Работи и без интернет.</p></div>
+      </div>
+      <div class="feat">
+        <svg class="feat-ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="4"/>
+          <path d="M24 6a18 18 0 0 1 0 36Z" fill="currentColor"/></svg>
+        <div><h3>Твоят цвят, светла или тъмна</h3><p>5 цвята и висок контраст. Всяка комбинация минава WCAG&nbsp;AA. Цветовете на зоните не се сменят.</p></div>
+      </div>
+      <div class="feat">
+        <svg class="feat-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="3" width="24" height="42" rx="6" fill="none" stroke="currentColor" stroke-width="4"/>
+          <rect x="12" y="33" width="24" height="4" fill="currentColor"/><rect x="16" y="26" width="16" height="5" rx="2" fill="currentColor"/></svg>
+        <div><h3>Направено за палеца</h3><p>Навигацията е долу. „Плати“ винаги е над нея. Има голям текст.</p></div>
+      </div>
+    </div>
+    <div class="phone themed" id="theme-phone">
+      <div class="screen show">
+        <div class="app-bar"><img src="assets/icon.svg" alt="">ParkIt</div>
+        <div class="t-zone"><b><i class="dot blue"></i>Синя зона – Подзона 4</b><span>София · 1,02 €/ч · до 2 ч</span></div>
+        <h5>Колко време</h5>
+        <div class="opts">
+          <div class="opt">30 мин<small>0,51 €</small></div><div class="opt sel">1 ч<small>1,02 €</small></div>
+          <div class="opt">1 ч 30 мин<small>1,53 €</small></div><div class="opt">2 ч<small>2,04 €</small></div>
+        </div>
+        <div class="car-row">Кола: CB 1234 AB · Семейна</div>
+        <div class="big-btn">Плати 1,02 €</div>
+        <nav class="t-nav" aria-hidden="true">
+          <span class="on"><svg viewBox="0 0 24 24"><path d="M12 22s-7-7.4-7-12a7 7 0 0 1 14 0c0 4.6-7 12-7 12Z"/></svg>Карта</span>
+          <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>История</span>
+          <span><svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4ZM7 16v2M17 16v2"/></svg>Коли</span>
+          <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Настройки</span>
+        </nav>
+      </div>
+    </div>
+    <div class="swatches" aria-hidden="true">
+      <i data-a="blue"></i><i data-a="green"></i><i data-a="purple"></i><i data-a="orange"></i><i data-a="pink"></i><i data-a="contrast"></i>
+      <span class="mode" id="theme-mode">Светла</span>
+    </div>
+  </section>
+
+  <!-- 7 · Demo hand-off: switch to the browser here (docs/DEMO.md). -->
   <section class="slide" data-id="demo" aria-label="Демо">
     <div class="copy demo-copy"><div class="kicker">Демо</div><div class="demo-title">Да<br>паркираме.</div></div>
     <div class="accounts">
@@ -133,7 +180,7 @@
     <div class="pin-stage" id="demo-pin"><i class="pin-wave"></i><i class="pin-wave"></i><img src="assets/icon.svg" alt=""></div>
   </section>
 
-  <!-- 7 · Data: how the strips are built (the generator's method, on the real Subzone 4). -->
+  <!-- 8 · Data: how the strips are built (the generator's method, on the real Subzone 4). -->
   <section class="slide" data-id="data" aria-label="Данните">
     <div class="copy"><div class="kicker">Данните</div><h2 class="headline">Истински зони с източник и дата.</h2></div>
     <div class="stats">
@@ -145,7 +192,7 @@
     <p class="note">Несверените зони носят етикет „ДЕМО данни“.</p>
   </section>
 
-  <!-- 8 · Tech, tests and an honest "helped by". -->
+  <!-- 9 · Tech, tests and an honest "helped by". -->
   <section class="slide" data-id="tech" aria-label="Как е направено">
     <div class="copy wide"><div class="kicker">Как е направено</div><h2 class="headline">Проверено при всяка промяна.</h2></div>
     <div class="cols">
@@ -155,8 +202,8 @@
         <span class="chip">MapLibre</span><span class="chip">OpenFreeMap</span><span class="chip">Stripe</span>
         <span class="chip">zod</span><span class="chip">PWA</span></div></div>
       <div class="col"><h3>Проверено с</h3>
-        <div class="big-num"><b class="count" data-to="553">553</b><span>unit теста (Vitest)</span></div>
-        <div class="big-num"><b class="count" data-to="27">27</b><span>e2e сценария в Chrome, на телефон и на компютър</span></div>
+        <div class="big-num"><b class="count" data-to="630">630</b><span>unit теста (Vitest)</span></div>
+        <div class="big-num"><b class="count" data-to="57">57</b><span>e2e сценария в Chrome, на телефон и на компютър</span></div>
         <p>GitHub Actions: unit на Linux и Windows, e2e на Linux.</p></div>
       <div class="col"><h3>С помощта на</h3>
         <p><b>Claude Code</b> (Anthropic): планиране, код, тестове и преглед на сигурността.</p>
@@ -164,7 +211,7 @@
     </div>
   </section>
 
-  <!-- 9 · End: questions, the team, what comes next (README „Какво следва“). -->
+  <!-- 10 · End: questions, the team, what comes next (README „Какво следва“). -->
   <section class="slide" data-id="end" aria-label="Въпроси">
     <div class="copy end-copy"><div class="kicker">ParkIt · Отбор Data Drift</div><div class="demo-title">Въпроси?</div>
       <p class="end-names"><b>Пресиян Галинов Тенев</b> и <b>Вилиан Иванов Иванов</b><br>Ръководител: Росица Бундева</p></div>
@@ -173,7 +220,7 @@
       <span class="chip">връзка с контрола на общините</span><span class="chip">известия при заключен телефон</span></div>
   </section>
 
-  <!-- 10 · Backup, only if asked: a payment cannot go through twice (activatePayment in src/server/services/sessions.ts). -->
+  <!-- 11 · Backup, only if asked: a payment cannot go through twice (activatePayment in src/server/services/sessions.ts). -->
   <section class="slide" data-id="hood" aria-label="Под капака">
     <div class="copy wide"><div class="kicker">Под капака</div><h2 class="headline">Плащане, което не минава два пъти.</h2>
       <p class="lead" style="max-width:48ch">Двойно натискане или две потвърждения наведнъж: минутите се добавят само веднъж.</p></div>
