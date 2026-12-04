@@ -50,7 +50,9 @@ export function AddVehicleForm({ onAdded, compact = false }: { onAdded: (v: Vehi
         placeholder={t('vehicles.platePlaceholder')}
         autoCapitalize="characters"
         autoComplete="off"
+        autoCorrect="off"
         spellCheck={false}
+        enterKeyHint={compact ? 'done' : 'next'}
         value={plate}
         onChange={(e) => {
           setPlate(e.target.value);
@@ -71,6 +73,8 @@ export function AddVehicleForm({ onAdded, compact = false }: { onAdded: (v: Vehi
           placeholder={t('vehicles.nicknamePlaceholder')}
           value={nickname}
           maxLength={40}
+          autoCapitalize="sentences"
+          enterKeyHint="done"
           onChange={(e) => setNickname(e.target.value)}
         />
       ) : null}

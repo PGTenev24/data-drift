@@ -101,6 +101,8 @@ export function ZonesBrowser({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('zones.searchPlaceholder')}
           autoComplete="off"
+          autoCorrect="off"
+          enterKeyHint="search"
           className="min-h-14 w-full rounded-xl border-2 border-border bg-surface px-4 text-lg"
         />
       </div>

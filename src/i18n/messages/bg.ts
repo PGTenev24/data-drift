@@ -17,6 +17,9 @@ export const bg = {
     logout: 'Изход',
     skip: 'Към съдържанието',
   },
+  mobile: {
+    more: 'Повече подробности',
+  },
   common: {
     loading: 'Зареждане…',
     retry: 'Опитай пак',

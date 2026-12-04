@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n/client';
 import { OSM_COPYRIGHT_URL } from '@/lib/map-constants';
 
 const BUTTON =
-  'pointer-events-auto flex h-14 w-14 items-center justify-center rounded-xl border-2 border-border bg-surface text-text shadow-md hover:bg-surface-2 active:bg-surface-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'pointer-events-auto flex h-[56px] w-[56px] items-center justify-center rounded-xl border-2 border-border bg-surface text-text shadow-md hover:bg-surface-2 active:bg-surface-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
@@ -34,7 +34,7 @@ export function MapControls({
 }) {
   const { t } = useI18n();
   return (
-    <div role="group" aria-label={t('map.controls')} className="pointer-events-none absolute right-3 top-3 z-10 flex flex-col gap-2">
+    <div role="group" aria-label={t('map.controls')} className="pointer-events-none absolute right-3 top-3 z-10 flex flex-row gap-2 lg:flex-col">
       <MapButton label={t('map.zoomIn')} onClick={onZoomIn}>
         <Icon name="plus" size={28} />
       </MapButton>

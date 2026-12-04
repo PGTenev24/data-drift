@@ -37,16 +37,22 @@ export function GpsIntro({
           {t('gps.title')}
         </h2>
         <p>{t('gps.why')}</p>
-        <p>{t('gps.onDevice')}</p>
-        <p>{t('gps.sentOnce')}</p>
-        <Link href="/legal#privacy" className="self-start py-2 font-semibold text-primary underline underline-offset-2 focus-visible:outline-2">
-          {t('gps.privacyLink')}
-        </Link>
         <Button variant="primary" icon="crosshair" onClick={onAllow}>
           {t('gps.allow')}
         </Button>
         {manual}
-        <p className="text-muted">{t('gps.manualNote')}</p>
+        {/* Подробностите са по желание: на телефона първо се виждат обяснението и двата бутона. */}
+        <details className="rounded-xl">
+          <summary className="flex min-h-14 cursor-pointer items-center font-semibold text-primary">{t('mobile.more')}</summary>
+          <div className="flex flex-col gap-3 pt-1">
+            <p>{t('gps.onDevice')}</p>
+            <p>{t('gps.sentOnce')}</p>
+            <Link href="/legal#privacy" className="inline-flex min-h-14 items-center self-start font-semibold text-primary underline underline-offset-2 focus-visible:outline-2">
+              {t('gps.privacyLink')}
+            </Link>
+            <p className="text-muted">{t('gps.manualNote')}</p>
+          </div>
+        </details>
       </Card>
     );
   }

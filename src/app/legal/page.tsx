@@ -25,7 +25,7 @@ export default async function LegalPage() {
           <ul className="flex flex-col">
             {c.sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="flex min-h-12 items-center text-lg text-primary underline underline-offset-4">
+                <a href={`#${s.id}`} className="flex min-h-14 items-center text-lg text-primary underline underline-offset-4">
                   {s.title}
                 </a>
               </li>

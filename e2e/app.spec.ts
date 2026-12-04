@@ -44,7 +44,8 @@ test('Админ: табло и зони', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('admin-dashboard.png'), fullPage: true });
 
   await page.goto('/admin/zones');
-  await expect(page.getByText('Синя зона').first()).toBeVisible();
+  // На телефон списъкът е с карти, на широк екран — таблица; в DOM са и двете, затова се гледа видимото.
+  await expect(page.getByText('Синя зона').filter({ visible: true }).first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('admin-zones.png'), fullPage: true });
 
   await page.goto('/admin/zones/new');

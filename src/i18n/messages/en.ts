@@ -19,6 +19,9 @@ export const en: Messages = {
     logout: 'Log out',
     skip: 'Skip to content',
   },
+  mobile: {
+    more: 'More details',
+  },
   common: {
     loading: 'Loading…',
     retry: 'Try again',

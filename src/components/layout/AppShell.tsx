@@ -81,8 +81,8 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
         {t('nav.skip')}
       </a>
       <header className="no-print sticky top-0 z-[1000] border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[90rem] items-center gap-2 px-4 sm:gap-4">
-          <Link href="/" className="flex min-h-12 items-center gap-2 rounded-xl text-xl font-bold">
+        <div className="mx-auto flex h-[calc(var(--header-h)-1px)] max-w-[90rem] items-center gap-2 px-4 sm:gap-4">
+          <Link href="/" className="flex min-h-[56px] items-center gap-2 rounded-xl text-xl font-bold">
             <Logo />
             <span>{t('app.name')}</span>
           </Link>
@@ -95,7 +95,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
                     <Link
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium ${
+                      className={`flex min-h-[56px] items-center gap-2 rounded-xl px-3 font-medium ${
                         active ? 'bg-surface-2 text-primary' : 'text-text hover:bg-surface-2'
                       }`}
                     >
@@ -114,7 +114,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
                 <button
                   type="button"
                   onClick={() => void clearPrivateCaches().finally(() => signOut({ redirectTo: '/' }))}
-                  className="flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
+                  className="flex min-h-[56px] items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
                 >
                   <Icon name="logout" size={20} />
                   <span className="hidden sm:inline">{t('nav.logout')}</span>
@@ -124,7 +124,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="flex min-h-14 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
+                className="flex min-h-[56px] items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
               >
                 <Icon name="login" size={20} />
                 {t('nav.login')}
@@ -140,18 +140,18 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
 
       {/* Обикновен долен колонтитул след <main> (не е фиксиран, затова не покрива авторството на картата).
           Отстъпът за долната навигация на телефона е тук, а не в <main>. */}
-      <footer className="no-print border-t border-border bg-surface pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 py-2 text-lg text-muted">
+      <footer className="no-print border-t border-border bg-surface pb-[var(--nav-h)]">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 py-1 text-lg text-muted">
           <span>{t('footer.copyright')}</span>
           <nav aria-label={t('footer.label')}>
             <ul className="flex flex-wrap gap-x-5">
               <li>
-                <Link href="/legal" className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4">
+                <Link href="/legal" className="inline-flex min-h-14 items-center rounded-lg underline underline-offset-4">
                   {t('footer.legal')}
                 </Link>
               </li>
               <li>
-                <Link href="/sources" className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4">
+                <Link href="/sources" className="inline-flex min-h-14 items-center rounded-lg underline underline-offset-4">
                   {t('footer.sources')}
                 </Link>
               </li>
@@ -162,7 +162,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
 
       <nav
         aria-label={t('nav.main')}
-        className="no-print safe-bottom fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface lg:hidden"
+        className="app-nav no-print border-t border-border bg-surface lg:hidden"
       >
         <ul className="flex">
           {bottom.map((item) => {
@@ -172,12 +172,10 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-center text-lg font-semibold leading-tight [overflow-wrap:anywhere] hyphens-auto ${
-                    active ? 'text-primary' : 'text-muted'
-                  }`}
+                  className={`app-nav-link ${active ? 'text-primary' : 'text-muted'}`}
                 >
                   <Icon name={item.icon} size={26} />
-                  <span className="block max-w-full min-w-0">{t(item.label)}</span>
+                  <span className="app-nav-label">{t(item.label)}</span>
                 </Link>
               </li>
             );

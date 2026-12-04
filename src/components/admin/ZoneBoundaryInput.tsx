@@ -63,6 +63,9 @@ export function ZoneBoundaryInput({
         }}
         rows={12}
         spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
         aria-describedby={`${id}-hint${error ? ` ${id}-error` : ''}`}
         aria-invalid={error ? true : undefined}
         className="min-h-48 w-full rounded-xl border-2 border-border bg-surface p-3 font-mono text-base"
