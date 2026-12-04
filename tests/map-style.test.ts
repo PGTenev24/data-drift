@@ -3,9 +3,12 @@ import type { StyleSpecification } from 'maplibre-gl';
 import { projectZonePoints } from '@/lib/map-points';
 import {
   BASEMAP_STYLE_URL,
+  basemapStyleUrl,
   buildStyle,
   circlePolygon,
+  DARK_BASEMAP_STYLE_URL,
   EMPTY_BASE_STYLE,
+  emptyBaseStyle,
   LABEL_MIN_ZOOM,
   LAYER,
   labelTextField,
@@ -51,7 +54,17 @@ const base = {
 } as unknown as StyleSpecification;
 
 describe('подложка', () => {
-  it('е OpenFreeMap Positron — без ключове', () => {
+  it('подложката следва темата: positron (светла) / dark (тъмна), без ключове', () => {
+  expect(basemapStyleUrl(false)).toBe(BASEMAP_STYLE_URL);
+  expect(basemapStyleUrl(true)).toBe(DARK_BASEMAP_STYLE_URL);
+  expect(DARK_BASEMAP_STYLE_URL).toBe('https://tiles.openfreemap.org/styles/dark');
+  expect(DARK_BASEMAP_STYLE_URL).not.toMatch(/key|token|apikey/i);
+  expect(emptyBaseStyle(false)).toBe(EMPTY_BASE_STYLE);
+  expect(emptyBaseStyle(true).layers[0]).toMatchObject({ type: 'background', paint: { 'background-color': '#0c0c0c' } });
+  expect(emptyBaseStyle(true).glyphs).toBe(EMPTY_BASE_STYLE.glyphs);
+});
+
+it('е OpenFreeMap Positron — без ключове', () => {
     expect(BASEMAP_STYLE_URL).toBe('https://tiles.openfreemap.org/styles/positron');
     expect(BASEMAP_STYLE_URL).not.toMatch(/key|token|apikey/i);
   });

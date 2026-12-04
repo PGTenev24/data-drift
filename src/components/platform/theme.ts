@@ -1,5 +1,6 @@
 import { STORAGE } from '@/lib/constants';
 import { getPref, setPref } from '@/client/prefs';
+import { type Accent, DEFAULT_ACCENT, parseAccent, themeColor } from '@/lib/themes';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 
@@ -26,6 +27,39 @@ export function readThemePref(): ThemePref {
 export function applyTheme(pref: ThemePref) {
   const dark = pref === 'dark' || (pref === 'system' && window.matchMedia(DARK_QUERY).matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  syncThemeColor();
+}
+
+/** Слага цвета на лентата на браузъра (единственият <meta name="theme-color">) според текущия акцент и режим. */
+export function syncThemeColor() {
+  const el = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  meta?.setAttribute('content', themeColor(parseAccent(el.dataset.accent), el.dataset.theme === 'dark' ? 'dark' : 'light'));
+}
+
+export function readAccentPref(): Accent {
+  return parseAccent(getPref(STORAGE.accent));
+}
+
+/** Слага data-accent на <html> (и цвета на лентата на браузъра). */
+export function applyAccent(accent: Accent) {
+  document.documentElement.dataset.accent = accent;
+  syncThemeColor();
+}
+
+/** Запазва акцента (синьото е по подразбиране и не се пази) и го прилага веднага. */
+export function saveAccent(accent: Accent) {
+  setPref(STORAGE.accent, accent === DEFAULT_ACCENT ? null : accent);
+  applyAccent(accent);
+  window.dispatchEvent(new Event(PREFS_EVENT));
+}
+
+/** Прилага всичко запазено (тема, акцент, голям текст) — при промяна от друг раздел. */
+export function applyStoredPrefs() {
+  applyTheme(readThemePref());
+  applyAccent(readAccentPref());
+  if (readLargeText()) document.documentElement.dataset.text = 'large';
+  else delete document.documentElement.dataset.text;
 }
 
 /** Запазва избора за тема и го прилага веднага. */

@@ -58,6 +58,7 @@ export const STORAGE = {
   lastMethod: 'pbg:lastMethod',
   theme: 'pbg:theme',
   textSize: 'pbg:text',
+  accent: 'pbg:accent',
   zonesCache: 'pbg:zones',
   notified: (sessionId: string, minutes: number) => `pbg:notified:${sessionId}:${minutes}`,
   installDismissed: 'pbg:installDismissed',

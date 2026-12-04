@@ -8,6 +8,7 @@ import { ActiveSessionsProvider } from '@/components/session/ActiveSessions';
 import { I18nProvider } from '@/i18n/client';
 import { getT } from '@/i18n/server';
 import { STORAGE } from '@/lib/constants';
+import { buildPrefsScript, DEFAULT_ACCENT, themeColor } from '@/lib/themes';
 import { getSessionUser } from '@/server/auth-guards';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,20 +30,22 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#1749c9' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1220' },
-  ],
+  // theme-color е НАРОЧНО извън viewport: един таг <meta name="theme-color"> в <head> (по-долу), който
+  // скриптът и настройките сменят според акцента и режима.
 };
 
 // Тема и размер на текста преди първото рисуване — без премигване.
-const prefsScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('${STORAGE.theme}')||'system';var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.dataset.theme=dark?'dark':'light';if(localStorage.getItem('${STORAGE.textSize}')==='large')d.dataset.text='large';}catch(e){document.documentElement.dataset.theme='light';}})();`;
+const prefsScript = buildPrefsScript({ theme: STORAGE.theme, textSize: STORAGE.textSize, accent: STORAGE.accent });
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [{ locale }, user] = await Promise.all([getT(), getSessionUser()]);
   return (
-    <html lang={locale} data-theme="light" suppressHydrationWarning>
+    <html lang={locale} data-theme="light" data-accent={DEFAULT_ACCENT} suppressHydrationWarning>
       <head>
+        {/* Без JavaScript: стандартният цвят. С JavaScript скриптът по-долу създава единствения <meta name="theme-color">. */}
+        <noscript>
+          <meta name="theme-color" content={themeColor(DEFAULT_ACCENT, 'light')} />
+        </noscript>
         <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
       </head>
       <body>
