@@ -25,6 +25,7 @@ export function LanguageSetting() {
     <ChoiceGroup<Locale>
       label={t('settings.language')}
       hideLabel
+      columns="stack2"
       value={locale}
       onChange={setLocale}
       options={[
@@ -42,7 +43,7 @@ export function ThemeSetting() {
   return (
     <ChoiceGroup<ThemePref>
       label={t('settings.theme')}
-      columns={3}
+      columns="stack3"
       value={theme}
       onChange={saveTheme}
       options={[
@@ -90,7 +91,7 @@ export function AccentSetting() {
               key={a}
               data-accent-option={a}
               className={[
-                'relative flex min-h-20 min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-surface px-3 py-2 transition-colors hover:bg-surface-2',
+                'accent-tile relative flex min-h-20 min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl bg-surface px-3 py-3 text-center transition-colors hover:bg-surface-2',
                 checked ? 'border-4 border-text' : 'border-2 border-border',
                 'has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
               ].join(' ')}
@@ -110,7 +111,7 @@ export function AccentSetting() {
               >
                 {checked ? <Icon name="check" size={28} /> : null}
               </span>
-              <span className="min-w-0 text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{t(ACCENT_LABEL[a])}</span>
+              <span className="max-w-full text-lg font-semibold leading-tight [overflow-wrap:break-word] hyphens-auto">{t(ACCENT_LABEL[a])}</span>
             </label>
           );
         })}

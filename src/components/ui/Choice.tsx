@@ -23,11 +23,21 @@ export function ChoiceGroup<T extends string | number>({
   options: ChoiceOption<T>[];
   value: T | null;
   onChange: (value: T) => void;
-  columns?: 2 | 3 | 4;
+  /** 'stack3' — един под друг на телефон, три в ред от 640 px (за по-дълги надписи, напр. режимът на темата). */
+  columns?: 2 | 3 | 4 | 'stack2' | 'stack3';
   hideLabel?: boolean;
 }) {
   const id = useId();
-  const cols = columns === 4 ? 'grid-cols-2 sm:grid-cols-4' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2';
+  const cols =
+    columns === 4
+      ? 'grid-cols-2 sm:grid-cols-4'
+      : columns === 3
+        ? 'grid-cols-3'
+        : columns === 'stack3'
+          ? 'grid-cols-1 sm:grid-cols-3'
+          : columns === 'stack2'
+            ? 'grid-cols-1 min-[400px]:grid-cols-2'
+            : 'grid-cols-2';
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className={hideLabel ? 'sr-only' : 'mb-2 font-semibold'} id={id}>
@@ -54,7 +64,7 @@ export function ChoiceGroup<T extends string | number>({
                 disabled={o.disabled}
                 onChange={() => onChange(o.value)}
               />
-              <span className="text-lg font-semibold leading-tight">{o.label}</span>
+              <span className="max-w-full text-lg font-semibold leading-tight [overflow-wrap:break-word] hyphens-auto">{o.label}</span>
               {o.sub ? <span className={`text-lg ${checked ? '' : 'text-muted'}`}>{o.sub}</span> : null}
             </label>
           );

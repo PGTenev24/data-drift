@@ -192,6 +192,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
       ) : (
         <ChoiceGroup
           label={t('park.vehicle')}
+          columns="stack2"
           value={vehicleId}
           onChange={setVehicleId}
           options={vehicles.map((v) => ({ value: v.id, label: v.plateDisplay, sub: v.nickname ?? undefined }))}

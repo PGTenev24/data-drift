@@ -105,6 +105,12 @@
   html[data-text='large'] .accent-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* В една колона: кръгът вляво, надписът до него. */
+  html[data-text='large'] .accent-tile {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
 }
 
 @theme inline {

@@ -68,7 +68,7 @@ test('Настройки: всеки цвят и режим се избира, �
   }
   expect(seen.size, 'лентата на браузъра е различна за всеки цвят').toBe(ACCENTS.length);
 
-  // Режими (съществуващият ключ pbg:theme): тъмна → светла → като устройството (при тъмно устройство).
+  // Режими (съществуващият ключ pbg:theme): тъмна → светла → като системата (при тъмно устройство).
   await page.locator('[data-accent-option="green"]').click();
   await page.getByText('Тъмна', { exact: true }).click();
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
@@ -86,7 +86,7 @@ test('Настройки: всеки цвят и режим се избира, �
   await expect(meta(page)).toHaveAttribute('content', themeColor('green', 'light'));
 
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.getByText('Като устройството', { exact: true }).click();
+  await page.getByText('Като системата', { exact: true }).click();
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
