@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react';
 import type { ReactNode } from 'react';
 import { clearPrivateCaches } from '@/client/offline';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { InstallButton } from '@/components/platform/install';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey } from '@/i18n';
 import type { SessionUser } from '@/types/domain';
@@ -108,6 +109,8 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            {/* Скрива се сам, ако приложението вече е инсталирано. */}
+            <InstallButton compact />
             {user ? (
               <>
                 <span className="hidden max-w-48 truncate text-lg text-muted md:inline">{user.name}</span>
@@ -124,7 +127,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="flex min-h-[56px] items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
+                className="flex min-h-[56px] items-center gap-2 rounded-xl bg-surface-2 px-3 font-semibold text-primary sm:px-4"
               >
                 <Icon name="login" size={20} />
                 {t('nav.login')}

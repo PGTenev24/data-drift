@@ -60,6 +60,8 @@ function MapViewImpl({
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const mapRef = useRef<MapLibreMap | null>(null);
+  // true, докато се сменя подложката (виж ефекта за темата по-долу).
+  const swapping = useRef(false);
   // Последните стойности — за обработчиците на картата, без да се пресъздава.
   const latest = useRef({ onSelectZone, onTilesFailed, onUnavailable, zones, focus, youAreHere, selectedId, dark, locale, userPoint, userAccuracy });
   useEffect(() => {
@@ -112,6 +114,7 @@ function MapViewImpl({
         // Клик/докосване по зона или етикет → избор; по точката „Ти си тук“ → надпис.
         const popup = new Popup({ closeButton: false, offset: 14, className: 'map-popup' });
         map.on('click', (e) => {
+          if (swapping.current) return; // новият стил още няма слоеве
           const hits = map.queryRenderedFeatures(e.point, { layers: [LAYER.userPoint, ...ZONE_HIT_LAYERS] });
           const first = hits[0];
           if (!first) return;
@@ -124,6 +127,7 @@ function MapViewImpl({
           if (zone) latest.current.onSelectZone?.(zone);
         });
         map.on('mousemove', (e) => {
+          if (swapping.current) return;
           const over = map.queryRenderedFeatures(e.point, { layers: [LAYER.userPoint, ...ZONE_HIT_LAYERS] }).length > 0;
           map.getCanvas().style.cursor = over ? 'pointer' : '';
         });
@@ -168,7 +172,6 @@ function MapViewImpl({
 
   // Докато се сменя подложката (светла ↔ тъмна), стилът не е зареден: setFilter/getStyle биха гръмнали.
   // Тогава ефектите по-долу чакат; след „style.load“ styleRev се увеличава и те се изпълняват наново с текущите стойности.
-  const swapping = useRef(false);
   const [styleRev, setStyleRev] = useState(0);
 
   // Зоните и етикетите — данните се сменят само когато се сменят зоните или езикът.

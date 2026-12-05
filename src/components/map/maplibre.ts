@@ -117,7 +117,14 @@ export async function swapBasemap(
   // Опциите се четат СЛЕД свалянето на стила: избрана зона, език и зони, сменени междувременно, не се губят.
   // Офлайн → празната подложка в правилния цвят (както при създаването), вместо картата да остане в старата тема.
   map.once('style.load', onLoaded);
-  map.setStyle(buildStyle(base ?? emptyBaseStyle(dark), options()), { diff: false });
+  try {
+    map.setStyle(buildStyle(base ?? emptyBaseStyle(dark), options()), { diff: false });
+  } catch {
+    // Стилът не се прие → картата остава със стария; ефектите не бива да останат „на пауза“ завинаги.
+    map.off('style.load', onLoaded);
+    onLoaded();
+    return false;
+  }
   return !!base;
 }
 

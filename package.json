@@ -16,6 +16,7 @@
     "launch": "node scripts/launch.mjs",
     "stop": "node scripts/stop.mjs",
     "tunnel": "node scripts/tunnel.mjs",
+    "qr": "node scripts/qr.mjs",
     "build": "next build",
     "start": "next start",
     "demo": "node scripts/demo.mjs",

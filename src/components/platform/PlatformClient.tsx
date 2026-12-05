@@ -28,7 +28,8 @@ export function PlatformClient() {
   // Service worker — само в production, за да не пречи на разработката.
   useEffect(() => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      // updateViaCache: 'none' — браузърът винаги проверява за нов sw.js (новата версия идва при следващо отваряне).
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
     }
   }, []);
 

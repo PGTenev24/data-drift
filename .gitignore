@@ -31,6 +31,10 @@ prisma/generated/
 .env.*
 !.env.example
 
+# QR за инсталиране (генерира се от `npm run qr`)
+.parkit/
+public/install-qr.png
+
 # Тестове
 coverage/
 .vitest/
