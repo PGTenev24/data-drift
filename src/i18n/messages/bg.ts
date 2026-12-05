@@ -331,7 +331,7 @@ export const bg = {
     profile: 'Профил',
     language: 'Език',
     theme: 'Тема',
-    themeSystem: 'Като устройството',
+    themeSystem: 'Като системата',
     themeLight: 'Светла',
     themeDark: 'Тъмна',
     appearance: 'Външен вид',

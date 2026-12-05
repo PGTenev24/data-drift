@@ -333,7 +333,7 @@ export const en: Messages = {
     profile: 'Profile',
     language: 'Language',
     theme: 'Theme',
-    themeSystem: 'Like my device',
+    themeSystem: 'System',
     themeLight: 'Light',
     themeDark: 'Dark',
     appearance: 'Appearance',

@@ -105,6 +105,12 @@
   html[data-text='large'] .accent-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* В една колона: кръгът вляво, надписът до него. */
+  html[data-text='large'] .accent-tile {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
 }
 
 @theme inline {
@@ -213,6 +219,10 @@ textarea,
 
 dialog::backdrop {
   background: rgb(15 23 42 / 0.55);
+}
+/* В тъмна тема прозорецът е почти в цвета на страницата → по-тъмен фон зад него, за да се отличава. */
+[data-theme='dark'] dialog::backdrop {
+  background: rgb(0 0 0 / 0.75);
 }
 
 /* Картата (MapLibre GL JS). Стиловете на библиотеката се зареждат заедно с нея (само на страниците с карта). */
@@ -331,8 +341,15 @@ html[data-text='large'] .home-map {
   border-radius: 0.5rem;
   font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
 }
+/* Стрелката на изскачащия надпис в цвета на фона (иначе остава бяла в тъмна тема). */
+.pbg-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--surface); }
+.pbg-map .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--surface); }
+.pbg-map .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
+.pbg-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
 
 /* Задължителното авторство: винаги видимо долу вляво, пренася се на втори ред (никога „…“ или орязване). */
 .map-attribution {

@@ -6,15 +6,14 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import { MapAttribution, MapControls } from '@/components/map/MapControls';
-import { applyLabelLocale, createMap, MapLibreMap, Popup, prefersReducedMotion, setUserData, swapBasemap } from '@/components/map/maplibre';
+import { applyLabelLocale, createMap, MapLibreMap, Popup, prefersReducedMotion, setUserData, setZonesData, swapBasemap } from '@/components/map/maplibre';
 import { useResolvedTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n/client';
 import { zoneShortLabel } from '@/components/zone/labels';
-import { LABEL_MIN_ZOOM, LAYER, selectionFilters, userFeatureCollection, ZONE_HIT_LAYERS, ZONES_SOURCE, zonesFeatureCollection } from '@/lib/map-style';
+import { LABEL_MIN_ZOOM, LAYER, selectionFilters, userFeatureCollection, ZONE_HIT_LAYERS, zonesFeatureCollection } from '@/lib/map-style';
 import { projectZonePoints } from '@/lib/map-points';
 import type { ZoneDTO } from '@/types/domain';
 import type { LatLng } from '@/types/geo';
-import type { GeoJSONSource } from 'maplibre-gl';
 
 export { LABEL_MIN_ZOOM };
 
@@ -61,6 +60,8 @@ function MapViewImpl({
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const mapRef = useRef<MapLibreMap | null>(null);
+  // true, докато се сменя подложката (виж ефекта за темата по-долу).
+  const swapping = useRef(false);
   // Последните стойности — за обработчиците на картата, без да се пресъздава.
   const latest = useRef({ onSelectZone, onTilesFailed, onUnavailable, zones, focus, youAreHere, selectedId, dark, locale, userPoint, userAccuracy });
   useEffect(() => {
@@ -113,6 +114,7 @@ function MapViewImpl({
         // Клик/докосване по зона или етикет → избор; по точката „Ти си тук“ → надпис.
         const popup = new Popup({ closeButton: false, offset: 14, className: 'map-popup' });
         map.on('click', (e) => {
+          if (swapping.current) return; // новият стил още няма слоеве
           const hits = map.queryRenderedFeatures(e.point, { layers: [LAYER.userPoint, ...ZONE_HIT_LAYERS] });
           const first = hits[0];
           if (!first) return;
@@ -125,6 +127,7 @@ function MapViewImpl({
           if (zone) latest.current.onSelectZone?.(zone);
         });
         map.on('mousemove', (e) => {
+          if (swapping.current) return;
           const over = map.queryRenderedFeatures(e.point, { layers: [LAYER.userPoint, ...ZONE_HIT_LAYERS] }).length > 0;
           map.getCanvas().style.cursor = over ? 'pointer' : '';
         });
@@ -143,8 +146,7 @@ function MapViewImpl({
           if (containerRef.current) containerRef.current.dataset.basemap = l.dark ? 'dark' : 'light';
           setReady(true);
         };
-        if (map.loaded()) markReady();
-        else map.once('load', markReady);
+        void created.styleReady.then(markReady);
         dispose = () => {
           popup.remove();
           mapRef.current = null;
@@ -170,14 +172,13 @@ function MapViewImpl({
 
   // Докато се сменя подложката (светла ↔ тъмна), стилът не е зареден: setFilter/getStyle биха гръмнали.
   // Тогава ефектите по-долу чакат; след „style.load“ styleRev се увеличава и те се изпълняват наново с текущите стойности.
-  const swapping = useRef(false);
   const [styleRev, setStyleRev] = useState(0);
 
   // Зоните и етикетите — данните се сменят само когато се сменят зоните или езикът.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready || swapping.current) return;
-    (map.getSource(ZONES_SOURCE) as GeoJSONSource | undefined)?.setData(zonesFeatureCollection(zones, locale) as never);
+    setZonesData(map, zonesFeatureCollection(zones, locale));
     applyLabelLocale(map, locale);
     const c = containerRef.current;
     if (c) c.dataset.zonePoints = JSON.stringify(projectZonePoints(map, zones));

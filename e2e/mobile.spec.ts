@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { collectConsoleErrors, loginAs } from './helpers';
+import { collectConsoleErrors, loginAs, api } from './helpers';
 
 // Телефони: най-тесният Android, iPhone, голям iPhone, хоризонтално положение.
 const PORTRAIT = [
@@ -38,14 +38,14 @@ async function overflowOf(page: Page) {
 
 /** Прекратява всички активни паркирания на влезлия потребител (почистване и при паднал тест). */
 async function cancelActiveSessions(page: Page) {
-  const res = await page.request.get('/api/sessions/active');
+  const res = await api(page).get('/api/sessions/active');
   if (!res.ok()) return;
   const { sessions } = (await res.json()) as { sessions: { id: string }[] };
-  for (const s of sessions) await page.request.post(`/api/sessions/${s.id}/cancel`);
+  for (const s of sessions) await api(page).post(`/api/sessions/${s.id}/cancel`);
 }
 
 async function firstZoneId(page: Page) {
-  const res = await page.request.get('/api/zones?municipality=burgas');
+  const res = await api(page).get('/api/zones?municipality=burgas');
   const { zones } = (await res.json()) as { zones: { id: string }[] };
   return zones[0].id;
 }

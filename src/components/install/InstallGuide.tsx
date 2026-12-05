@@ -24,15 +24,16 @@ export function InstallGuide({ platform, t, compact = false }: { platform: Insta
   return (
     <ol className="flex flex-col gap-4">
       {steps(platform, t).map((s, i) => (
-        <li key={i} className="flex items-center gap-3">
+        <li key={i} className="flex flex-wrap items-center gap-3">
           <span
             aria-hidden="true"
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-on-primary"
           >
             {i + 1}
           </span>
-          <span className="min-w-0 flex-1 text-lg">{s.text}</span>
-          <span className={`shrink-0 ${compact ? 'w-16' : 'w-14 sm:w-24'}`}>{s.art}</span>
+          {/* min-w: при тесен екран и голям текст картинката минава на нов ред, вместо да смачка текста. */}
+          <span className="min-w-[9rem] flex-1 text-lg">{s.text}</span>
+          <span className={`ml-auto shrink-0 ${compact ? 'w-16' : 'w-14 sm:w-24'}`}>{s.art}</span>
         </li>
       ))}
     </ol>

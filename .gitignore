@@ -34,6 +34,8 @@ prisma/generated/
 # QR за инсталиране (генерира се от `npm run qr`)
 .parkit/
 public/install-qr.png
+docs/slides/qr.png
+docs/slides/qr.js
 
 # Тестове
 coverage/

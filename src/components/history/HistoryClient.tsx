@@ -89,7 +89,7 @@ export function HistoryClient() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       {summary ? (
-        <dl className="grid grid-cols-3 gap-3">
+        <dl className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-3">
           <Stat label={t('history.month')} value={formatMoney(summary.monthAmountCents, locale)} />
           <Stat label={t('history.total')} value={formatMoney(summary.totalAmountCents, locale)} />
           <Stat label={t('history.count')} value={String(summary.count)} />

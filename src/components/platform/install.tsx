@@ -62,10 +62,12 @@ export function InstallButton({ compact = false, block = false }: { compact?: bo
   const label = compact ? <span className="max-sm:sr-only">{t('install.short')}</span> : t('install.button');
   const variant = compact ? 'secondary' : 'primary';
   const size = compact ? 'sm' : 'md';
+  // По-тясно на телефон, за да се събере шапката на 360 px и с голям текст.
+  const extra = compact ? 'max-sm:px-3' : '';
 
   if (event) {
     return (
-      <Button icon="download" variant={variant} size={size} block={block} onClick={promptInstall}>
+      <Button icon="download" variant={variant} size={size} block={block} className={extra} onClick={promptInstall}>
         {label}
       </Button>
     );
@@ -73,7 +75,7 @@ export function InstallButton({ compact = false, block = false }: { compact?: bo
   if (ios) {
     return (
       <>
-        <Button icon="download" variant={variant} size={size} block={block} onClick={() => setHelp(true)}>
+        <Button icon="download" variant={variant} size={size} block={block} className={extra} onClick={() => setHelp(true)}>
           {label}
         </Button>
         <Dialog
@@ -93,7 +95,7 @@ export function InstallButton({ compact = false, block = false }: { compact?: bo
   }
   // Вече сме на /install (напр. на компютър без подкана за инсталиране) → към указанията, не към същата страница.
   return (
-    <ButtonLink href={onInstallPage ? '#android' : '/install'} icon="download" variant={variant} size={size} block={block}>
+    <ButtonLink href={onInstallPage ? '#android' : '/install'} icon="download" variant={variant} size={size} block={block} className={extra}>
       {label}
     </ButtonLink>
   );

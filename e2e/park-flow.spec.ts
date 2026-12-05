@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectConsoleErrors, loginAs } from './helpers';
+import { collectConsoleErrors, loginAs, api } from './helpers';
 
 test('вход → демо локация → паркирай → плати → таймер → удължи → прекрати', async ({ page }, info) => {
   const errors = collectConsoleErrors(page);
@@ -47,7 +47,7 @@ test('вход → демо локация → паркирай → плати �
 test('SMS зона (Варна, Зелена, демо): линкът е попълнен, не се отваря сам и плащането може да се отмени', async ({ page, request }) => {
   const errors = collectConsoleErrors(page);
   await loginAs(page, 'Шофьор');
-  const { zones } = await (await request.get('/api/zones?municipality=varna')).json();
+  const { zones } = await (await api(request).get('/api/zones?municipality=varna')).json();
   const green = zones.find((z: { color: string }) => z.color === 'green');
 
   await page.goto(`/park/${green.id}?src=MANUAL`);

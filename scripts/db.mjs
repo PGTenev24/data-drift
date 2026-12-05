@@ -54,11 +54,30 @@ function push(extra = []) {
   return true;
 }
 
+/** Код на изход 0xC0000005 (access violation) — сриване на нативен модул на Windows, а не грешка в данните. */
+export const WINDOWS_ACCESS_VIOLATION = 3221225477;
+
+/**
+ * Да се повтори ли seed-ът. Рядко (при силно натоварена машина) нативният драйвер на SQLite на Windows се срива
+ * с 0xC0000005. Seed-ът първо изчиства всичко и зарежда наново, затова едно повторение е безопасно.
+ */
+export function shouldRetrySeed(code, attempt, platform = process.platform) {
+  return platform === 'win32' && attempt === 0 && (code === WINDOWS_ACCESS_VIOLATION || code === -1073741819);
+}
+
 function seed() {
   if (!schemaOrSkip('db seed')) return false;
   log.step('Зареждане на демо данните');
-  prisma('db', 'seed');
-  return true;
+  // Същото като `prisma db seed` (prisma.config.ts → tsx prisma/seed.ts), но с истинския код на изход на процеса.
+  for (let attempt = 0; ; attempt++) {
+    const code = runBin('tsx', 'tsx', [path.join('prisma', 'seed.ts')]);
+    if (code === 0) return true;
+    if (shouldRetrySeed(code, attempt)) {
+      log.warn('Зареждането на демо данните спря със срив на SQLite драйвера (0xC0000005) — опитвам още веднъж.');
+      continue;
+    }
+    fail(`Зареждането на демо данните завърши с грешка (код ${code}).`, 1);
+  }
 }
 
 function removeSqlite() {

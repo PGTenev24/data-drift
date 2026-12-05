@@ -43,7 +43,7 @@ function Logo() {
   return (
     <svg aria-hidden viewBox="0 0 512 512" className="h-11 w-11 shrink-0" focusable="false">
       <rect width="512" height="512" rx="112" fill="var(--color-primary, #1749c9)" />
-      <path d="M256 456C256 456 128 318 128 226a128 128 0 0 1 256 0c0 92-128 230-128 230Z" fill="#fff" />
+      <path d="M256 456C256 456 128 318 128 226a128 128 0 0 1 256 0c0 92-128 230-128 230Z" fill="var(--color-on-primary, #fff)" />
       <path
         d="M226 300V158h38a38 38 0 0 1 0 76h-38"
         fill="none"
@@ -127,7 +127,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="flex min-h-[56px] items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
+                className="flex min-h-[56px] items-center gap-2 rounded-xl bg-surface-2 px-3 font-semibold text-primary sm:px-4"
               >
                 <Icon name="login" size={20} />
                 {t('nav.login')}

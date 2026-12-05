@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { loginAs } from './helpers';
+import { loginAs, api } from './helpers';
 
 // Едновременни заявки срещу истинския сървър и база (e2e базата; DEMO_IGNORE_SCHEDULE=true → без край на
 // платеното време). Правилото: една кола има най-много една активна сесия; повторен ключ връща същия
@@ -8,12 +8,12 @@ import { loginAs } from './helpers';
 const key = () => crypto.randomUUID();
 
 async function burgasZone(request: APIRequestContext) {
-  const { zones } = await (await request.get('/api/zones?municipality=burgas')).json();
+  const { zones } = await (await api(request).get('/api/zones?municipality=burgas')).json();
   return zones.find((z: { color: string; supportsSms: boolean }) => z.color === 'blue' && z.supportsSms) as { id: string };
 }
 
 async function vehicle(request: APIRequestContext, plate: string) {
-  const { vehicles } = await (await request.get('/api/vehicles')).json();
+  const { vehicles } = await (await api(request).get('/api/vehicles')).json();
   return vehicles.find((v: { plate: string }) => v.plate === plate) as { id: string };
 }
 

@@ -19,6 +19,20 @@ export const recordPath = (root) => path.join(root, RECORD_DIR, RECORD_FILE);
 /** Пътят до PNG файла с QR кода. */
 export const qrPngPath = (root) => path.join(root, QR_PNG_FILE);
 
+/**
+ * QR кодът и адресът за презентацията (docs/slides). Презентацията се отваря като файл (file://), където fetch()
+ * не работи — затова адресът е в малък скрипт, който index.html зарежда с <script src="qr.js">.
+ */
+export const SLIDES_QR_PNG = path.join('docs', 'slides', 'qr.png');
+export const SLIDES_QR_JS = path.join('docs', 'slides', 'qr.js');
+
+/** Съдържанието на docs/slides/qr.js: само проверен адрес на тунел, сериализиран безопасно. */
+export function slidesQrScript(url, now = Date.now()) {
+  if (!isTunnelUrl(url) && !isPublicHttpsOrigin(url)) throw new Error(`Невалиден адрес за QR: ${url}`);
+  const data = JSON.stringify({ url, updatedAt: new Date(now).toISOString() }).replace(/</g, '\\u003c');
+  return `// Записано от \`npm run qr\` — изтрива се, когато тунелът спре.\nwindow.PARKIT_QR = ${data};\n`;
+}
+
 /** Адрес на Cloudflare Quick Tunnel: само https://<име>.trycloudflare.com, без път. */
 export function isTunnelUrl(value) {
   return typeof value === 'string' && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(value);
@@ -108,8 +122,9 @@ export function clearRecord(root, pid) {
   } catch {
     // няма файл — нищо за триене
   }
-  const png = qrPngPath(root);
-  if (existsSync(png)) rmSync(png, { force: true });
+  for (const file of [qrPngPath(root), path.join(root, SLIDES_QR_PNG), path.join(root, SLIDES_QR_JS)]) {
+    if (existsSync(file)) rmSync(file, { force: true });
+  }
 }
 
 /**

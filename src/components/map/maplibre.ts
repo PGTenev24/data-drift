@@ -12,7 +12,11 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   USER_SOURCE,
+  splitZoneFeatures,
+  ZONE_LABELS_SOURCE,
+  ZONES_SOURCE,
   type BuildStyleOptions,
+  type MapFeatureCollection,
 } from '@/lib/map-style';
 import type { Locale } from '@/types/domain';
 import type { LatLng } from '@/types/geo';
@@ -53,7 +57,10 @@ export interface CreateMapOptions extends Omit<BuildStyleOptions, 'locale'> {
 }
 
 /** Създава картата: само влачене, колелце, щипване и клавиатура — без завъртане и наклон. */
-export async function createMap(o: CreateMapOptions, isCancelled: () => boolean): Promise<{ map: MapLibreMap; baseOk: boolean } | null> {
+export async function createMap(
+  o: CreateMapOptions,
+  isCancelled: () => boolean,
+): Promise<{ map: MapLibreMap; baseOk: boolean; styleReady: Promise<void> } | null> {
   const base = await loadBaseStyle(o.dark);
   if (isCancelled()) return null;
   const style = buildStyle(base ?? emptyBaseStyle(o.dark), o);
@@ -73,10 +80,25 @@ export async function createMap(o: CreateMapOptions, isCancelled: () => boolean)
     attributionControl: false,
     fadeDuration: 120,
   });
+  // Готова за работа = стилът и нашите слоеве са заредени (style.load). Събитието load чака и всички плочки от мрежата:
+  // на бавен интернет или слаб телефон това са секунди, през които зоните вече могат да се избират.
+  // Чакаме и източника на зоните (GeoJSON, обработва се локално): без него кликът по зона още не намира нищо.
+  const styleReady = new Promise<void>((resolve) => {
+    const zonesReady = () => !map.getSource(ZONES_SOURCE) || map.isSourceLoaded(ZONES_SOURCE);
+    map.once('style.load', () => {
+      if (zonesReady()) return resolve();
+      const onData = () => {
+        if (!zonesReady()) return;
+        map.off('sourcedata', onData);
+        resolve();
+      };
+      map.on('sourcedata', onData);
+    });
+  });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   map.getCanvas().setAttribute('aria-label', o.ariaLabel);
-  return { map, baseOk: !!base };
+  return { map, baseOk: !!base, styleReady };
 }
 
 /**
@@ -95,13 +117,27 @@ export async function swapBasemap(
   // Опциите се четат СЛЕД свалянето на стила: избрана зона, език и зони, сменени междувременно, не се губят.
   // Офлайн → празната подложка в правилния цвят (както при създаването), вместо картата да остане в старата тема.
   map.once('style.load', onLoaded);
-  map.setStyle(buildStyle(base ?? emptyBaseStyle(dark), options()), { diff: false });
+  try {
+    map.setStyle(buildStyle(base ?? emptyBaseStyle(dark), options()), { diff: false });
+  } catch {
+    // Стилът не се прие → картата остава със стария; ефектите не бива да останат „на пауза“ завинаги.
+    map.off('style.load', onLoaded);
+    onLoaded();
+    return false;
+  }
   return !!base;
 }
 
 /** Слага данните за „Ти си тук“ (след смяна на стила източникът е нов и празен). */
 export function setUserData(map: MapLibreMap, data: unknown) {
   (map.getSource(USER_SOURCE) as GeoJSONSource | undefined)?.setData(data as never);
+}
+
+/** Нови данни за зоните: полигоните и надписите отиват в двата им източника. */
+export function setZonesData(map: MapLibreMap, fc: MapFeatureCollection) {
+  const { zones, labels } = splitZoneFeatures(fc);
+  (map.getSource(ZONES_SOURCE) as GeoJSONSource | undefined)?.setData(zones as never);
+  (map.getSource(ZONE_LABELS_SOURCE) as GeoJSONSource | undefined)?.setData(labels as never);
 }
 
 /** Смяна на езика на надписите на живата карта (без да се пресъздава). */
