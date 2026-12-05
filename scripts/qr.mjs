@@ -8,12 +8,24 @@
 // Записва (всичко е в .gitignore):
 //   .parkit/tunnel.json     адрес на тунела + pid + време; /install го чете при всяка заявка
 //   public/install-qr.png   същият QR като картинка (за печат/изпращане)
+//   docs/slides/qr.png + qr.js  QR и адресът за презентацията (index.html ги показва при отваряне)
 // При Ctrl+C (или край на тунела) и двата файла се изтриват. Ако процесът е убит грубо, записът
 // се обновява на 30 секунди и /install го игнорира, щом е по-стар от 2 минути или pid-ът не е жив.
 
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
 import QRCode from 'qrcode';
 import { bold, cyan, devPort, fail, green, isPortOpen, loadEnv, log, ROOT, startTunnel, yellow } from './lib.mjs';
-import { clearRecord, HEARTBEAT_MS, makeRecord, qrPngPath, writeRecord } from './qr-lib.mjs';
+import {
+  clearRecord,
+  HEARTBEAT_MS,
+  makeRecord,
+  qrPngPath,
+  SLIDES_QR_JS,
+  SLIDES_QR_PNG,
+  slidesQrScript,
+  writeRecord,
+} from './qr-lib.mjs';
 
 loadEnv();
 const port = devPort();
@@ -55,6 +67,14 @@ startTunnel(port, async (url) => {
     log.info(`QR като картинка: public/install-qr.png`);
   } catch (err) {
     log.warn(`Не успях да запиша PNG: ${err.message}`);
+  }
+  // За презентацията (docs/slides): QR + адресът; index.html ги чете при отваряне (F5 след ново пускане).
+  try {
+    await QRCode.toFile(path.join(ROOT, SLIDES_QR_PNG), url, { type: 'png', width: 1024, margin: 2, errorCorrectionLevel: 'M' });
+    writeFileSync(path.join(ROOT, SLIDES_QR_JS), slidesQrScript(url));
+    log.info(`QR за презентацията: docs/slides/qr.png (отвори docs/slides/index.html или натисни F5)`);
+  } catch (err) {
+    log.warn(`Не успях да запиша QR за презентацията: ${err.message}`);
   }
   console.log(`  На лаптопа отвори ${bold(`http://localhost:${port}/install`)} — QR кодът е там на цял екран.`);
   console.log(`  ${yellow('Линкът важи, докато този прозорец е отворен; при ново пускане е различен.')}\n`);

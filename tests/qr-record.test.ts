@@ -99,3 +99,26 @@ describe('record files', () => {
     expect(readFileSync(recordPath(root), 'utf8')).toContain('"pid": 8');
   });
 });
+
+describe('slides QR script (docs/slides/qr.js)', () => {
+  it('stores only a checked https address and cannot break out of the script', async () => {
+    const { slidesQrScript } = await import('../scripts/qr-lib.mjs');
+    const js = slidesQrScript('https://calm-fox-123.trycloudflare.com', Date.UTC(2026, 11, 5));
+    const win: { PARKIT_QR?: { url: string; updatedAt: string } } = {};
+    new Function('window', js)(win);
+    expect(win.PARKIT_QR).toEqual({ url: 'https://calm-fox-123.trycloudflare.com', updatedAt: '2026-12-05T00:00:00.000Z' });
+    expect(() => slidesQrScript('javascript:alert(1)')).toThrow();
+    expect(() => slidesQrScript('http://localhost:3000')).toThrow();
+  });
+  it('npm run qr cleanup removes the slides QR files too', async () => {
+    const { clearRecord, SLIDES_QR_JS, SLIDES_QR_PNG } = await import('../scripts/qr-lib.mjs');
+    const root = mkdtempSync(path.join(os.tmpdir(), 'pk-slides-'));
+    mkdirSync(path.join(root, 'docs', 'slides'), { recursive: true });
+    writeFileSync(path.join(root, SLIDES_QR_PNG), 'x');
+    writeFileSync(path.join(root, SLIDES_QR_JS), 'x');
+    clearRecord(root, process.pid);
+    expect(existsSync(path.join(root, SLIDES_QR_PNG))).toBe(false);
+    expect(existsSync(path.join(root, SLIDES_QR_JS))).toBe(false);
+    rmSync(root, { recursive: true, force: true });
+  });
+});
