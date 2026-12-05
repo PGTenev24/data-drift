@@ -1,4 +1,4 @@
-import { expect, type Cookie, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Cookie, type Page } from '@playwright/test';
 
 type Role = 'Шофьор' | 'Администратор (демо)' | 'Контрольор';
 
@@ -42,4 +42,18 @@ export function collectConsoleErrors(page: Page) {
   });
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
+}
+
+/**
+ * API заявки от тестовете без преизползване на keep-alive връзка. Playwright държи отворени сокети между тестовете,
+ * а Node сървърът ги затваря след 5 s бездействие — ако заявката попадне точно тогава, излиза ECONNRESET.
+ * С `Connection: close` всяка заявка е на нова връзка.
+ */
+export function api(target: Page | APIRequestContext) {
+  const ctx: APIRequestContext = 'request' in target ? target.request : target;
+  const close = <T extends { headers?: Record<string, string> }>(o?: T) => ({ ...o, headers: { ...o?.headers, connection: 'close' } });
+  return {
+    get: (url: string, o?: Parameters<APIRequestContext['get']>[1]) => ctx.get(url, close(o)),
+    post: (url: string, o?: Parameters<APIRequestContext['post']>[1]) => ctx.post(url, close(o)),
+  };
 }

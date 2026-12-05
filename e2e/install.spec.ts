@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectConsoleErrors, loginAs } from './helpers';
+import { collectConsoleErrors, loginAs, api } from './helpers';
 
 const IPHONE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
@@ -46,7 +46,7 @@ test.describe('install page', () => {
 
   test('a public https request makes the QR point to itself (tunnel host)', async ({ page }) => {
     // Запитването отива към localhost, но Host казва, че сме през тунел.
-    const res = await page.request.get('/install', {
+    const res = await api(page).get('/install', {
       headers: { host: 'calm-fox-123.trycloudflare.com', 'x-forwarded-proto': 'https' },
     });
     const html = await res.text();
@@ -137,7 +137,7 @@ test.describe('manifest and icons', () => {
     await page.goto('/install');
     const href = await page.locator('link[rel="manifest"]').getAttribute('href');
     expect(href).toBeTruthy();
-    const res = await request.get(href!);
+    const res = await api(request).get(href!);
     expect(res.status()).toBe(200);
     const m = await res.json();
     expect(m.name).toBe('ParkIt');
@@ -154,7 +154,7 @@ test.describe('manifest and icons', () => {
     const wanted = [find('192x192', 'any'), find('512x512', 'any'), find('512x512', 'maskable')];
     for (const icon of wanted) {
       expect(icon).toBeTruthy();
-      const r = await request.get(icon!.src);
+      const r = await api(request).get(icon!.src);
       expect(r.status()).toBe(200);
       expect(r.headers()['content-type']).toContain('image/png');
       const body = await r.body();

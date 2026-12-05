@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { collectConsoleErrors, loginAs } from './helpers';
+import { collectConsoleErrors, loginAs, api } from './helpers';
 
 // Тъмна тема: нито един светъл фон или светло поле, текстът се чете (axe), първият кадър е тъмен,
 // картата е с тъмна подложка и „Като системата“ следва устройството на живо.
@@ -116,10 +116,10 @@ test('тъмна тема: шофьор — карта, паркиране, пл
     await expect(page.getByText('Прекратено', { exact: true }).first()).toBeVisible();
   } finally {
     // Без активно паркиране за следващите тестове, дори ако проверка по-горе падне.
-    const res = await page.request.get('/api/sessions/active');
-    if (res.ok()) for (const s of (await res.json()).sessions as { id: string }[]) await page.request.post(`/api/sessions/${s.id}/cancel`);
+    const res = await api(page).get('/api/sessions/active');
+    if (res.ok()) for (const s of (await res.json()).sessions as { id: string }[]) await api(page).post(`/api/sessions/${s.id}/cancel`);
   }
-  const { items } = (await (await page.request.get('/api/sessions?limit=20')).json()) as {
+  const { items } = (await (await api(page).get('/api/sessions?limit=20')).json()) as {
     items: { payments?: { id: string; status: string }[] }[];
   };
   const paid = items.flatMap((s) => s.payments ?? []).find((p) => p.status === 'SUCCEEDED' || p.status === 'DECLARED');
