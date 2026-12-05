@@ -6,15 +6,14 @@
 
 import { memo, useEffect, useRef, useState } from 'react';
 import { MapAttribution, MapControls } from '@/components/map/MapControls';
-import { applyLabelLocale, createMap, setZonesData, MapLibreMap, Popup, prefersReducedMotion } from '@/components/map/maplibre';
+import { applyLabelLocale, createMap, MapLibreMap, Popup, prefersReducedMotion, setUserData, setZonesData, swapBasemap } from '@/components/map/maplibre';
 import { useResolvedTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n/client';
 import { zoneShortLabel } from '@/components/zone/labels';
-import { borderColor, LABEL_MIN_ZOOM, LAYER, selectionFilters, userFeatureCollection, ZONE_HIT_LAYERS, USER_SOURCE, zonesFeatureCollection } from '@/lib/map-style';
+import { LABEL_MIN_ZOOM, LAYER, selectionFilters, userFeatureCollection, ZONE_HIT_LAYERS, zonesFeatureCollection } from '@/lib/map-style';
 import { projectZonePoints } from '@/lib/map-points';
 import type { ZoneDTO } from '@/types/domain';
 import type { LatLng } from '@/types/geo';
-import type { GeoJSONSource } from 'maplibre-gl';
 
 export { LABEL_MIN_ZOOM };
 
@@ -139,6 +138,8 @@ function MapViewImpl({
         const markReady = () => {
           if (cancelled) return;
           publish();
+          // Коя подложка е заредена (за e2e и за отстраняване на грешки).
+          if (containerRef.current) containerRef.current.dataset.basemap = l.dark ? 'dark' : 'light';
           setReady(true);
         };
         void created.styleReady.then(markReady);
@@ -165,38 +166,61 @@ function MapViewImpl({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Докато се сменя подложката (светла ↔ тъмна), стилът не е зареден: setFilter/getStyle биха гръмнали.
+  // Тогава ефектите по-долу чакат; след „style.load“ styleRev се увеличава и те се изпълняват наново с текущите стойности.
+  const swapping = useRef(false);
+  const [styleRev, setStyleRev] = useState(0);
+
   // Зоните и етикетите — данните се сменят само когато се сменят зоните или езикът.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || !ready || swapping.current) return;
     setZonesData(map, zonesFeatureCollection(zones, locale));
     applyLabelLocale(map, locale);
     const c = containerRef.current;
     if (c) c.dataset.zonePoints = JSON.stringify(projectZonePoints(map, zones));
-  }, [zones, locale, ready]);
+  }, [zones, locale, ready, styleRev]);
 
   // Избраната зона: само филтри.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || !ready || swapping.current) return;
     for (const [id, filter] of Object.entries(selectionFilters(selectedId))) map.setFilter(id, filter as never);
-  }, [selectedId, ready]);
+  }, [selectedId, ready, styleRev]);
 
-  // Тема: цветът на контурите (светъл/тъмен вариант). Подложката остава светла и в двете теми.
+  // Тема: светла или тъмна подложка (OpenFreeMap „positron“ / „dark“) + светъл/тъмен вариант на контурите.
+  // Стилът се прави наново с buildStyle от най-новите стойности (зоните, езикът и избраната зона остават).
+  const styleDark = useRef(dark);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
-    const color = borderColor(dark) as never;
-    map.setPaintProperty(LAYER.line, 'line-color', color);
-    map.setPaintProperty(LAYER.selectedLine, 'line-color', color);
+    if (!map || !ready || styleDark.current === dark) return;
+    let stale = false;
+    styleDark.current = dark;
+    swapping.current = true;
+    void swapBasemap(
+      map,
+      () => {
+        const l = latest.current;
+        return { locale: l.locale, mode: 'main', selectedId: l.selectedId, dark, zones: zonesFeatureCollection(l.zones, l.locale) };
+      },
+      () => stale,
+      () => {
+        swapping.current = false;
+        if (containerRef.current) containerRef.current.dataset.basemap = dark ? 'dark' : 'light';
+        setStyleRev((n) => n + 1);
+      },
+    );
+    return () => {
+      stale = true;
+    };
   }, [dark, ready]);
 
   // „Ти си тук“: точка и кръг на точността.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
-    (map.getSource(USER_SOURCE) as GeoJSONSource | undefined)?.setData(userFeatureCollection(userPoint, userAccuracy) as never);
-  }, [userPoint, userAccuracy, ready]);
+    if (!map || !ready || swapping.current) return;
+    setUserData(map, userFeatureCollection(userPoint, userAccuracy));
+  }, [userPoint, userAccuracy, ready, styleRev]);
 
   // Преместване на картата само когато се смени ключът на фокуса.
   const firstFocus = useRef(true);

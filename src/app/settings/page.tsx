@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Page } from '@/components/layout/Page';
 import { InstallApp } from '@/components/platform/install';
 import { DeleteAccount } from '@/components/settings/DeleteAccount';
-import { LanguageSetting, LargeTextSetting, ThemeSetting } from '@/components/settings/SettingsClient';
+import { AccentSetting, LanguageSetting, LargeTextSetting, ThemeSetting } from '@/components/settings/SettingsClient';
 import { NotificationsPrompt } from '@/components/session/NotificationsPrompt';
 import { ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -52,8 +52,9 @@ export default async function SettingsPage() {
       <Section title={t('settings.language')}>
         <LanguageSetting />
       </Section>
-      <Section title={t('settings.theme')}>
+      <Section title={t('settings.appearance')}>
         <ThemeSetting />
+        <AccentSetting />
       </Section>
       <Section title={t('settings.largeText')}>
         <LargeTextSetting />

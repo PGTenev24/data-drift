@@ -19,6 +19,10 @@ const labelCoordinates = (g: ZoneGeometry): [number, number] => {
 
 /** Стилът на подложката. Positron е спокойна сива основа — цветовете на зоните се открояват; улиците се четат лесно. */
 export const BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+/** Тъмният стил на OpenFreeMap („dark“, същите плочки и схема) — ползва се при тъмна тема. */
+export const DARK_BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+/** Подложката според темата. */
+export const basemapStyleUrl = (dark: boolean): string => (dark ? DARK_BASEMAP_STYLE_URL : BASEMAP_STYLE_URL);
 /** Плочките на OpenFreeMap са до z14, по-нагоре MapLibre ги „разтяга“ (векторно — остава рязко). */
 export const MAX_ZOOM = 19;
 export const MIN_ZOOM = 5;
@@ -265,6 +269,12 @@ export const EMPTY_BASE_STYLE: StyleSpecification = {
   sources: {},
   layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#eceff1' } }],
 };
+
+/** Същото, но с тъмен фон при тъмна тема. */
+export const emptyBaseStyle = (dark: boolean): StyleSpecification =>
+  dark
+    ? { ...EMPTY_BASE_STYLE, layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0c0c0c' } }] }
+    : EMPTY_BASE_STYLE;
 
 /**
  * Стилът на подложката + нашите източници и слоеве, в един JSON — картата се създава веднъж и вече е пълна:

@@ -4,7 +4,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useI18n } from '@/i18n/client';
 import { setInstallEvent, type InstallPromptEvent } from './install-store';
-import { applyTheme, DARK_QUERY, readThemePref } from './theme';
+import { STORAGE } from '@/lib/constants';
+import { applyStoredPrefs, applyTheme, DARK_QUERY, readThemePref } from './theme';
 
 function subscribeOnline(cb: () => void) {
   window.addEventListener('online', cb);
@@ -39,6 +40,15 @@ export function PlatformClient() {
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Промяна на тема/акцент/размер на текста в друг раздел → прилага се и тук.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === STORAGE.theme || e.key === STORAGE.accent || e.key === STORAGE.textSize) applyStoredPrefs();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   // Пази събитието за инсталиране, за да го ползва бутонът в настройките.

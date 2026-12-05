@@ -11,7 +11,7 @@
   --border: #cbd5e1;
   --primary: #1749c9;
   --on-primary: #ffffff;
-  --success: #157f3b;
+  --success: #137536;
   --on-success: #ffffff;
   --danger: #b42318;
   --on-danger: #ffffff;
@@ -39,6 +39,72 @@
   --warning-text: #fde68a;
   --focus: #fbbf24;
   color-scheme: dark;
+}
+
+/* Цветови теми: сменят САМО акцента (и при „Висок контраст“ — фона, текста, границите, фокуса).
+   Стойностите са и в src/lib/themes.ts; tests/themes.test.ts проверява, че съвпадат и че контрастът е ≥ AA.
+   Цветовете на зоните (ZONE_COLORS) не са токени и не се менят. Синьото е базата горе (без блок). */
+:root[data-theme='light'][data-accent='green'] { --primary: #166534; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='green'] { --primary: #4ade80; --on-primary: #0b1220; }
+:root[data-theme='light'][data-accent='purple'] { --primary: #6d28d9; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='purple'] { --primary: #c4b5fd; --on-primary: #0b1220; }
+:root[data-theme='light'][data-accent='orange'] { --primary: #9a3412; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='orange'] { --primary: #fdba74; --on-primary: #0b1220; }
+:root[data-theme='light'][data-accent='pink'] { --primary: #be185d; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='pink'] { --primary: #f9a8d4; --on-primary: #0b1220; }
+
+:root[data-theme='light'][data-accent='contrast'] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eeeeee;
+  --text: #000000;
+  --muted: #1a1a1a;
+  --border: #000000;
+  --primary: #000000;
+  --on-primary: #ffffff;
+  --success: #005a1e;
+  --on-success: #ffffff;
+  --danger: #a30000;
+  --on-danger: #ffffff;
+  --warning-bg: #fff3b0;
+  --warning-text: #000000;
+  --focus: #000000;
+}
+:root[data-theme='dark'][data-accent='contrast'] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1a1a1a;
+  --text: #ffffff;
+  --muted: #e6e6e6;
+  --border: #ffffff;
+  --primary: #ffeb3b;
+  --on-primary: #000000;
+  --success: #6dff9a;
+  --on-success: #000000;
+  --danger: #ff9a9a;
+  --on-danger: #000000;
+  --warning-bg: #1f1a00;
+  --warning-text: #ffeb3b;
+  --focus: #ffeb3b;
+}
+:root[data-accent='contrast'] :focus-visible {
+  outline-width: 4px;
+}
+
+/* Цветният кръг в избора на акцент: --sw-l / --sw-d (+ --sw-on-*) идват от themes.ts (инлайн). */
+.accent-swatch {
+  background: var(--sw-l);
+  color: var(--sw-on-l);
+}
+[data-theme='dark'] .accent-swatch {
+  background: var(--sw-d);
+  color: var(--sw-on-d);
+}
+/* „Голям текст“ на телефон: плочките за цвят са една под друга, за да не се реже надписът („Висок контраст“). */
+@media (max-width: 639px) {
+  html[data-text='large'] .accent-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @theme inline {
