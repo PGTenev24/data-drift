@@ -268,6 +268,21 @@ function countUp() {
   return tl;
 }
 
+/* ---------- Demo: the QR code from `npm run qr` ---------- */
+
+/**
+ * Shows docs/slides/qr.png and its address when `npm run qr` wrote qr.js (window.PARKIT_QR, an https address).
+ * Otherwise, or if the picture is missing, the card keeps "Пусни npm run qr". Runs once, before the deck starts.
+ */
+function showQr() {
+  const qr = window.PARKIT_QR;
+  if (!qr || typeof qr.url !== 'string' || !/^https:\/\/[^\s<>"]+$/.test(qr.url)) return;
+  const img = document.getElementById('qr-img'), missing = document.getElementById('qr-missing'), url = document.getElementById('qr-url');
+  img.onload = () => { img.hidden = false; missing.hidden = true; url.textContent = qr.url; url.hidden = false; };
+  img.src = `qr.png?v=${encodeURIComponent(qr.updatedAt || '')}`;
+}
+showQr();
+
 /* ---------- The slide table ---------- */
 
 const DEFS = {
@@ -277,10 +292,10 @@ const DEFS = {
   problem: { prep: () => entrance(stagger('[data-id="problem"] .city')) },
   zone: { prep: () => startLoop(zoneScene(), { ambient: true }) },
   pay: { prep: payPrep, steps: PAY_STEPS },
+  hood: { enter: startRace, leave: stopRace },
   phone: { prep: phonePrep, steps: PHONE_STEPS },
-  demo: { prep: () => pinWaves('#demo-pin') },
   data: { prep: () => entrance(stagger('[data-id="data"] .stat'), buildScene()) },
   tech: { prep: () => entrance(stagger('[data-id="tech"] .col'), countUp()) },
+  demo: { prep: () => pinWaves('#demo-pin') },
   end: { prep: () => { pinWaves('#end-pin'); return entrance(stagger('[data-id="end"] .next-row .chip')); } },
-  hood: { enter: startRace, leave: stopRace },
 };

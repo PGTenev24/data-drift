@@ -1,4 +1,4 @@
-/* ParkIt slides: the backup slide's race. It mirrors activatePayment in src/server/services/sessions.ts:
+/* ParkIt slides: the race on the "under the hood" slide (right after the payment flow). It mirrors activatePayment in src/server/services/sessions.ts:
    two confirmations of one payment arrive (the Stripe webhook and the return from the payment page). The update
    runs only "where status is still PENDING", so the first one changes 1 row and the parking becomes active; the
    second changes 0 rows and adds nothing. Tokens slide under the boxes: both reach "Потвърждение", the first turns
