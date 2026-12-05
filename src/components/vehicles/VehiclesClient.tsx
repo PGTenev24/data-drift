@@ -65,7 +65,8 @@ export function VehiclesClient() {
           {vehicles.map((v) => (
             <li key={v.id}>
               <Card className="flex items-center gap-4 !p-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-surface-2">
+                {/* Иконата е украса: на много тесен екран отстъпва място на номера и името на колата. */}
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-surface-2 max-[399px]:hidden">
                   <Icon name="car" />
                 </span>
                 <div className="min-w-0 flex-1">

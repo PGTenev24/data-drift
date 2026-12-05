@@ -3,7 +3,9 @@
 importScripts('/sw-routes.js');
 const { strategyFor, cacheKeyFor } = SW_ROUTES;
 
-const VERSION = 'v7';
+// Нова версия = нови кешове; старите се трият при активиране. skipWaiting + clients.claim: новият worker поема
+// при следващото отваряне (страниците са само през мрежата, затова няма риск от смесване на версии).
+const VERSION = 'v9';
 const STATIC_CACHE = `pbg-static-${VERSION}`;
 const API_CACHE = `pbg-api-${VERSION}`;
 // Кешът на страници (pbg-pages-*) вече не се ползва; старите версии се трият при активиране.

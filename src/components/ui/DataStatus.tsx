@@ -25,7 +25,8 @@ export function DataStatusChip({
     const look = 'inline-flex min-h-8 items-center rounded-full border border-border px-2.5 text-lg text-muted';
     if (!link) return <span className={`${look} ${className}`}>{officialLabel}</span>;
     return (
-      <Link href="/sources" className={`${look} underline underline-offset-4 ${className}`}>
+      // Видимият чип е нисък, но зоната за докосване е 56 px (невидим слой).
+      <Link href="/sources" className={`${look} relative underline underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] ${className}`}>
         {officialLabel}
       </Link>
     );

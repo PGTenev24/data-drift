@@ -4,7 +4,7 @@
 // пътищата са през path.join, инструментите се пускат като `node <bin.js>`.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -244,4 +244,94 @@ export function findBrowserPath(opts = {}, exists = existsSync) {
 export function stopPlan(pid, platform = process.platform) {
   if (platform === 'win32') return { kind: 'taskkill', cmd: 'taskkill', args: ['/PID', String(pid), '/T', '/F'] };
   return { kind: 'group', pid: -pid };
+}
+
+/**
+ * Къде да се търси cloudflared. Първо CLOUDFLARED (пълен път), после PATH, после обичайните места за инсталиране.
+ * Windows: winget/MSI слага cloudflared в Program Files (x86), но вече отворените терминали не виждат новия PATH
+ * (трябва нов прозорец) — затова пътищата се проверяват и директно. Преносимото cloudflared.exe може да е в
+ * %LOCALAPPDATA%\Programs\cloudflared (без администраторски права).
+ */
+export function cloudflaredCandidates({ platform = process.platform, env = process.env, pathDirs } = {}) {
+  const exe = platform === 'win32' ? 'cloudflared.exe' : 'cloudflared';
+  const join = platform === 'win32' ? path.win32.join : path.posix.join;
+  const sep = platform === 'win32' ? ';' : ':';
+  const out = [];
+  if (env.CLOUDFLARED) out.push(env.CLOUDFLARED);
+  for (const d of pathDirs ?? (env.PATH ?? env.Path ?? '').split(sep)) if (d) out.push(join(d.replace(/^"|"$/g, ''), exe));
+  if (platform === 'win32') {
+    for (const root of [env['ProgramFiles(x86)'], env.ProgramFiles].filter(Boolean)) out.push(join(root, 'cloudflared', exe));
+    if (env.LOCALAPPDATA) {
+      out.push(join(env.LOCALAPPDATA, 'Programs', 'cloudflared', exe));
+      out.push(join(env.LOCALAPPDATA, 'Microsoft', 'WinGet', 'Links', exe));
+    }
+  } else {
+    out.push('/usr/local/bin/cloudflared', '/opt/homebrew/bin/cloudflared', '/usr/bin/cloudflared');
+  }
+  return [...new Set(out)];
+}
+
+/** Съществува ли файлът (не папка — напр. CLOUDFLARED=C:\Tools по погрешка се прескача). */
+function isFile(p) {
+  try {
+    return statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
+export function findCloudflared(opts = {}, exists = isFile) {
+  return cloudflaredCandidates(opts).find((p) => exists(p)) ?? null;
+}
+
+/** Ред с инструкция за инсталиране на cloudflared според системата. */
+export function cloudflaredInstallHint(platform = process.platform) {
+  if (platform === 'win32') {
+    return (
+      '  Windows (PowerShell/CMD):  winget install --id Cloudflare.cloudflared\n' +
+      '  (ако вече е инсталиран: затвори и отвори терминала, или задай пълния път:\n' +
+      '   до cloudflared.exe — PowerShell: $env:CLOUDFLARED="C:\\path\\cloudflared.exe"   CMD: set CLOUDFLARED=C:\\path\\cloudflared.exe)'
+    );
+  }
+  if (platform === 'darwin') return '  macOS:  brew install cloudflared';
+  return '  Arch:   sudo pacman -S cloudflared\n  Debian/Ubuntu и други: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
+}
+
+/** Извлича адреса на Quick Tunnel от изхода на cloudflared (или null). */
+export function parseTunnelUrl(text) {
+  const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i.exec(String(text));
+  return m ? m[0] : null;
+}
+
+/**
+ * Пуска Cloudflare Quick Tunnel към http://localhost:<port> и вика onUrl(адрес) веднъж, щом адресът се появи.
+ * Грешките на cloudflared се показват; при липсваща програма — ясна инструкция. Ctrl+C спира тунела.
+ */
+export function startTunnel(port, onUrl) {
+  const bin = findCloudflared();
+  if (!bin) fail(`Не намирам cloudflared. Инсталирай го:\n${cloudflaredInstallHint()}`);
+  const child = spawn(bin, ['tunnel', '--no-autoupdate', '--url', `http://localhost:${port}`], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+  });
+  child.on('error', (err) => fail(`cloudflared не тръгна (${bin}): ${err.message}`));
+  let shown = false;
+  const watch = (chunk) => {
+    const text = chunk.toString();
+    if (!shown) {
+      const url = parseTunnelUrl(text);
+      if (url) {
+        shown = true;
+        onUrl(url);
+        return;
+      }
+    }
+    // Показваме само грешките на cloudflared, не целия му лог.
+    for (const line of text.split(/\r?\n/)) if (/\bERR\b|error/i.test(line)) process.stderr.write(`${line}\n`);
+  };
+  child.stdout.on('data', watch);
+  child.stderr.on('data', watch);
+  stopWithParent(child);
+  child.on('exit', (code) => process.exit(code ?? 0));
+  return child;
 }

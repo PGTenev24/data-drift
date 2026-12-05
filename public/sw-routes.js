@@ -9,6 +9,10 @@ const SW_ROUTES = (() => {
   // кешира: заявките отиват направо в мрежата, браузърът ги кешира по заглавките на сървъра.
   const MAP_HOST_SUFFIXES = ['openfreemap.org'];
 
+  // Страницата за инсталиране и QR кодът към текущия тунел се менят между пускания — никога не се кешират от SW.
+  // (Самата страница /install е навигация → само мрежа; тук са файловете и записът към нея.)
+  const NEVER_CACHE = ['/install-qr.png', '/install-qr.json', '/.parkit/'];
+
   function isMapHost(hostname) {
     const h = String(hostname).toLowerCase();
     return MAP_HOST_SUFFIXES.some((s) => h === s || h.endsWith('.' + s));
@@ -32,6 +36,7 @@ const SW_ROUTES = (() => {
     if (isMapHost(u.hostname)) return 'bypass';
     if (selfOrigin && u.origin !== selfOrigin) return 'bypass';
     const p = u.pathname;
+    if (NEVER_CACHE.some((n) => p === n || (n.endsWith('/') && p.startsWith(n)))) return 'network-only';
     if (p.startsWith('/api/')) {
       if (FRESH_API.includes(p)) return 'network-first-api';
       if (PUBLIC_API.includes(p)) return 'swr';
@@ -50,7 +55,7 @@ const SW_ROUTES = (() => {
     return u.href;
   }
 
-  return { strategyFor, cacheKeyFor, isMapHost, PUBLIC_API, FRESH_API };
+  return { strategyFor, cacheKeyFor, isMapHost, PUBLIC_API, FRESH_API, NEVER_CACHE };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = SW_ROUTES;

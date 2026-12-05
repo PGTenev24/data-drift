@@ -209,13 +209,15 @@ async function main() {
   }
 
   // Две паркирания, активни в момента — за контрольора и „Активни сега“ в таблото.
+  // И двете остават активни поне 85 минути след зареждането: демото и пълното e2e пускане (×3 трае до ~40 мин)
+  // не бива да зависят от това колко бързо е минало времето. По-рано SMS сесията изтичаше след 25 мин.
   await addSession({
     userId: others.id, vehicle: otherVehicles[0], zone: mainZones[0], method: 'CARD',
     startAt: new Date(now.getTime() - 20 * MINUTE), minutes: 120,
   });
   await addSession({
     userId: others.id, vehicle: otherVehicles[1], zone: mainZones[1], method: 'SMS',
-    startAt: new Date(now.getTime() - 35 * MINUTE), minutes: 60,
+    startAt: new Date(now.getTime() - 35 * MINUTE), minutes: 120,
   });
 
   console.log(`Готово: ${MUNICIPALITIES.length} общини, ${zoneIds.length} зони, ${n} паркирания.`);

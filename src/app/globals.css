@@ -11,7 +11,7 @@
   --border: #cbd5e1;
   --primary: #1749c9;
   --on-primary: #ffffff;
-  --success: #157f3b;
+  --success: #137536;
   --on-success: #ffffff;
   --danger: #b42318;
   --on-danger: #ffffff;
@@ -41,6 +41,78 @@
   color-scheme: dark;
 }
 
+/* Цветови теми: сменят САМО акцента (и при „Висок контраст“ — фона, текста, границите, фокуса).
+   Стойностите са и в src/lib/themes.ts; tests/themes.test.ts проверява, че съвпадат и че контрастът е ≥ AA.
+   Цветовете на зоните (ZONE_COLORS) не са токени и не се менят. Синьото е базата горе (без блок). */
+:root[data-theme='light'][data-accent='green'] { --primary: #166534; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='green'] { --primary: #4ade80; --on-primary: #0b1220; }
+:root[data-theme='light'][data-accent='purple'] { --primary: #6d28d9; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='purple'] { --primary: #c4b5fd; --on-primary: #0b1220; }
+:root[data-theme='light'][data-accent='orange'] { --primary: #9a3412; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='orange'] { --primary: #fdba74; --on-primary: #0b1220; }
+:root[data-theme='light'][data-accent='pink'] { --primary: #be185d; --on-primary: #ffffff; }
+:root[data-theme='dark'][data-accent='pink'] { --primary: #f9a8d4; --on-primary: #0b1220; }
+
+:root[data-theme='light'][data-accent='contrast'] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eeeeee;
+  --text: #000000;
+  --muted: #1a1a1a;
+  --border: #000000;
+  --primary: #000000;
+  --on-primary: #ffffff;
+  --success: #005a1e;
+  --on-success: #ffffff;
+  --danger: #a30000;
+  --on-danger: #ffffff;
+  --warning-bg: #fff3b0;
+  --warning-text: #000000;
+  --focus: #000000;
+}
+:root[data-theme='dark'][data-accent='contrast'] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1a1a1a;
+  --text: #ffffff;
+  --muted: #e6e6e6;
+  --border: #ffffff;
+  --primary: #ffeb3b;
+  --on-primary: #000000;
+  --success: #6dff9a;
+  --on-success: #000000;
+  --danger: #ff9a9a;
+  --on-danger: #000000;
+  --warning-bg: #1f1a00;
+  --warning-text: #ffeb3b;
+  --focus: #ffeb3b;
+}
+:root[data-accent='contrast'] :focus-visible {
+  outline-width: 4px;
+}
+
+/* Цветният кръг в избора на акцент: --sw-l / --sw-d (+ --sw-on-*) идват от themes.ts (инлайн). */
+.accent-swatch {
+  background: var(--sw-l);
+  color: var(--sw-on-l);
+}
+[data-theme='dark'] .accent-swatch {
+  background: var(--sw-d);
+  color: var(--sw-on-d);
+}
+/* „Голям текст“ на телефон: плочките за цвят са една под друга, за да не се реже надписът („Висок контраст“). */
+@media (max-width: 639px) {
+  html[data-text='large'] .accent-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* В една колона: кръгът вляво, надписът до него. */
+  html[data-text='large'] .accent-tile {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -60,10 +132,31 @@
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Височини на лентите — на едно място, за да се смятат точно размерите на картата и долната навигация. */
+:root {
+  --header-h: 57px;
+  --nav-h: calc(64px + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 65px;
+    --nav-h: 0px;
+  }
+}
+/* Телефон на хоризонтално: ниска лента (икона до текста), за да остане място за картата. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  :root {
+    --header-h: 57px;
+    --nav-h: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Базата уважава системния размер на шрифта; „Голям текст“ го увеличава с 25 %. */
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
+  /* Фонът и на самия html: без бял проблясък при отваряне и при „гумено“ превъртане. */
+  background: var(--bg);
 }
 html[data-text='large'] {
   font-size: 125%;
@@ -76,6 +169,30 @@ body {
   font-size: 1.125rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* „Бретон“ и закръглени ъгли при хоризонтално положение. */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Без забавяне и без увеличаване при двойно докосване върху бутони и връзки. */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* Полетата никога не са под 16 px — иначе iOS увеличава страницата при фокус. */
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
 }
 
 :focus-visible {
@@ -103,11 +220,117 @@ body {
 dialog::backdrop {
   background: rgb(15 23 42 / 0.55);
 }
+/* В тъмна тема прозорецът е почти в цвета на страницата → по-тъмен фон зад него, за да се отличава. */
+[data-theme='dark'] dialog::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
 
 /* Картата (MapLibre GL JS). Стиловете на библиотеката се зареждат заедно с нея (само на страниците с карта). */
 .pbg-map {
   background: var(--surface-2);
   font-family: var(--font-sans);
+  /* Влачене и щипване с пръсти работят върху картата, без да превъртат страницата. */
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pbg-map .maplibregl-canvas-container,
+.pbg-map .maplibregl-canvas {
+  touch-action: none !important;
+}
+
+/* Началният екран: карта + панел точно колкото екранът (100dvh), без превъртане на страницата. */
+.home-root {
+  display: flex;
+  flex-direction: column;
+  /* Safari < 15.4 няма dvh и би изхвърлил целия ред → първо vh като резерва. */
+  height: calc(100vh - var(--header-h) - var(--nav-h));
+  height: calc(100dvh - var(--header-h) - var(--nav-h));
+  min-height: 20rem;
+}
+/* Резерва за min-h-dvh / h-dvh на Tailwind (стари браузъри без dvh). */
+.app-root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.home-map {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 12rem;
+}
+/* „Голям текст“: на 360×640 картата отстъпва място на панела, за да се вижда „Паркирай тук“. */
+html[data-text='large'] .home-map {
+  min-height: 9rem;
+}
+.home-aside {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 500px) {
+  .home-root {
+    flex-direction: row;
+  }
+  .home-map {
+    min-height: 0;
+  }
+  .home-aside {
+    flex: 0 0 auto;
+    width: 30rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .home-aside {
+    width: min(26rem, 52%);
+    border-radius: 0;
+    border-top-width: 0;
+    border-left-width: 1px;
+    box-shadow: none;
+  }
+  .sheet-handle {
+    display: none;
+  }
+}
+
+/* Долна навигация (телефон/таблет): икона над текста; на ниско хоризонтално — икона до текста. */
+.app-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1000;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.app-nav-link {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0;
+  text-align: center;
+}
+/* Етикетът е най-малко 16 px и не расте с „Голям текст“ — иначе „Настройки“ не се събира в четвърт от 360 px. */
+.app-nav-label {
+  display: block;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  /* Предпазно: по-дълъг превод се съкращава с „…“, вместо да се реже или да излиза навън (BG/EN се побират на 360 px). */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .app-nav-link {
+    min-height: 56px;
+    flex-direction: row;
+    gap: 0.5rem;
+  }
 }
 .pbg-map .maplibregl-canvas:focus-visible {
   outline: 3px solid var(--primary, #1749c9);
@@ -118,8 +341,15 @@ dialog::backdrop {
   border-radius: 0.5rem;
   font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
 }
+/* Стрелката на изскачащия надпис в цвета на фона (иначе остава бяла в тъмна тема). */
+.pbg-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--surface); }
+.pbg-map .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--surface); }
+.pbg-map .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
+.pbg-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
 
 /* Задължителното авторство: винаги видимо долу вляво, пренася се на втори ред (никога „…“ или орязване). */
 .map-attribution {
@@ -181,7 +411,7 @@ dialog::backdrop {
   max-width: 18rem;
 }
 .map-zone-buttons button {
-  min-height: 3rem;
+  min-height: 3.5rem;
   padding: 0 0.875rem;
   border-radius: 999px;
   font-weight: 700;

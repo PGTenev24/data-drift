@@ -3,15 +3,20 @@
 // (през next/dynamic с ssr: false от LazyMap и ZoneEditor) — глобалният пакет остава без нея.
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map as MapLibreMap, setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
+import { Map as MapLibreMap, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import {
-  BASEMAP_STYLE_URL,
+  basemapStyleUrl,
   buildStyle,
-  EMPTY_BASE_STYLE,
+  emptyBaseStyle,
   localizeLabels,
   MAX_ZOOM,
   MIN_ZOOM,
+  USER_SOURCE,
+  splitZoneFeatures,
+  ZONE_LABELS_SOURCE,
+  ZONES_SOURCE,
   type BuildStyleOptions,
+  type MapFeatureCollection,
 } from '@/lib/map-style';
 import type { Locale } from '@/types/domain';
 import type { LatLng } from '@/types/geo';
@@ -24,18 +29,23 @@ setWorkerUrl(new URL('../../../node_modules/maplibre-gl/dist/maplibre-gl-worker.
 export { MapLibreMap };
 export { Popup } from 'maplibre-gl';
 
-let baseStyle: Promise<StyleSpecification | null> | null = null;
+const baseStyles = new Map<string, Promise<StyleSpecification | null>>();
 
-/** Стилът на OpenFreeMap (веднъж за страницата). null → не може да се свали (офлайн) → само зоните върху сив фон. */
-function loadBaseStyle(): Promise<StyleSpecification | null> {
-  baseStyle ??= fetch(BASEMAP_STYLE_URL, { signal: AbortSignal.timeout(10_000) })
-    .then((r) => (r.ok ? (r.json() as Promise<StyleSpecification>) : null))
-    .catch(() => null)
-    .then((style) => {
-      if (!style) baseStyle = null; // следващото създаване на карта опитва пак
-      return style;
-    });
-  return baseStyle;
+/** Стилът на OpenFreeMap — светъл или тъмен (по веднъж за страницата). null → не може да се свали (офлайн) → само зоните върху сив фон. */
+export function loadBaseStyle(dark: boolean): Promise<StyleSpecification | null> {
+  const url = basemapStyleUrl(dark);
+  let p = baseStyles.get(url);
+  if (!p) {
+    p = fetch(url, { signal: AbortSignal.timeout(10_000) })
+      .then((r) => (r.ok ? (r.json() as Promise<StyleSpecification>) : null))
+      .catch(() => null)
+      .then((style) => {
+        if (!style) baseStyles.delete(url); // следващото създаване на карта опитва пак
+        return style;
+      });
+    baseStyles.set(url, p);
+  }
+  return p;
 }
 
 export interface CreateMapOptions extends Omit<BuildStyleOptions, 'locale'> {
@@ -47,10 +57,13 @@ export interface CreateMapOptions extends Omit<BuildStyleOptions, 'locale'> {
 }
 
 /** Създава картата: само влачене, колелце, щипване и клавиатура — без завъртане и наклон. */
-export async function createMap(o: CreateMapOptions, isCancelled: () => boolean): Promise<{ map: MapLibreMap; baseOk: boolean } | null> {
-  const base = await loadBaseStyle();
+export async function createMap(
+  o: CreateMapOptions,
+  isCancelled: () => boolean,
+): Promise<{ map: MapLibreMap; baseOk: boolean; styleReady: Promise<void> } | null> {
+  const base = await loadBaseStyle(o.dark);
   if (isCancelled()) return null;
-  const style = buildStyle(base ?? EMPTY_BASE_STYLE, o);
+  const style = buildStyle(base ?? emptyBaseStyle(o.dark), o);
   const map = new MapLibreMap({
     container: o.container,
     style,
@@ -67,10 +80,64 @@ export async function createMap(o: CreateMapOptions, isCancelled: () => boolean)
     attributionControl: false,
     fadeDuration: 120,
   });
+  // Готова за работа = стилът и нашите слоеве са заредени (style.load). Събитието load чака и всички плочки от мрежата:
+  // на бавен интернет или слаб телефон това са секунди, през които зоните вече могат да се избират.
+  // Чакаме и източника на зоните (GeoJSON, обработва се локално): без него кликът по зона още не намира нищо.
+  const styleReady = new Promise<void>((resolve) => {
+    const zonesReady = () => !map.getSource(ZONES_SOURCE) || map.isSourceLoaded(ZONES_SOURCE);
+    map.once('style.load', () => {
+      if (zonesReady()) return resolve();
+      const onData = () => {
+        if (!zonesReady()) return;
+        map.off('sourcedata', onData);
+        resolve();
+      };
+      map.on('sourcedata', onData);
+    });
+  });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   map.getCanvas().setAttribute('aria-label', o.ariaLabel);
-  return { map, baseOk: !!base };
+  return { map, baseOk: !!base, styleReady };
+}
+
+/**
+ * Смяна на подложката (светла ↔ тъмна) на живата карта: целият стил се прави наново с `buildStyle`
+ * (зоните, български надписи, избраната зона), после се връща „Ти си тук“. false → стилът не се свали (офлайн) — картата остава както е.
+ */
+export async function swapBasemap(
+  map: MapLibreMap,
+  options: () => Omit<CreateMapOptions, 'container' | 'center' | 'zoom' | 'ariaLabel'>,
+  isCancelled: () => boolean,
+  onLoaded: () => void,
+): Promise<boolean> {
+  const dark = options().dark;
+  const base = await loadBaseStyle(dark);
+  if (isCancelled()) return false;
+  // Опциите се четат СЛЕД свалянето на стила: избрана зона, език и зони, сменени междувременно, не се губят.
+  // Офлайн → празната подложка в правилния цвят (както при създаването), вместо картата да остане в старата тема.
+  map.once('style.load', onLoaded);
+  try {
+    map.setStyle(buildStyle(base ?? emptyBaseStyle(dark), options()), { diff: false });
+  } catch {
+    // Стилът не се прие → картата остава със стария; ефектите не бива да останат „на пауза“ завинаги.
+    map.off('style.load', onLoaded);
+    onLoaded();
+    return false;
+  }
+  return !!base;
+}
+
+/** Слага данните за „Ти си тук“ (след смяна на стила източникът е нов и празен). */
+export function setUserData(map: MapLibreMap, data: unknown) {
+  (map.getSource(USER_SOURCE) as GeoJSONSource | undefined)?.setData(data as never);
+}
+
+/** Нови данни за зоните: полигоните и надписите отиват в двата им източника. */
+export function setZonesData(map: MapLibreMap, fc: MapFeatureCollection) {
+  const { zones, labels } = splitZoneFeatures(fc);
+  (map.getSource(ZONES_SOURCE) as GeoJSONSource | undefined)?.setData(zones as never);
+  (map.getSource(ZONE_LABELS_SOURCE) as GeoJSONSource | undefined)?.setData(labels as never);
 }
 
 /** Смяна на езика на надписите на живата карта (без да се пресъздава). */

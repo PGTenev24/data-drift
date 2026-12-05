@@ -173,10 +173,10 @@ export function HomeClient({ top }: { top?: ReactNode }) {
         noMap
           ? // Без карта: на телефон обикновена колона, която се превърта (съобщение, картинка, панел, списък).
             'flex flex-col gap-4 pt-4 lg:h-[calc(100dvh-4rem)] lg:flex-row lg:gap-0 lg:pt-0'
-          : 'flex h-[calc(100dvh-8rem-1px-env(safe-area-inset-bottom))] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row'
+          : 'home-root'
       }
     >
-      <div className={noMap ? 'max-lg:contents lg:relative lg:min-h-[14rem] lg:flex-1' : 'relative min-h-[14rem] flex-1'}>
+      <div className={noMap ? 'max-lg:contents lg:relative lg:min-h-[14rem] lg:flex-1' : 'home-map'}>
         {zones ? (
           <LazyMap
             zones={zones}
@@ -207,13 +207,13 @@ export function HomeClient({ top }: { top?: ReactNode }) {
 
       <aside
         aria-label={t('zone.details')}
-        className={`no-print z-[600] flex flex-col gap-4 overflow-y-auto bg-surface p-5 lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-[32rem] ${
+        className={`no-print z-[600] flex flex-col gap-3 bg-surface p-4 lg:mt-0 lg:max-h-none lg:w-[30rem] lg:rounded-none lg:border-l lg:border-t-0 lg:p-5 lg:shadow-none lg:gap-4 xl:w-[32rem] ${
           noMap
-            ? 'max-lg:order-3 max-lg:mx-4 max-lg:rounded-2xl max-lg:border max-lg:border-border'
-            : 'max-h-[62%] rounded-t-3xl border-t border-border shadow-[0_-8px_24px_rgb(0_0_0/0.12)]'
+            ? 'max-lg:order-3 max-lg:mx-4 max-lg:rounded-2xl max-lg:border max-lg:border-border lg:overflow-y-auto'
+            : 'home-aside rounded-t-3xl border-t border-border shadow-[0_-8px_24px_rgb(0_0_0/0.12)]'
         }`}
       >
-        {noMap ? null : <div aria-hidden className="mx-auto -mt-2 h-1.5 w-12 shrink-0 rounded-full bg-border lg:hidden" />}
+        {noMap ? null : <div aria-hidden className="sheet-handle mx-auto -mt-1 h-1.5 w-12 shrink-0 rounded-full bg-border lg:hidden" />}
         {top}
         {offline ? <Alert tone="warning">{t('offline.banner')}</Alert> : null}
         {zonesError ? (

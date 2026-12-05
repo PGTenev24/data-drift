@@ -172,8 +172,7 @@ export default function ZoneDrawMap({ polygon, color, others, center, zoom, draw
           };
           setReady(true);
         };
-        if (map.loaded()) start();
-        else map.once('load', start);
+        void created.styleReady.then(start);
       })
       .catch(unavailable);
 

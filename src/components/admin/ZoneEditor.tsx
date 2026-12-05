@@ -16,6 +16,7 @@ import { useMapCapability } from '@/components/map/useMapCapability';
 import { ZoneBoundaryInput } from './ZoneBoundaryInput';
 import { ZoneBadge } from '@/components/ui/ZoneBadge';
 import { reloadZones } from '@/hooks/useZones';
+import { useResolvedTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n/client';
 import { STEP_CHOICES, ZONE_COLOR_KEYS } from '@/lib/constants';
 import { formatMinutes } from '@/lib/session';
@@ -162,6 +163,7 @@ function ZoneFormView({
   zoom: number;
 }) {
   const { t, locale } = useI18n();
+  const theme = useResolvedTheme();
   const router = useRouter();
   const colorGroupId = useId();
 
@@ -279,6 +281,8 @@ function ZoneFormView({
               ) : (
                 <MapErrorBoundary fallback={null} onError={() => setMapFailed(true)}>
                   <ZoneDrawMap
+                    // Светла ↔ тъмна подложка: картата се прави наново (слоевете на terra-draw не оцеляват смяна на стила).
+                    key={theme}
                     polygon={form.polygon}
                     color={form.color}
                     others={others}

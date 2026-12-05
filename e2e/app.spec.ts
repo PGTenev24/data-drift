@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectConsoleErrors, loginAs } from './helpers';
+import { collectConsoleErrors, loginAs, api } from './helpers';
 
 type Payment = { id: string; status: string };
 type HistoryItem = { id: string; payments?: Payment[] };
@@ -14,7 +14,7 @@ test('История → разписка за печат', async ({ page }, inf
   await page.screenshot({ path: info.outputPath('history.png'), fullPage: true });
 
   // Първото платено паркиране от историята (бисквитките са общи със страницата).
-  const res = await page.request.get('/api/sessions?limit=20');
+  const res = await api(page).get('/api/sessions?limit=20');
   const { items } = (await res.json()) as { items: HistoryItem[] };
   const paid = items
     .flatMap((s) => s.payments ?? [])
@@ -29,7 +29,7 @@ test('История → разписка за печат', async ({ page }, inf
   await page.screenshot({ path: info.outputPath('receipt.png'), fullPage: true });
 
   // Чужда разписка не се показва.
-  const other = await page.request.get('/api/payments/no-such-payment/receipt');
+  const other = await api(page).get('/api/payments/no-such-payment/receipt');
   expect(other.status()).toBe(404);
   expect(errors).toEqual([]);
 });
@@ -44,7 +44,8 @@ test('Админ: табло и зони', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('admin-dashboard.png'), fullPage: true });
 
   await page.goto('/admin/zones');
-  await expect(page.getByText('Синя зона').first()).toBeVisible();
+  // На телефон списъкът е с карти, на широк екран — таблица; в DOM са и двете, затова се гледа видимото.
+  await expect(page.getByText('Синя зона').filter({ visible: true }).first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('admin-zones.png'), fullPage: true });
 
   await page.goto('/admin/zones/new');
@@ -58,7 +59,7 @@ test('Шофьор няма достъп до админ и контрол', asy
   await expect(page).not.toHaveURL(/\/admin/);
   await page.goto('/inspector');
   await expect(page).not.toHaveURL(/\/inspector/);
-  expect((await page.request.get('/api/admin/stats')).status()).toBe(403);
+  expect((await api(page).get('/api/admin/stats')).status()).toBe(403);
 });
 
 test('Контрольор: платено, SMS и неплатено', async ({ page }, info) => {
@@ -108,8 +109,8 @@ test('Настройки: голям текст, тъмна тема и англ
 });
 
 test('Приложението може да се инсталира (manifest, иконки, service worker)', async ({ request }) => {
-  const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest.name).toBe('Паркни');
+  const manifest = await (await api(request).get('/manifest.webmanifest')).json();
+  expect(manifest.name).toBe('ParkIt');
   expect(manifest.display).toBe('standalone');
   expect(manifest.start_url).toBe('/');
   const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);
@@ -117,7 +118,7 @@ test('Приложението може да се инсталира (manifest, 
   expect(manifest.icons.some((i: { purpose?: string }) => i.purpose?.includes('maskable'))).toBe(true);
 
   for (const path of ['/sw.js', '/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/favicon.ico']) {
-    expect((await request.get(path)).status(), path).toBe(200);
+    expect((await api(request).get(path)).status(), path).toBe(200);
   }
 });
 

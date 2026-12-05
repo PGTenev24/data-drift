@@ -42,7 +42,7 @@ if (!Number.isInteger(pid) || !alive(pid)) {
 }
 if (!isOurServer(pid)) {
   rmSync(PID_FILE, { force: true });
-  log.warn(`PID ${pid} вече не е сървърът на Паркни — не го пипам. Изтрих остарелия .next/launch.pid.`);
+  log.warn(`PID ${pid} вече не е сървърът на ParkIt — не го пипам. Изтрих остарелия .next/launch.pid.`);
   process.exit(0);
 }
 

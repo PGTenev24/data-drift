@@ -71,8 +71,8 @@ function ReceiptDocument({ r }: { r: ReceiptDTO }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <article className="rounded-2xl border border-border bg-white p-6 text-black shadow-sm sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-black pb-4">
+      <article className="rounded-2xl border border-border bg-surface p-6 text-text shadow-sm print:bg-white print:text-black sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-text pb-4 print:border-black">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{t('receipt.title')}</h1>
             <p className="mt-1 text-lg font-semibold">{t('app.name')}</p>
@@ -80,7 +80,7 @@ function ReceiptDocument({ r }: { r: ReceiptDTO }) {
           {r.isDemo ? <DemoChip label={t('common.demo')} /> : null}
         </header>
 
-        <dl className="mt-4 divide-y divide-neutral-300 text-lg">
+        <dl className="mt-4 divide-y divide-border text-lg print:divide-neutral-300">
           <Row label={t('receipt.number')} value={<span className="font-bold tabular">{r.receiptNo}</span>} />
           <Row label={t('receipt.issued')} value={<span className="tabular">{formatDateTime(r.issuedAt, locale)}</span>} />
           <Row
@@ -131,7 +131,7 @@ function ReceiptDocument({ r }: { r: ReceiptDTO }) {
           />
         </dl>
 
-        <footer className="mt-6 space-y-1 border-t-2 border-black pt-4 text-lg">
+        <footer className="mt-6 space-y-1 border-t-2 border-text pt-4 text-lg print:border-black">
           <p className="font-semibold">{t('receipt.notInvoice')}</p>
           {!r.verified ? <p>{t('receipt.smsNote')}</p> : null}
           {r.isDemo ? <p>{t('receipt.demoNote')}</p> : null}
@@ -153,7 +153,7 @@ function ReceiptDocument({ r }: { r: ReceiptDTO }) {
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-      <dt className="text-neutral-600">{label}</dt>
+      <dt className="text-muted print:text-neutral-600">{label}</dt>
       <dd className="min-w-0">{value}</dd>
     </div>
   );

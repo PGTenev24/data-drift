@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectConsoleErrors, loginAs } from './helpers';
+import { collectConsoleErrors, loginAs, api } from './helpers';
 
 test('вход → демо локация → паркирай → плати → таймер → удължи → прекрати', async ({ page }, info) => {
   const errors = collectConsoleErrors(page);
@@ -11,11 +11,11 @@ test('вход → демо локация → паркирай → плати �
 
   // Помнената кола е избрана; избираме 1 час.
   await page.getByText('1 ч', { exact: true }).click();
-  await expect(page.getByText(/Ще платиш 1,00\s€ за 1\sч в Синя зона – Подзона \d+, Бургас\./)).toBeVisible();
+  await expect(page.getByText(/Ще платиш 1,02\s€ за 1\sч в Синя зона – Подзона 4, София\./)).toBeVisible();
   await expect(page.getByText('ДЕМО плащане — не се теглят пари')).toBeVisible();
   await page.screenshot({ path: info.outputPath('1-park.png'), fullPage: true });
 
-  await page.getByRole('button', { name: 'Плати 1,00 €' }).click();
+  await page.getByRole('button', { name: 'Плати 1,02 €' }).click();
   await expect(page).toHaveURL(/\/session\/.+paid=1/);
   await expect(page.getByText('Плащането мина!')).toBeVisible();
   const timer = page.getByRole('timer');
@@ -23,10 +23,10 @@ test('вход → демо локация → паркирай → плати �
   await page.screenshot({ path: info.outputPath('2-session.png'), fullPage: true });
 
   const before = await page.getByText(/^Платено до \d\d:\d\d$/).textContent();
-  // Стъпката в Бургас е 1 ч (1,00 €) → таймерът минава към 2 ч.
+  // Стъпката в София е 30 мин (0,51 €) → таймерът минава към 1 ч 30 мин.
   await page.getByRole('button', { name: /^Удължи с .+ · \d,\d\d\s€$/ }).click();
   await expect(page.getByText(/^Удължено до \d\d:\d\d$/)).toBeVisible();
-  await expect(timer).toHaveText(/^(1:[5]\d:\d\d|2:00:00)$/);
+  await expect(timer).toHaveText(/^(1:2\d:\d\d|1:30:00)$/);
   const after = await page.getByText(/^Платено до \d\d:\d\d$/).textContent();
   expect(after).not.toBe(before);
 
@@ -47,7 +47,7 @@ test('вход → демо локация → паркирай → плати �
 test('SMS зона (Варна, Зелена, демо): линкът е попълнен, не се отваря сам и плащането може да се отмени', async ({ page, request }) => {
   const errors = collectConsoleErrors(page);
   await loginAs(page, 'Шофьор');
-  const { zones } = await (await request.get('/api/zones?municipality=varna')).json();
+  const { zones } = await (await api(request).get('/api/zones?municipality=varna')).json();
   const green = zones.find((z: { color: string }) => z.color === 'green');
 
   await page.goto(`/park/${green.id}?src=MANUAL`);

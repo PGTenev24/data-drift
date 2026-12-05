@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react';
 import type { ReactNode } from 'react';
 import { clearPrivateCaches } from '@/client/offline';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { InstallButton } from '@/components/platform/install';
 import { useI18n } from '@/i18n/client';
 import type { MessageKey } from '@/i18n';
 import type { SessionUser } from '@/types/domain';
@@ -42,7 +43,7 @@ function Logo() {
   return (
     <svg aria-hidden viewBox="0 0 512 512" className="h-11 w-11 shrink-0" focusable="false">
       <rect width="512" height="512" rx="112" fill="var(--color-primary, #1749c9)" />
-      <path d="M256 456C256 456 128 318 128 226a128 128 0 0 1 256 0c0 92-128 230-128 230Z" fill="#fff" />
+      <path d="M256 456C256 456 128 318 128 226a128 128 0 0 1 256 0c0 92-128 230-128 230Z" fill="var(--color-on-primary, #fff)" />
       <path
         d="M226 300V158h38a38 38 0 0 1 0 76h-38"
         fill="none"
@@ -73,7 +74,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
   if (bare) return <main id="main">{children}</main>;
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="app-root flex flex-col">
       <a
         href="#main"
         className="sr-only z-[2000] rounded-xl bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -81,8 +82,8 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
         {t('nav.skip')}
       </a>
       <header className="no-print sticky top-0 z-[1000] border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-[calc(4rem-1px)] max-w-[90rem] items-center gap-2 px-4 sm:gap-4">
-          <Link href="/" className="flex min-h-12 items-center gap-2 rounded-xl text-xl font-bold">
+        <div className="mx-auto flex h-[calc(var(--header-h)-1px)] max-w-[90rem] items-center gap-2 px-4 sm:gap-4">
+          <Link href="/" className="flex min-h-[56px] items-center gap-2 rounded-xl text-xl font-bold">
             <Logo />
             <span>{t('app.name')}</span>
           </Link>
@@ -95,7 +96,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
                     <Link
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium ${
+                      className={`flex min-h-[56px] items-center gap-2 rounded-xl px-3 font-medium ${
                         active ? 'bg-surface-2 text-primary' : 'text-text hover:bg-surface-2'
                       }`}
                     >
@@ -108,13 +109,15 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            {/* Скрива се сам, ако приложението вече е инсталирано. */}
+            <InstallButton compact />
             {user ? (
               <>
                 <span className="hidden max-w-48 truncate text-lg text-muted md:inline">{user.name}</span>
                 <button
                   type="button"
                   onClick={() => void clearPrivateCaches().finally(() => signOut({ redirectTo: '/' }))}
-                  className="flex min-h-14 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
+                  className="flex min-h-[56px] items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-2"
                 >
                   <Icon name="logout" size={20} />
                   <span className="hidden sm:inline">{t('nav.logout')}</span>
@@ -124,7 +127,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
             ) : (
               <Link
                 href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="flex min-h-14 items-center gap-2 rounded-xl bg-surface-2 px-4 font-semibold text-primary"
+                className="flex min-h-[56px] items-center gap-2 rounded-xl bg-surface-2 px-3 font-semibold text-primary sm:px-4"
               >
                 <Icon name="login" size={20} />
                 {t('nav.login')}
@@ -140,18 +143,18 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
 
       {/* Обикновен долен колонтитул след <main> (не е фиксиран, затова не покрива авторството на картата).
           Отстъпът за долната навигация на телефона е тук, а не в <main>. */}
-      <footer className="no-print border-t border-border bg-surface pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 py-2 text-lg text-muted">
+      <footer className="no-print border-t border-border bg-surface pb-[var(--nav-h)]">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-x-6 px-4 py-1 text-lg text-muted">
           <span>{t('footer.copyright')}</span>
           <nav aria-label={t('footer.label')}>
             <ul className="flex flex-wrap gap-x-5">
               <li>
-                <Link href="/legal" className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4">
+                <Link href="/legal" className="inline-flex min-h-14 items-center rounded-lg underline underline-offset-4">
                   {t('footer.legal')}
                 </Link>
               </li>
               <li>
-                <Link href="/sources" className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4">
+                <Link href="/sources" className="inline-flex min-h-14 items-center rounded-lg underline underline-offset-4">
                   {t('footer.sources')}
                 </Link>
               </li>
@@ -162,7 +165,7 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
 
       <nav
         aria-label={t('nav.main')}
-        className="no-print safe-bottom fixed inset-x-0 bottom-0 z-[1000] border-t border-border bg-surface lg:hidden"
+        className="app-nav no-print border-t border-border bg-surface lg:hidden"
       >
         <ul className="flex">
           {bottom.map((item) => {
@@ -172,12 +175,10 @@ export function AppShell({ user, children }: { user: ShellUser | null; children:
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-center text-lg font-semibold leading-tight [overflow-wrap:anywhere] hyphens-auto ${
-                    active ? 'text-primary' : 'text-muted'
-                  }`}
+                  className={`app-nav-link ${active ? 'text-primary' : 'text-muted'}`}
                 >
                   <Icon name={item.icon} size={26} />
-                  <span className="block max-w-full min-w-0">{t(item.label)}</span>
+                  <span className="app-nav-label">{t(item.label)}</span>
                 </Link>
               </li>
             );

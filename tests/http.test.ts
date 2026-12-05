@@ -13,6 +13,24 @@ describe('rateLimit', () => {
     expect(() => rateLimit('t:basic', 2, 60_000)).toThrow('RATE_LIMITED');
   });
 
+  it('RATE_LIMIT_SCALE multiplies the limit (e2e only); invalid values fall back to 1', () => {
+    const prev = process.env.RATE_LIMIT_SCALE;
+    try {
+      process.env.RATE_LIMIT_SCALE = '3';
+      for (let i = 0; i < 6; i++) rateLimit('t:scaled', 2, 60_000);
+      expect(() => rateLimit('t:scaled', 2, 60_000)).toThrow('RATE_LIMITED');
+      for (const bad of ['0', '-5', '1.5', 'abc', '1000', '']) {
+        process.env.RATE_LIMIT_SCALE = bad;
+        const key = `t:bad-${bad}`;
+        rateLimit(key, 1, 60_000);
+        expect(() => rateLimit(key, 1, 60_000)).toThrow('RATE_LIMITED');
+      }
+    } finally {
+      if (prev === undefined) delete process.env.RATE_LIMIT_SCALE;
+      else process.env.RATE_LIMIT_SCALE = prev;
+    }
+  });
+
   it('keeps separate counters for separate keys', () => {
     rateLimit('t:one', 1, 60_000);
     expect(() => rateLimit('t:two', 1, 60_000)).not.toThrow();

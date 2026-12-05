@@ -167,8 +167,42 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
   const duration = option ? formatMinutes(option.minutes, locale) : '';
   const amount = option ? formatMoney(option.amountCents, locale) : '';
 
+  // Колата е помнена от предишния път, затова е под времето: първо се вижда изборът на време.
+  const vehicleCard = (
+    <Card className="flex flex-col gap-4">
+      {vehicles.length === 0 ? (
+        <>
+          <h2 className="text-xl font-bold">{t('park.addPlate')}</h2>
+          <AddVehicleForm
+            compact
+            onAdded={(v) => {
+              setVehicles([v]);
+              setVehicleId(v.id);
+            }}
+          />
+        </>
+      ) : vehicles.length === 1 ? (
+        <p className="flex items-center justify-between gap-3">
+          <span className="font-semibold">{t('park.vehicle')}</span>
+          <span className="text-xl font-bold tabular">
+            {vehicles[0].plateDisplay}
+            {vehicles[0].nickname ? <span className="ml-2 text-lg font-normal text-muted">{vehicles[0].nickname}</span> : null}
+          </span>
+        </p>
+      ) : (
+        <ChoiceGroup
+          label={t('park.vehicle')}
+          columns="stack2"
+          value={vehicleId}
+          onChange={setVehicleId}
+          options={vehicles.map((v) => ({ value: v.id, label: v.plateDisplay, sub: v.nickname ?? undefined }))}
+        />
+      )}
+    </Card>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <div className="flex flex-wrap items-center gap-2">
         <ZoneBadge color={zone.color} name={name} size="lg" />
         <span className="text-xl font-semibold">{city}</span>
@@ -183,36 +217,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
         </Alert>
       ) : null}
 
-      {/* 1. Кола */}
-      <Card className="flex flex-col gap-4">
-        {vehicles.length === 0 ? (
-          <>
-            <h2 className="text-xl font-bold">{t('park.addPlate')}</h2>
-            <AddVehicleForm
-              compact
-              onAdded={(v) => {
-                setVehicles([v]);
-                setVehicleId(v.id);
-              }}
-            />
-          </>
-        ) : vehicles.length === 1 ? (
-          <p className="flex items-center justify-between gap-3">
-            <span className="font-semibold">{t('park.vehicle')}</span>
-            <span className="text-xl font-bold tabular">
-              {vehicles[0].plateDisplay}
-              {vehicles[0].nickname ? <span className="ml-2 text-lg font-normal text-muted">{vehicles[0].nickname}</span> : null}
-            </span>
-          </p>
-        ) : (
-          <ChoiceGroup
-            label={t('park.vehicle')}
-            value={vehicleId}
-            onChange={setVehicleId}
-            options={vehicles.map((v) => ({ value: v.id, label: v.plateDisplay, sub: v.nickname ?? undefined }))}
-          />
-        )}
-      </Card>
+      {vehicles.length === 0 ? vehicleCard : null}
 
       {existing ? (
         <Alert
@@ -226,18 +231,6 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
         <>
           {/* 2. Метод (само ако са два) и време */}
           <Card className="flex flex-col gap-5">
-            {methods.length > 1 ? (
-              <ChoiceGroup
-                label={t('park.method')}
-                value={method}
-                onChange={(m) => {
-                  setMethod(m);
-                  setOptions(null);
-                }}
-                options={methods.map((m) => ({ value: m, label: m === 'CARD' ? t('zone.methodCard') : t('zone.methodSms') }))}
-              />
-            ) : null}
-
             {options === null ? (
               <Loading label={t('common.loading')} />
             ) : method === 'SMS' ? (
@@ -252,7 +245,7 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
                 label={t('park.duration')}
                 value={minutes}
                 onChange={setMinutes}
-                columns={options.filter((o) => o.allowed).length > 2 ? 3 : 2}
+                columns={[1, 2, 4].includes(options.filter((o) => o.allowed).length) ? 2 : 3}
                 options={options
                   .filter((o) => o.allowed)
                   .map((o) => ({
@@ -262,12 +255,26 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
                   }))}
               />
             )}
+            {methods.length > 1 ? (
+              <ChoiceGroup
+                label={t('park.method')}
+                value={method}
+                onChange={(m) => {
+                  setMethod(m);
+                  setOptions(null);
+                }}
+                options={methods.map((m) => ({ value: m, label: m === 'CARD' ? t('zone.methodCard') : t('zone.methodSms') }))}
+              />
+            ) : null}
+
             {hiddenByPaidHours && zone.status.paidUntil ? (
               <p className="text-lg text-muted">
                 {t('park.paidUntilHint', { time: formatTime(zone.status.paidUntil, locale) })}
               </p>
             ) : null}
           </Card>
+
+          {vehicles.length > 0 ? vehicleCard : null}
 
           {/* 3. Обобщение + плащане */}
           {option && method ? (
@@ -297,26 +304,32 @@ export function ParkClient({ zoneId }: { zoneId: string }) {
                   {t(error.messageKey)}
                 </Alert>
               ) : null}
-
-              <div className="flex flex-col-reverse gap-3 sm:flex-row">
-                <ButtonLink href="/" variant="secondary" className="sm:w-48">
-                  {t('common.cancel')}
-                </ButtonLink>
-                <Button
-                  size="lg"
-                  variant="success"
-                  block
-                  icon={method === 'SMS' ? 'sms' : 'card'}
-                  loading={paying}
-                  onClick={() => void pay()}
-                >
-                  {paying ? t('park.paying') : method === 'SMS' ? t('park.sendSms') : t('park.pay', { amount })}
-                </Button>
-              </div>
             </section>
+          ) : null}
+
+          {/* Лентата с плащането залепва над долната навигация: „Плати“ се вижда без превъртане. */}
+          {option && method ? (
+            <div className="sticky bottom-[var(--nav-h)] z-20 -mx-4 flex gap-3 border-t border-border bg-surface px-4 py-3 shadow-[0_-6px_16px_rgb(0_0_0/0.1)] sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+              <ButtonLink href="/" variant="secondary" size="lg" className="shrink-0 !px-4 lg:w-48">
+                {t('common.cancel')}
+              </ButtonLink>
+              <Button
+                size="lg"
+                variant="success"
+                block
+                className="min-w-0 flex-1"
+                icon={method === 'SMS' ? 'sms' : 'card'}
+                loading={paying}
+                onClick={() => void pay()}
+              >
+                {paying ? t('park.paying') : method === 'SMS' ? t('park.sendSms') : t('park.pay', { amount })}
+              </Button>
+            </div>
           ) : null}
         </>
       ) : null}
+
+      {vehicles.length > 0 && !(zone.status.paidNow && vehicle && !existing) ? vehicleCard : null}
 
       {!zone.status.paidNow ? (
         <Link href="/" className="self-start font-semibold text-primary underline underline-offset-4">

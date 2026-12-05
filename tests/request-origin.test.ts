@@ -9,7 +9,7 @@ const local = { appUrl: null, trustProxy: false };
 describe('originFrom (адрес за връщане от Stripe)', () => {
   it('APP_URL wins over every header', () => {
     const r = req({ host: 'evil.example', 'x-forwarded-host': 'evil.example', 'x-forwarded-proto': 'http' });
-    expect(originFrom(r, { appUrl: 'https://parkiraibg.example', trustProxy: true })).toBe('https://parkiraibg.example');
+    expect(originFrom(r, { appUrl: 'https://parkit.example', trustProxy: true })).toBe('https://parkit.example');
   });
 
   it('without a trusted proxy x-forwarded-host is ignored', () => {

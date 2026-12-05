@@ -1,0 +1,86 @@
+/* ParkIt — defence slides. Base layer: tokens, the fixed stage, type scale and shared pieces.
+   Layout concept: a fixed 1280×720 stage; copy on the left, a framed "window into the product" on the right. */
+
+/* Tokens: three cool neutrals, one ink, the app's own blue as the only accent ramp (#1749c9 = --primary in
+   src/app/globals.css). Zone colours are data colours from ZONE_COLORS in src/lib/constants.ts. One light look on
+   purpose (the slides are projected), so there is no dark variant. */
+:root {
+  --page: #dde3ec;
+  --stone: #edf1f7;
+  --paper: #fafbfd;
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #1749c9;
+  --hi: #7cb0ff;
+  --accent-dk: #0e2f86;
+  --window: #0a0a0f;
+  --zone-blue: #1d4ed8;
+  --zone-green: #15803d;
+  --ok: #157f3b;
+  --warn: #a15c07;
+  --bad: #b42318;
+  --shadow: 8px 8px 0 rgba(15, 23, 42, .18);
+  --shadow-sm: 4px 4px 0 rgba(15, 23, 42, .18);
+  --display: 'Unbounded', 'Arial Black', sans-serif;
+  --body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  color-scheme: light;
+}
+
+/* Reset and the letterbox around the stage. */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--page); color: var(--ink); font-family: var(--body); overflow: hidden; }
+
+/* Fixed 1280×720 stage, scaled to fit any screen (engine.js sets --s). Hidden until fonts and images are ready. */
+#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--stone); flex: none;
+  transform: scale(var(--s, 1)); opacity: 0; transition: opacity .4s; }
+#stage.ready { opacity: 1; }
+.slide { position: absolute; inset: 0; visibility: hidden; background: var(--stone); }
+.slide.on { visibility: visible; }
+
+/* Type scale: kicker 16, headline 46 (Unbounded is wide, so 46 keeps Bulgarian words on one line), lead 26, note 18. */
+.copy { position: absolute; left: 64px; top: 96px; width: 520px; }
+.copy.wide { width: 1100px; }
+.kicker { font: 700 16px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-dk); margin-bottom: 18px; }
+.headline { font: 700 46px/1.08 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+.lead { font: 400 26px/1.38 var(--body); color: var(--muted); margin-top: 22px; max-width: 26ch; text-wrap: balance; }
+.note { position: absolute; left: 64px; bottom: 40px; max-width: 520px; font: 500 18px/1.3 var(--body); color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* The framed window on the right: the product's own world (map, phone, data). */
+.window { position: absolute; right: 64px; top: 84px; width: 600px; height: 552px; border: 4px solid var(--ink);
+  border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; background: var(--paper); }
+.window canvas { display: block; width: 100%; height: 100%; }
+
+/* Chips: hard border, hard shadow; the accent chip is the one call to action on a slide. */
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 3px solid var(--ink);
+  border-radius: 12px; background: var(--paper); box-shadow: var(--shadow-sm); font: 700 20px/1.1 var(--body); }
+.chip.accent { background: var(--accent); color: #fff; }
+.dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid var(--ink); }
+.dot.blue { background: var(--zone-blue); }
+.dot.green { background: var(--zone-green); }
+
+/* Status card that sits over a map window and says what the app decides. */
+.status { position: absolute; left: 22px; right: 22px; bottom: 22px; padding: 14px 18px; border: 3px solid var(--ink);
+  border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-sm); font: 700 23px/1.2 var(--body); }
+.status small { display: block; font: 500 17px/1.3 var(--body); color: var(--muted); margin-top: 4px; }
+.status .tag { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; vertical-align: 2px; }
+
+/* Brand mark (logo + name) and the chip in the bottom-left corner of the opening slides. */
+.brand { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 14px; font: 700 28px/1 var(--display); }
+.brand img { width: 48px; height: 48px; }
+.corner-chip { position: absolute; left: 64px; bottom: 56px; }
+
+/* Progress dashes, bottom right: one per slide, filled up to the current one. */
+#progress { position: absolute; right: 40px; bottom: 26px; display: flex; gap: 6px; z-index: 50; }
+#progress i { width: 22px; height: 5px; border-radius: 3px; background: rgba(15, 23, 42, .18); }
+#progress i.on { background: var(--accent); }
+
+/* Themed transition helper: the GPS "ping" ring that grows from the dot (engine.js). */
+.ping-ring { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  border: 6px solid var(--accent); z-index: 40; pointer-events: none; }
+
+/* Full-bleed map canvas behind the opening slides; the fade keeps the left side calm for the title text. */
+.map-bg { position: absolute; inset: 0; width: 1280px; height: 720px; }
+.map-fade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--stone) 0, var(--stone) 38%, rgba(237, 241, 247, .86) 52%, rgba(237, 241, 247, 0) 74%); }

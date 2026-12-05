@@ -67,6 +67,10 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
             type="email"
             autoComplete="email"
             inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -75,6 +79,7 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
             label={t('auth.password')}
             type="password"
             autoComplete="current-password"
+            enterKeyHint="go"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -89,7 +94,7 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
           </Button>
           <p className="text-center">
             {t('auth.noAccount')}{' '}
-            <Link href="/register" className="font-semibold text-primary underline underline-offset-4">
+            <Link href="/register" className="inline-flex min-h-14 items-center font-semibold text-primary underline underline-offset-4">
               {t('auth.registerLink')}
             </Link>
           </p>
@@ -155,12 +160,16 @@ export function RegisterForm() {
   return (
     <Card>
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-        <Field label={t('auth.name')} autoComplete="name" required value={form.name} onChange={set('name')} error={errors.name} />
+        <Field label={t('auth.name')} autoComplete="name" autoCapitalize="words" enterKeyHint="next" required value={form.name} onChange={set('name')} error={errors.name} />
         <Field
           label={t('auth.email')}
           type="email"
           inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           required
           value={form.email}
           onChange={set('email')}
@@ -170,6 +179,7 @@ export function RegisterForm() {
           label={t('auth.password')}
           type="password"
           autoComplete="new-password"
+          enterKeyHint="go"
           required
           minLength={8}
           hint={t('auth.passwordHint')}
@@ -187,7 +197,7 @@ export function RegisterForm() {
         </Button>
         <p className="text-center">
           {t('auth.haveAccount')}{' '}
-          <Link href="/login" className="font-semibold text-primary underline underline-offset-4">
+          <Link href="/login" className="inline-flex min-h-14 items-center font-semibold text-primary underline underline-offset-4">
             {t('auth.loginLink')}
           </Link>
         </p>

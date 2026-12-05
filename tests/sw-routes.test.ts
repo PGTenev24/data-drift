@@ -9,7 +9,7 @@ const { strategyFor, cacheKeyFor, isMapHost } = require('../public/sw-routes.js'
   isMapHost: (host: string) => boolean;
 };
 
-const O = 'https://parkiraibg.example';
+const O = 'https://parkit.example';
 const get = (path: string, mode = 'cors') => strategyFor(O + path, { method: 'GET', mode }, O);
 
 describe('service worker routes', () => {
@@ -53,9 +53,31 @@ describe('service worker routes', () => {
     expect(cacheKeyFor(O + '/icons/icon.svg?v=3')).toBe(O + '/icons/icon.svg');
     expect(cacheKeyFor(O + '/api/zones?a=1')).toBe(O + '/api/zones?a=1');
   });
-  it('sw.js never caches page HTML and is bumped to v7', () => {
+  it('install page, QR files and the manifest are never cached', () => {
+    expect(get('/install', 'navigate')).toBe('network-first-page'); // HTML: само мрежа, нищо не се пише в кеша
+    expect(get('/install?x=1', 'navigate')).toBe('network-first-page');
+    expect(get('/install-qr.png')).toBe('network-only');
+    expect(get('/install-qr.json')).toBe('network-only');
+    expect(get('/.parkit/tunnel.json')).toBe('network-only');
+    expect(get('/manifest.webmanifest')).toBe('bypass');
+    expect(get('/sw.js')).toBe('bypass');
+  });
+  it('no page or personal API strategy ever caches', () => {
+    for (const p of ['/', '/history', '/vehicles', '/settings', '/install', '/session/abc', '/receipt/1']) {
+      expect(get(p, 'navigate')).toBe('network-first-page');
+    }
+    for (const p of ['/api/sessions', '/api/vehicles', '/api/receipts/1', '/api/auth/session', '/api/me']) {
+      expect(get(p)).toBe('network-only');
+    }
+  });
+  it('sw.js never caches page HTML and is bumped to v9 (install page + QR)', () => {
     const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-    expect(sw).toContain("const VERSION = 'v7'");
+    expect(sw).toContain("const VERSION = 'v9'");
+    expect(sw).toContain('self.skipWaiting()');
+    expect(sw).toContain('self.clients.claim()');
+    // networkOnlyPage не пише в кеша
+    const page = /async function networkOnlyPage[\s\S]*?\n\}/.exec(sw)?.[0] ?? '';
+    expect(page).not.toMatch(/put\(|cache\.put|caches\.open/);
     expect(sw).not.toMatch(/PAGES_CACHE/);
     expect(sw).not.toMatch(/caches\.open\([^)]*openfreemap/i);
   });

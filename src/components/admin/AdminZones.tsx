@@ -87,7 +87,7 @@ export function AdminZones({ center, zoom }: { center: LatLng; zoom: number }) {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {zones.length > 0 ? (
-          <Card className="relative min-w-0 overflow-x-auto p-2 sm:p-4">
+          <Card className="relative hidden min-w-0 overflow-x-auto p-2 sm:p-4 md:block">
             <table className="w-full text-lg">
               <caption className="sr-only">{t('admin.zones')}</caption>
               <thead>
@@ -158,6 +158,40 @@ export function AdminZones({ center, zoom }: { center: LatLng; zoom: number }) {
               </tbody>
             </table>
           </Card>
+        ) : null}
+
+        {zones.length > 0 ? (
+          <ul className="flex min-w-0 flex-col gap-3 md:hidden">
+            {zones.map((z) => (
+              <li key={z.id}>
+                <Card className="flex flex-col gap-3 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <ZoneBadge color={z.color} name={zoneName(z, locale)} />
+                    <span className="inline-flex items-center gap-2 font-semibold">
+                      <span aria-hidden className={`inline-block h-3 w-3 rounded-full ${z.isActive ? 'bg-success' : 'bg-muted'}`} />
+                      {z.isActive ? t('admin.zoneActive') : t('admin.zoneInactive')}
+                    </span>
+                  </div>
+                  <p className="tabular">
+                    <span className="font-semibold">{formatMoney(z.priceCentsPerHour, locale)}</span> · {formatMinutes(z.stepMinutes, locale)} ·{' '}
+                    {t('zone.maxStay', { duration: formatMinutes(z.maxMinutes, locale) })}
+                  </p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1">
+                    {z.supportsDirect ? <MethodLabel method="CARD" t={t} /> : null}
+                    {z.supportsSms ? <MethodLabel method="SMS" t={t} /> : null}
+                  </div>
+                  <ButtonLink
+                    href={`/admin/zones/${z.id}`}
+                    variant="secondary"
+                    icon="pencil"
+                    aria-label={`${t('common.edit')}: ${zoneName(z, locale)}`}
+                  >
+                    {t('common.edit')}
+                  </ButtonLink>
+                </Card>
+              </li>
+            ))}
+          </ul>
         ) : null}
 
         <div className="h-[26rem] overflow-hidden rounded-2xl border border-border xl:sticky xl:top-24 xl:h-[40rem]">

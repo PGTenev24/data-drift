@@ -3,9 +3,12 @@ import type { StyleSpecification } from 'maplibre-gl';
 import { projectZonePoints } from '@/lib/map-points';
 import {
   BASEMAP_STYLE_URL,
+  basemapStyleUrl,
   buildStyle,
   circlePolygon,
+  DARK_BASEMAP_STYLE_URL,
   EMPTY_BASE_STYLE,
+  emptyBaseStyle,
   LABEL_MIN_ZOOM,
   LAYER,
   labelTextField,
@@ -14,6 +17,7 @@ import {
   selectionFilters,
   userFeatureCollection,
   zoneLayers,
+  splitZoneFeatures,
   zonesFeatureCollection,
 } from '@/lib/map-style';
 import type { ZoneDTO } from '@/types/domain';
@@ -51,7 +55,17 @@ const base = {
 } as unknown as StyleSpecification;
 
 describe('подложка', () => {
-  it('е OpenFreeMap Positron — без ключове', () => {
+  it('подложката следва темата: positron (светла) / dark (тъмна), без ключове', () => {
+  expect(basemapStyleUrl(false)).toBe(BASEMAP_STYLE_URL);
+  expect(basemapStyleUrl(true)).toBe(DARK_BASEMAP_STYLE_URL);
+  expect(DARK_BASEMAP_STYLE_URL).toBe('https://tiles.openfreemap.org/styles/dark');
+  expect(DARK_BASEMAP_STYLE_URL).not.toMatch(/key|token|apikey/i);
+  expect(emptyBaseStyle(false)).toBe(EMPTY_BASE_STYLE);
+  expect(emptyBaseStyle(true).layers[0]).toMatchObject({ type: 'background', paint: { 'background-color': '#0c0c0c' } });
+  expect(emptyBaseStyle(true).glyphs).toBe(EMPTY_BASE_STYLE.glyphs);
+});
+
+it('е OpenFreeMap Positron — без ключове', () => {
     expect(BASEMAP_STYLE_URL).toBe('https://tiles.openfreemap.org/styles/positron');
     expect(BASEMAP_STYLE_URL).not.toMatch(/key|token|apikey/i);
   });
@@ -140,12 +154,26 @@ describe('слоеве и стил', () => {
     expect(zoneLayers('others', null, false).map((l) => l.id)).toEqual([LAYER.fill, LAYER.line]);
   });
   const style = buildStyle(base, { locale: 'bg', mode: 'main', selectedId: 'z1', dark: false, zones: zonesFeatureCollection(zones, 'bg') });
-  it('един източник за зоните + източник за „Ти си тук“; подложката е запазена', () => {
-    expect(Object.keys(style.sources).sort()).toEqual(['openmaptiles', 'user', 'zones']);
-    const src = style.sources.zones as { type: string; tolerance: number; data: unknown };
+  it('полигоните и надписите на зоните са в отделни източници + източник за „Ти си тук“; подложката е запазена', () => {
+    expect(Object.keys(style.sources).sort()).toEqual(['openmaptiles', 'user', 'zone-labels', 'zones']);
+    const src = style.sources.zones as { type: string; tolerance: number; data: { features: { properties: { kind: string } }[] } };
     expect(src.type).toBe('geojson');
     expect(src.tolerance).toBeGreaterThan(0);
     expect(style.glyphs).toBe(base.glyphs);
+    // Полигоните нямат надписи (не чакат шрифтовете); надписите са само точки.
+    expect(src.data.features.every((f) => f.properties.kind === 'zone')).toBe(true);
+    const labels = style.sources['zone-labels'] as unknown as { data: { features: { properties: { kind: string } }[] } };
+    expect(labels.data.features.length).toBe(zones.length);
+    expect(labels.data.features.every((f) => f.properties.kind === 'label')).toBe(true);
+  });
+  it('символните слоеве на зоните ползват само източника на надписите', () => {
+    const symbols = style.layers.filter((l) => l.type === 'symbol' && 'source' in l && (l.source === 'zones' || l.source === 'zone-labels'));
+    expect(symbols.map((l) => (l as { source: string }).source)).toEqual(['zone-labels', 'zone-labels']);
+  });
+  it('splitZoneFeatures разделя колекцията без загуби', () => {
+    const fc = zonesFeatureCollection(zones, 'bg');
+    const { zones: z, labels: l } = splitZoneFeatures(fc);
+    expect(z.features.length + l.features.length).toBe(fc.features.length);
   });
   it('зоните са под надписите на улиците, а надписите им и „Ти си тук“ — най-отгоре', () => {
     const ids = style.layers.map((l) => l.id);

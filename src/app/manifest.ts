@@ -5,15 +5,17 @@ export default function manifest(): MetadataRoute.Manifest {
   const icon = [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }];
   return {
     id: '/',
-    name: 'Паркни',
-    short_name: 'Паркни',
+    name: 'ParkIt',
+    short_name: 'ParkIt',
     description: 'Платено паркиране в България — с едно докосване, с карта или SMS.',
     lang: 'bg',
     dir: 'ltr',
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    orientation: 'portrait',
+    // Без заключване на ориентацията: екраните са адаптивни (проверени и на 1920×1080), а човек с
+    // телефон на стойка или таблет трябва да може да го върти.
+    orientation: 'any',
     theme_color: '#1749c9',
     background_color: '#f6f7f9',
     categories: ['navigation', 'travel', 'utilities'],
